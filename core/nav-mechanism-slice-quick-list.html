@@ -1,0 +1,1705 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>机制切片速查表 | Java 工程能力知识库</title>
+    <script src="assets/theme-init.js"></script>
+    <link rel="stylesheet" href="assets/design-system.css" />
+    <style>
+
+        /* 粘性维度导航 */
+        .sticky-dim-nav {
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          display: flex;
+          gap: 4px;
+          padding: 6px var(--space-sm);
+          background: var(--bg-page);
+          border-bottom: 1px solid var(--rule);
+          margin-bottom: var(--space-md);
+        }
+        .sticky-dim-link {
+          flex: 1;
+          text-align: center;
+          padding: 4px 8px;
+          border-radius: 3px;
+          border-bottom: 2px solid var(--nav-color, var(--accent));
+          color: var(--ink);
+          text-decoration: none;
+          font-size: 0.8rem;
+          font-weight: 600;
+          white-space: nowrap;
+          transition: background 0.15s;
+        }
+        .sticky-dim-link:hover {
+          background: var(--bg-card);
+        }
+        .sticky-dim-link.active {
+          color: var(--nav-color, var(--accent));
+          font-weight: 700;
+          background: color-mix(in oklab, var(--nav-color, var(--accent)) 10%, transparent);
+          border-bottom-color: var(--nav-color, var(--accent));
+        }
+        /* 分区内锚点行 */
+        .card-anchor-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          padding: var(--space-sm) 0;
+          margin-bottom: var(--space-sm);
+          border-bottom: 1px solid var(--rule);
+        }
+        .card-anchor-link {
+          padding: 3px 10px;
+          border-radius: 3px;
+          background: var(--bg-card);
+          color: var(--ink);
+          text-decoration: none;
+          font-size: 0.8rem;
+          font-weight: 500;
+          white-space: nowrap;
+          transition: background 0.15s;
+        }
+        .card-anchor-link:hover {
+          background: var(--accent);
+          color: #fff;
+        }
+
+        /* 维度分组标题 */
+        .dimension-section {
+          margin-bottom: var(--space-xl);
+        }
+        .dimension-header {
+          font-size: 1.3rem;
+          font-weight: 700;
+          color: var(--ink);
+          padding: var(--space-md);
+          background: var(--bg-card);
+          border-left: 4px solid var(--dim-color, var(--accent));
+          border-radius: 6px;
+          margin-bottom: var(--space-sm);
+        }
+        .dimension-intro {
+          margin: 0 var(--space-xs) var(--space-md);
+          padding: var(--space-sm) var(--space-md);
+          background: var(--bg-card);
+          border-left: 3px solid var(--dim-color, var(--accent));
+          border-radius: 6px;
+          font-size: 0.88rem;
+          line-height: 1.6;
+          color: var(--ink);
+        }
+        .dimension-intro .intro-lead {
+          margin-bottom: var(--space-xs);
+          color: var(--muted);
+        }
+        .dimension-intro .intro-line {
+          margin: 3px 0;
+          padding-left: var(--space-md);
+          position: relative;
+        }
+        .dimension-intro .intro-line::before {
+          content: "•";
+          position: absolute;
+          left: 0;
+          color: var(--dim-color, var(--accent));
+          font-weight: 700;
+        }
+
+        /* 速查卡片 */
+        .cheat-card {
+          border: 1px solid var(--rule);
+          border-left: 3px solid var(--card-color, var(--accent));
+          border-radius: 6px;
+          background: var(--bg-page);
+          padding: var(--space-md);
+          margin-bottom: var(--space-md);
+        }
+        .cheat-card-header {
+          font-size: 1.1rem;
+          font-weight: 700;
+          color: var(--card-color, var(--accent));
+          margin-bottom: var(--space-sm);
+          padding-bottom: var(--space-xs);
+          border-bottom: 1px solid var(--rule);
+        }
+        .cheat-bullet {
+          margin: var(--space-xs) 0;
+          padding-left: var(--space-md);
+          position: relative;
+          font-size: 0.9rem;
+          line-height: 1.6;
+          color: var(--ink);
+        }
+        .cheat-bullet::before {
+          content: "•";
+          position: absolute;
+          left: 0;
+          color: var(--card-color, var(--accent));
+          font-weight: 700;
+        }
+        .cheat-bullet strong {
+          color: var(--ink);
+          font-weight: 600;
+        }
+
+        /* G/K对比卡片 */
+        .gk-compare {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+          margin-top: var(--space-sm);
+        }
+        .gk-side {
+          padding: var(--space-sm);
+          border-radius: 4px;
+        }
+        .gk-gate {
+          background: rgba(37, 99, 235, 0.04);
+          border-left: 2px solid var(--accent);
+        }
+        .gk-pitfall {
+          background: rgba(220, 38, 38, 0.04);
+          border-left: 2px solid var(--danger);
+        }
+        .gk-side-title {
+          font-weight: 700;
+          margin-bottom: var(--space-xs);
+          font-size: 0.9rem;
+        }
+        .gk-gate .gk-side-title { color: var(--accent); }
+        .gk-pitfall .gk-side-title { color: var(--danger); }
+        .gk-side ul {
+          margin: 0;
+          padding-left: var(--space-md);
+          font-size: 0.85rem;
+          line-height: 1.5;
+        }
+        .gk-side li {
+          margin: 2px 0;
+        }
+
+        /* MOBILE-MANDATORY */
+        @media (max-width: 768px) {
+
+          .sticky-dim-nav { gap: 3px; padding: 4px var(--space-xs); }
+          .sticky-dim-link { font-size: 0.72rem; padding: 3px 4px; }
+          .card-anchor-row {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: var(--space-xs);
+          }
+          .card-anchor-link {
+            flex-shrink: 0;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+          }
+          .dimension-header { font-size: 1.1rem; padding: var(--space-sm); }
+          .dimension-intro { font-size: 0.82rem; padding: var(--space-xs) var(--space-sm); }
+          .cheat-card { padding: var(--space-sm); }
+          .cheat-card-header { font-size: 1rem; }
+          .cheat-bullet { font-size: 0.85rem; }
+          .gk-compare { grid-template-columns: 1fr; }
+        }
+
+        /* sidebar-toc 轴色区分 */
+        .sidebar-toc .toc-group-title.code-m { color: var(--code-m); border-left-color: var(--code-m); }
+        .sidebar-toc .toc-group-title.code-c { color: var(--code-c); border-left-color: var(--code-c); }
+        .sidebar-toc .toc-group-title.code-e { color: var(--code-e); border-left-color: var(--code-e); }
+        .sidebar-toc .toc-group-title.code-s { color: var(--code-s); border-left-color: var(--code-s); }
+        .sidebar-toc .toc-group-title.code-a { color: var(--code-a); border-left-color: var(--code-a); }
+        .sidebar-toc .toc-group-title.code-g { color: var(--code-g_k); border-left-color: var(--code-g_k); }
+        .sidebar-toc .toc-group-title.code-d { color: var(--code-d); border-left-color: var(--code-d); }
+        .sidebar-toc .toc-group-title.code-sec { color: var(--code-sec); border-left-color: var(--code-sec); }
+
+      /* 十维度导航窄屏兜底：链接增多后改为横滑，避免 flex 平分导致文字挤压 */
+      @media (max-width: 768px) {
+        .sticky-dim-nav { overflow-x: auto; }
+        .sticky-dim-link { flex: 0 0 auto; white-space: nowrap; }
+      }
+    </style>
+    <style>
+      .slice-section { margin-bottom: var(--space-xl); }
+      .slice-header {
+        font-size: 1.15rem; font-weight: 700; color: var(--ink);
+        padding: var(--space-sm) var(--space-md); background: var(--bg-card);
+        border-left: 4px solid var(--accent); border-radius: 6px; margin-bottom: var(--space-sm);
+      }
+      .slice-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+      .slice-table th, .slice-table td {
+        border: 1px solid var(--rule); padding: 6px 10px; text-align: left; vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+      .slice-table th { background: var(--bg-card); font-weight: 600; }
+      .slice-code { font-family: ui-monospace, monospace; font-weight: 600; color: var(--accent); white-space: nowrap; }
+      .slice-alias { color: var(--ink-muted, var(--ink)); font-size: 0.8rem; }
+      .slice-note {
+        padding: var(--space-md); background: var(--bg-card); border-radius: 6px;
+        border-left: 3px solid var(--accent); margin-bottom: var(--space-lg);
+      }
+      .slice-note p { margin: 0 0 6px; }
+      @media (max-width: 768px) {
+        .slice-table { font-size: 0.78rem; display: block; overflow-x: auto; }
+        .slice-table th, .slice-table td { padding: 4px 6px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="site-page-nav site-page-nav--top">
+      <nav class="chapter-nav">
+        <a href="../index.html" class="nav-home">← 返回总目录</a>
+        <span class="nav-center"></span>
+        <a href="chapter-question-ai-engineering-deep.html#A11.06" class="nav-next">A11.06 方法论 →</a>
+      </nav>
+    </div>
+
+    <div class="page-wrapper">
+      <aside class="sidebar-toc sidebar-code-mixed">
+        <h3>速查目录</h3>
+        <div class="toc-group toc-group-code-m">
+          <a class="toc-group-title code-a" href="#top">机制切片速查表</a>
+          <ol>
+            <li><a href="#sec-Dubbo-D1-D10">Dubbo D1–D10</a></li>
+            <li><a href="#sec-RocketMQ-R1-R10">RocketMQ R1–R10</a></li>
+            <li><a href="#sec-Sentinel-S1-S10">Sentinel S1–S10</a></li>
+            <li><a href="#sec-Nacos-N1-N10">Nacos N1–N10</a></li>
+            <li><a href="#sec-Seata-T1-T10">Seata T1–T10</a></li>
+            <li><a href="#sec-Dubbo-D11-D20">Dubbo D11–D20</a></li>
+            <li><a href="#sec-RocketMQ-R11-R20">RocketMQ R11–R20</a></li>
+            <li><a href="#sec-Sentinel-S11-S20">Sentinel S11–S20</a></li>
+            <li><a href="#sec-Nacos-N11-N20">Nacos N11–N20</a></li>
+            <li><a href="#sec-Seata-T11-T20">Seata T11–T20</a></li>
+            <li><a href="#sec-Dubbo-20">Dubbo 20</a></li>
+            <li><a href="#sec-RocketMQ-20">RocketMQ 20</a></li>
+            <li><a href="#sec-Sentinel-20">Sentinel 20</a></li>
+            <li><a href="#sec-Nacos-20">Nacos 20</a></li>
+            <li><a href="#sec-Seata-20">Seata 20</a></li>
+            <li><a href="#sec-SCA-20">SCA 20</a></li>
+            <li><a href="#sec-">连接生命周期</a></li>
+            <li><a href="#sec-Reactor">Reactor 线程模型</a></li>
+            <li><a href="#sec-">连接复用</a></li>
+            <li><a href="#sec-">故障自愈</a></li>
+            <li><a href="#sec-">协议治理</a></li>
+            <li><a href="#sec-Dubbo-Db1-Db4">Dubbo Db1–Db4</a></li>
+            <li><a href="#sec-Sentinel-Se1-Se4">Sentinel Se1–Se4</a></li>
+            <li><a href="#sec-Nacos-Na1-Na5">Nacos Na1–Na5</a></li>
+            <li><a href="#sec-Seata-St1-St4">Seata St1–St4</a></li>
+            <li><a href="#sec-Druid-Dr1-Dr4">Druid Dr1–Dr4</a></li>
+          </ol>
+        </div>
+      </aside>
+
+      <div class="content-main" style="min-width: 0;">
+        <div class="slice-note" id="top">
+          <p><strong>定位</strong>：本表把组件内部实现按「机制声明 / 骨架+关键行 / 坑位 / 可迁移边界」四层切开后按组件与视角聚合，供 A11.06 的「决策场景标签 → 召回」流程检索。</p>
+          <p><strong>去重口径</strong>：原始素材 259 条，剔除完全重复 68 条、同机制换标签 24 条，保留 <strong>167 条</strong>独立机制；主编号取首次出现，被合并编号记在「合并别名」列。</p>
+          <p><strong>使用方法</strong>：先按决策场景确定组件，再在主编号定位机制；二次实现前按 <a href="chapter-question-ai-engineering-deep.html#A11.07">A11.07</a> 的样板补齐四层与验证契约，不可照搬别名编号对应的原实现。</p>
+        </div>
+        <section class="slice-section" id="sec-Dubbo-D1-D10">
+          <div class="slice-header">Dubbo D1–D10（10 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">D1</td>
+                <td>SPI Wrapper 构造器形状识别</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D2</td>
+                <td>@Activate 三元筛选</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D3</td>
+                <td>Adaptive 代理生成</td>
+                <td>批1</td>
+                <td class="slice-alias">Dx2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D4</td>
+                <td>Invoker 合并与 Cluster 伪装</td>
+                <td>批1</td>
+                <td class="slice-alias">D12</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D5</td>
+                <td>服务暴露三段式</td>
+                <td>批1</td>
+                <td class="slice-alias">D12、D20</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D6</td>
+                <td>十层单向依赖</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D7</td>
+                <td>Filter 挂 Invoker 主过程</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D8</td>
+                <td>Injvm 与远程共享契约</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D9</td>
+                <td>Directory 地址来源可替换</td>
+                <td>批1</td>
+                <td class="slice-alias">Dx4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D10</td>
+                <td>治理规则作为 URL 参数</td>
+                <td>批1</td>
+                <td class="slice-alias">D11、Dp3、Dx1</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-RocketMQ-R1-R10">
+          <div class="slice-header">RocketMQ R1–R10（10 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">R1</td>
+                <td>CommitLog 顺序追加</td>
+                <td>批1</td>
+                <td class="slice-alias">Rc4、Rp1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R2</td>
+                <td>ConsumeQueue 20B 定长索引</td>
+                <td>批1</td>
+                <td class="slice-alias">Rp2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R3</td>
+                <td>IndexFile 头插+timeDiff 压缩</td>
+                <td>批1</td>
+                <td class="slice-alias">R11、R12、Rp3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R4</td>
+                <td>异步构建可写不可读窗口</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R5</td>
+                <td>同步/异步刷盘语义分界</td>
+                <td>批1</td>
+                <td class="slice-alias">Rc2、Rp4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R6</td>
+                <td>mmap 零拷贝与缺页毛刺</td>
+                <td>批1</td>
+                <td class="slice-alias">Rc1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R7</td>
+                <td>事务消息半消息+回查状态机</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R8</td>
+                <td>顺序消息队列绑定</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R9</td>
+                <td>NameServer 无状态路由</td>
+                <td>批1</td>
+                <td class="slice-alias">R19、Rx1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R10</td>
+                <td>主从同步/异步复制确认</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Sentinel-S1-S10">
+          <div class="slice-header">Sentinel S1–S10（10 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">S1</td>
+                <td>LeapArray 分桶 CAS</td>
+                <td>批1</td>
+                <td class="slice-alias">Sc1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S2</td>
+                <td>秒/分双层统计</td>
+                <td>批1</td>
+                <td class="slice-alias">Sc3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S3</td>
+                <td>SlotChain 顺序约束</td>
+                <td>批1</td>
+                <td class="slice-alias">Sc4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S4</td>
+                <td>StatisticSlot 先统计后判断</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S5</td>
+                <td>熔断三态 FSM</td>
+                <td>批1</td>
+                <td class="slice-alias">Sa1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S6</td>
+                <td>慢调用比例熔断</td>
+                <td>批1</td>
+                <td class="slice-alias">S17、Sa2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S7</td>
+                <td>并发线程数 vs QPS 独立维度</td>
+                <td>批1</td>
+                <td class="slice-alias">S18、Sa3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S8</td>
+                <td>资源路径树调用链限流</td>
+                <td>批1</td>
+                <td class="slice-alias">Sx3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S9</td>
+                <td>BlockException 降级出口</td>
+                <td>批1</td>
+                <td class="slice-alias">S20、Sp3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S10</td>
+                <td>规则动态加载本地内存</td>
+                <td>批1</td>
+                <td class="slice-alias">Sp1</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Nacos-N1-N10">
+          <div class="slice-header">Nacos N1–N10（10 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">N1</td>
+                <td>Distro 写路由责任节点</td>
+                <td>批1</td>
+                <td class="slice-alias">N16、Nc4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N2</td>
+                <td>本地读+异步广播</td>
+                <td>批1</td>
+                <td class="slice-alias">Na1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N3</td>
+                <td>心跳校验+同步补偿</td>
+                <td>批1</td>
+                <td class="slice-alias">Na2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N4</td>
+                <td>Raft 多数派写</td>
+                <td>批1</td>
+                <td class="slice-alias">Na3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N5</td>
+                <td>配置推送长轮询</td>
+                <td>批1</td>
+                <td class="slice-alias">N18、Nc1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N6</td>
+                <td>临时实例心跳摘除</td>
+                <td>批1</td>
+                <td class="slice-alias">N15、Nc3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N7</td>
+                <td>持久实例主动探测</td>
+                <td>批1</td>
+                <td class="slice-alias">N15、Ns4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N8</td>
+                <td>客户端本地缓存降级</td>
+                <td>批1</td>
+                <td class="slice-alias">N13、Ns1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N9</td>
+                <td>双内核 AP/CP 分流</td>
+                <td>批1</td>
+                <td class="slice-alias">Nx4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N10</td>
+                <td>1.x HTTP→2.x gRPC</td>
+                <td>批1</td>
+                <td class="slice-alias">N19、Np1</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Seata-T1-T10">
+          <div class="slice-header">Seata T1–T10（10 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">T1</td>
+                <td>AT 一阶段 undo_log 同事务</td>
+                <td>批1</td>
+                <td class="slice-alias">Tp1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T2</td>
+                <td>先拿全局锁再提交</td>
+                <td>批1</td>
+                <td class="slice-alias">T16</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T3</td>
+                <td>锁冲突重试超时回滚</td>
+                <td>批1</td>
+                <td class="slice-alias">Tc2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T4</td>
+                <td>二阶段异步删 undo_log</td>
+                <td>批1</td>
+                <td class="slice-alias">Tp2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T5</td>
+                <td>二阶段反向 SQL 补偿</td>
+                <td>批1</td>
+                <td class="slice-alias">T17</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T6</td>
+                <td>TCC 三方法独立事务</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T7</td>
+                <td>TCC 空回滚识别</td>
+                <td>批1</td>
+                <td class="slice-alias">Ts1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T8</td>
+                <td>TCC 防悬挂 tcc_fence_log</td>
+                <td>批1</td>
+                <td class="slice-alias">Ts2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T9</td>
+                <td>TCC 二阶段幂等</td>
+                <td>批1</td>
+                <td class="slice-alias">Ts3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T10</td>
+                <td>TC 独立部署高可用</td>
+                <td>批1</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Dubbo-D11-D20">
+          <div class="slice-header">Dubbo D11–D20（7 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">D13</td>
+                <td>Dispatcher 与 ThreadPool 分离</td>
+                <td>批2</td>
+                <td class="slice-alias">Dc1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D14</td>
+                <td>服务级线程池隔离</td>
+                <td>批2</td>
+                <td class="slice-alias">Ds1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D15</td>
+                <td>集群容错可插拔</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D16</td>
+                <td>负载均衡选后重选</td>
+                <td>批2</td>
+                <td class="slice-alias">Ds4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D17</td>
+                <td>Mock 降级挂 Cluster 层</td>
+                <td>批2</td>
+                <td class="slice-alias">Da4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D18</td>
+                <td>异步有/无返回值分界</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">D19</td>
+                <td>Provider/Consumer 逻辑拓扑</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-RocketMQ-R11-R20">
+          <div class="slice-header">RocketMQ R11–R20（7 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">R13</td>
+                <td>延迟消息固定 Level 队列</td>
+                <td>批2</td>
+                <td class="slice-alias">Rx3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R14</td>
+                <td>Tag 预过滤+SQL92 后过滤</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R15</td>
+                <td>回查 maxCheckTimes 上限</td>
+                <td>批2</td>
+                <td class="slice-alias">Rs1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R16</td>
+                <td>批量消息约束</td>
+                <td>批2</td>
+                <td class="slice-alias">Rs3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R17</td>
+                <td>epoch+SyncStateSet</td>
+                <td>批2</td>
+                <td class="slice-alias">Ra2、Ra3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R18</td>
+                <td>DLedger 同步元数据</td>
+                <td>批2</td>
+                <td class="slice-alias">Rx2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R20</td>
+                <td>消费位点双层模型</td>
+                <td>批2</td>
+                <td class="slice-alias">Rx4</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Sentinel-S11-S20">
+          <div class="slice-header">Sentinel S11–S20（7 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">S11</td>
+                <td>Pull/Push 数据源</td>
+                <td>批2</td>
+                <td class="slice-alias">Sx2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S12</td>
+                <td>Dashboard 双向同步</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S13</td>
+                <td>BBR 系统自适应</td>
+                <td>批2</td>
+                <td class="slice-alias">Ss1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S14</td>
+                <td>热点参数限流</td>
+                <td>批2</td>
+                <td class="slice-alias">Sp4、Sx4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S15</td>
+                <td>AuthoritySlot 授权</td>
+                <td>批2</td>
+                <td class="slice-alias">Ss2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S16</td>
+                <td>集群限流 Token Server/Client</td>
+                <td>批2</td>
+                <td class="slice-alias">Sa4、Se2、Se4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">S19</td>
+                <td>规则加载整体替换</td>
+                <td>批2</td>
+                <td class="slice-alias">Ss3</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Nacos-N11-N20">
+          <div class="slice-header">Nacos N11–N20（5 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">N11</td>
+                <td>ephemeral 入口分流</td>
+                <td>批2</td>
+                <td class="slice-alias">Np4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N12</td>
+                <td>@@ 分隔符</td>
+                <td>批2</td>
+                <td class="slice-alias">Np3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N14</td>
+                <td>MD5 比较</td>
+                <td>批2</td>
+                <td class="slice-alias">Nc2、Ns3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N17</td>
+                <td>配置 AP 定位</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">N20</td>
+                <td>配置快照本地持久化</td>
+                <td>批2</td>
+                <td class="slice-alias">Np2</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Seata-T11-T20">
+          <div class="slice-header">Seata T11–T20（7 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">T11</td>
+                <td>Saga 补偿路由</td>
+                <td>批2</td>
+                <td class="slice-alias">T12、Tx3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T13</td>
+                <td>TCC 动态代理三合一</td>
+                <td>批2</td>
+                <td class="slice-alias">Tx4</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T14</td>
+                <td>TCC 签名契约</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T15</td>
+                <td>TCC 读已修改隔离</td>
+                <td>批2</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T18</td>
+                <td>RemotingParser SPI</td>
+                <td>批2</td>
+                <td class="slice-alias">Tx1</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T19</td>
+                <td>TC 会话存储可插拔</td>
+                <td>批2</td>
+                <td class="slice-alias">Tx2</td>
+              </tr>
+              <tr>
+                <td class="slice-code">T20</td>
+                <td>分支先注册后执行</td>
+                <td>批2</td>
+                <td class="slice-alias">Tc1</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Dubbo-20">
+          <div class="slice-header">Dubbo 20（10 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Dc2</td>
+                <td>Consumer 独立反序列化池</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Dc4</td>
+                <td>limited 池只增不缩</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Da1</td>
+                <td>心跳三倍超时</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Da2</td>
+                <td>心跳&lt;NAT 超时</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Da3</td>
+                <td>连接恢复多级联动</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Dp1</td>
+                <td>Kryo 快 40%</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Dp2</td>
+                <td>连接池预热</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Dp4</td>
+                <td>Future 置回路径</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ds2</td>
+                <td>Failover 已调用列表</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ds3</td>
+                <td>Failfast 只调一次</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-RocketMQ-20">
+          <div class="slice-header">RocketMQ 20（4 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Rc3</td>
+                <td>sendfile vs mmap 边界</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ra1</td>
+                <td>Controller 两种形态</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ra4</td>
+                <td>故障恢复对账再回切</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Rs2</td>
+                <td>回查间隔匹配锁等待</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Sentinel-20">
+          <div class="slice-header">Sentinel 20（2 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Sp2</td>
+                <td>AsyncContext 非阻塞</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Sx1</td>
+                <td>ProcessorSlot SPI</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Nacos-20">
+          <div class="slice-header">Nacos 20（4 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Ns2</td>
+                <td>29.5s 变更边界</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Nx1</td>
+                <td>SPI 插件化</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Nx2</td>
+                <td>插件 SPI 边界</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Nx3</td>
+                <td>插件统一管理</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Seata-20">
+          <div class="slice-header">Seata 20（7 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Tc3</td>
+                <td>分支懒加载</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Tc4</td>
+                <td>分支异步队列</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ta1</td>
+                <td>Raft TC 高可用</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ta2</td>
+                <td>Raft 事务分组约束</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ta3</td>
+                <td>TC 集群+注册中心感知</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ta4</td>
+                <td>DB 持久化日志</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Tp3</td>
+                <td>Saga 不注册分支</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-SCA-20">
+          <div class="slice-header">SCA 20（20 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Cc1</td>
+                <td>Feign+Sentinel 集成</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cc2</td>
+                <td>Gateway 入口限流</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cc3</td>
+                <td>Nacos 心跳与路由联动</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cc4</td>
+                <td>Seata XID 经 Feign 传播</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ca1</td>
+                <td>本地缓存+LoadBalancer 降级</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ca2</td>
+                <td>规则持久化 Nacos</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ca3</td>
+                <td>TC 集群 Nacos 感知</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Ca4</td>
+                <td>事务消息 vs Seata 边界</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cp1</td>
+                <td>Starter 自动装配</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cp2</td>
+                <td>gRPC 透明升级</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cp3</td>
+                <td>AT 无锁读</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cp4</td>
+                <td>Gateway 响应式+Sentinel 异步</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cs1</td>
+                <td>Feign 超时+熔断协同</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cs2</td>
+                <td>MD5 校验传播</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cs3</td>
+                <td>全局事务超时 vs Feign 重试</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cs4</td>
+                <td>容器 load1 适配</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cx1</td>
+                <td>默认值隐式契约</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cx2</td>
+                <td>vgroupMapping</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cx3</td>
+                <td>数据源多后端</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Cx4</td>
+                <td>LoadBalancer 可替换</td>
+                <td>批3</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-">
+          <div class="slice-header">连接生命周期（5 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">R21</td>
+                <td>应用层心跳替代 TCP KeepAlive</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R22</td>
+                <td>心跳周期/扫描/失效阈值三层</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R23</td>
+                <td>心跳包承载元数据</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R24</td>
+                <td>unregister 快速路径</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R25</td>
+                <td>连接状态与路由状态原子性</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Reactor">
+          <div class="slice-header">Reactor 线程模型（3 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">R26</td>
+                <td>三层线程池隔离（Reactor→Worker→业务）</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R27</td>
+                <td>单 Reactor 管海量连接 Select/Epoll</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R28</td>
+                <td>业务线程池按请求类型隔离</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-">
+          <div class="slice-header">连接复用（4 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">R29</td>
+                <td>连接池复用</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R30</td>
+                <td>clientId 复用隔离维度</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R31</td>
+                <td>空闲超时回收</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R32</td>
+                <td>先检后用</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-">
+          <div class="slice-header">故障自愈（3 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">R33</td>
+                <td>指数退避重连</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R34</td>
+                <td>GOAWAY 优雅关闭</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R35</td>
+                <td>断连触发路由刷新</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-">
+          <div class="slice-header">协议治理（3 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">R36</td>
+                <td>自定义轻量 RPC（opaque 关联）</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R37</td>
+                <td>信号量整形非无界队列</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">R38</td>
+                <td>空闲读写检测补充</td>
+                <td>批4</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Dubbo-Db1-Db4">
+          <div class="slice-header">Dubbo Db1–Db4（4 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Db1</td>
+                <td>单长连接 NIO</td>
+                <td>批5</td>
+                <td class="slice-alias">Dc3</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Db2</td>
+                <td>心跳非对称配置</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Db3</td>
+                <td>心跳失败计数阈值重连</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Db4</td>
+                <td>基于 IdleStateHandler 心跳</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Sentinel-Se1-Se4">
+          <div class="slice-header">Sentinel Se1–Se4（2 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Se1</td>
+                <td>控制台双向心跳</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Se3</td>
+                <td>fallbackToLocalWhenFail</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Nacos-Na1-Na5">
+          <div class="slice-header">Nacos Na1–Na5（5 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Na1</td>
+                <td>配置按 taskId 多连接 vs 注册全局单连接</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Na2</td>
+                <td>三层复用</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Na3</td>
+                <td>双阶段探活 15s+3s</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Na4</td>
+                <td>三种销毁策略</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Na5</td>
+                <td>连接准入控制</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Seata-St1-St4">
+          <div class="slice-header">Seata St1–St4（4 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">St1</td>
+                <td>RM/TM 独立线程池</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">St2</td>
+                <td>批量合并发送</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">St3</td>
+                <td>Future 超时清理</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">St4</td>
+                <td>TC 集群 channel 构建</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="slice-section" id="sec-Druid-Dr1-Dr4">
+          <div class="slice-header">Druid Dr1–Dr4（4 条）</div>
+          <table class="slice-table">
+            <thead>
+              <tr>
+                <th>主编号</th>
+                <th>机制切片</th>
+                <th>来源批次</th>
+                <th>合并别名</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="slice-code">Dr1</td>
+                <td>keepAlive 复用 shrink 循环</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Dr2</td>
+                <td>检测时机选择</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Dr3</td>
+                <td>JDBC 动态代理 Filter 链</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+              <tr>
+                <td class="slice-code">Dr4</td>
+                <td>递归代理层次约束</td>
+                <td>批5</td>
+                <td class="slice-alias">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <div class="site-page-nav site-page-nav--bottom">
+      <nav class="chapter-nav">
+        <a href="../index.html" class="nav-home">← 返回总目录</a>
+        <span class="nav-center"></span>
+        <a href="chapter-question-ai-engineering-deep.html#A11.06" class="nav-next">A11.06 方法论 →</a>
+      </nav>
+    </div>
+    <script src="assets/nav.js"></script>
+  </body>
+</html>

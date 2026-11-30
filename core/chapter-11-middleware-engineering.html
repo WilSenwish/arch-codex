@@ -119,6 +119,9 @@
           <li>
             <a href="#C11.32"><span class="toc-number">C11.32</span>非 AI 成本治理与 FinOps</a>
           </li>
+          <li>
+            <a href="#C11.33"><span class="toc-number">C11.33</span>如何把分布式核心中间件组织成一张完整图谱（L1 核心 / L2 支撑 / L3 扩展）？</a>
+          </li>
         </ol>
       </aside>
 
@@ -131,11 +134,11 @@
           <p class="chapter-subtitle">本篇把中间件当可产品化能力：流程/规则与认证，经 CI/CD·可观测·FinOps，再到搜索/消息/调度与流处理值班闭环。</p>
           <p class="meth-frame">骨架见 <a href="chapter-core-methodology.html#m-group-11">M11</a>。本篇只补领域细枝，框在 <a href="chapter-core-methodology.html#prologue">核心方法论 · 开篇</a>。</p>
           <div class="chapter-meta">
-            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.c11.n" data-kb-pos="P1021">32</span></span>
+            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.c11.n" data-kb-pos="P1021">33</span></span>
             <span class="meta-divider">|</span>
             <span>专家 ×<span class="kb-count" data-kb-count="struct.chap.idx.c11.expert" data-kb-pos="P1022">2</span></span>
             <span class="meta-divider">|</span>
-            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.c11.architect" data-kb-pos="P1023">20</span></span>
+            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.c11.architect" data-kb-pos="P1023">21</span></span>
             <span class="meta-divider">|</span>
             <span>高级 ×<span class="kb-count" data-kb-count="struct.chap.idx.c11.senior" data-kb-pos="P1024">10</span></span>
             <span class="meta-divider">|</span>
@@ -5057,6 +5060,188 @@ env.<span class="fn">getCheckpointConfig</span>().<span class="fn">setMinPauseBe
               <p>为降本压掉故障接管余量：一次机房切流导致全站不可用，节省远小于损失。</p>
               <p>把 token 成本与基础设施成本分开记账：无法回答「这个 AI 功能到底赚不赚钱」。</p>
               <p><strong>向下回指</strong>：C11.20 / C12.26 / A22.01 / G03 / C10.32 / C12.48。顶层卡给出选型与边界，上列清单卡负责逐条验收。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card" id="C11.33" data-difficulty="architect" data-priority="p1">
+          <div class="content-header">
+            <div class="content-badge code-c">C11.33</div>
+            <div class="content-question">如何把分布式核心中间件组织成一张完整图谱（L1 核心 / L2 支撑 / L3 扩展）？<span class="difficulty difficulty-architect">架构</span><span class="priority priority-p1">P1</span></div>
+          </div>
+          <div class="content-layer" data-layer="essence">
+            <div class="content-layer-title">本质问题</div>
+            <div class="content-layer-body">
+              <p>零散记住「RPC、MQ、缓存、网关」的名字没有意义，真正的架构能力是<strong>按「解决什么根本问题」给中间件分层归位</strong>，并能对任一需求反推「该引入哪一类、能不能不引入」。图谱的价值不在罗列，而在建立「问题 → 类别 → 代表产品 → 边界」的检索路径。</p>
+              <p>一个共识度较高的组织法是三层：<strong>L1 核心层</strong>解决「服务之间如何可靠交互」，是系统能跑起来的最小骨架；<strong>L2 支撑层</strong>提升性能、可观测与运维效率，让系统从可用走向好用；<strong>L3 扩展层</strong>应对搜索、安全、跨协议、事件驱动等专门场景。从 L1 到 L3，通用性递减、场景专门性递增。</p>
+              <p>本题给出这张图谱的骨架、每类的代表产品与选型定位，以及「最小核心集」与「生产级全景」之间的边界。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="principle">
+            <div class="content-layer-title">第一性原理</div>
+            <div class="content-layer-body">
+              <p><strong>分层依据是「离业务调用链的距离」，不是重要性</strong>：L1 直接参与每一次服务交互（通信、解耦、治理、寻址、一致），L2 环绕在调用链外围提供加速与观测，L3 只在特定需求出现时才被引入。谁离主链路更近、更通用，层级就越靠内。</p>
+              <p><strong>最小核心集 = 可运行 + 可通信 + 可保障</strong>：RPC（同步高效调用）、消息（异步解耦与最终一致）、流量治理（故障下不被击垮）、配置与注册中心（地址与配置动态管理）、分布式事务（跨服务数据一致）。这五类构成服务间可靠交互的最小必要条件，其余都是在这个骨架上做加法。</p>
+              <p><strong>能力可以内化，类别不会消失</strong>：协调能力从独立 ZooKeeper 变成 Kafka KRaft / K8s etcd / 嵌入式 Raft（C09.19），网关能力被 Service Mesh 下沉（C10.05）——形态在变，但「对少量关键状态达成一致」「统一入口治理」这些根本问题始终要被某一层承接。</p>
+              <p><strong>通用性递减、专门性递增</strong>：越往扩展层，产品越不可替代也越不该默认引入；把扩展层组件当核心层用（如所有服务都强塞流处理引擎）是典型的过度设计。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="practice">
+            <div class="content-layer-title">工程实践</div>
+            <div class="content-layer-body">
+              <p><strong>L1 核心层 —— 最小可行骨架</strong>：</p>
+              <div class="compare-table-wrap">
+                <table class="compare-table">
+                  <thead>
+                    <tr>
+                      <th>类别</th>
+                      <th>解决的根本问题</th>
+                      <th>代表产品</th>
+                      <th>选型定位</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>RPC</td>
+                      <td>服务间同步高效调用</td>
+                      <td>Dubbo、gRPC</td>
+                      <td>Dubbo 是国内 Java 微服务成熟选择、治理完备；gRPC 基于 HTTP/2 + Protobuf，适合跨语言与极致吞吐</td>
+                    </tr>
+                    <tr>
+                      <td>消息中间件</td>
+                      <td>异步解耦、削峰填谷、最终一致</td>
+                      <td>Kafka、RocketMQ</td>
+                      <td>Kafka 是日志流与大数据管道事实标准；RocketMQ 在业务消息可靠性与交易场景更强（C11.18）</td>
+                    </tr>
+                    <tr>
+                      <td>流量治理</td>
+                      <td>洪峰或依赖故障时不被击垮</td>
+                      <td>Sentinel、Istio（Mesh 形态）</td>
+                      <td>Sentinel 是 Java 生态默认答案；第二选择往往是下沉到 Mesh 形态，而非另一个同名库（C10.03）</td>
+                    </tr>
+                    <tr>
+                      <td>配置与注册中心</td>
+                      <td>地址与配置动态管理、扩缩容与灰度</td>
+                      <td>Nacos、Consul</td>
+                      <td>Nacos 注册与配置一体、与 Spring Cloud Alibaba 无缝；Consul 多语言与云原生友好（C10.27 / C11.16）</td>
+                    </tr>
+                    <tr>
+                      <td>分布式事务</td>
+                      <td>跨服务/跨库操作的数据一致性</td>
+                      <td>Seata、ByteTCC</td>
+                      <td>Seata 事实标准、AT 零侵入；ByteTCC 在更高控制粒度且愿承受侵入时作 TCC 备选（C09.02 / C09.16）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>L2 支撑层 —— 跑得更好、看得更清</strong>：</p>
+              <div class="compare-table-wrap">
+                <table class="compare-table">
+                  <thead>
+                    <tr>
+                      <th>类别</th>
+                      <th>对 L1 的支撑价值</th>
+                      <th>代表产品</th>
+                      <th>选型定位</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>API 网关</td>
+                      <td>统一南北向入口，路由/鉴权/限流从业务剥离</td>
+                      <td>Spring Cloud Gateway、APISIX</td>
+                      <td>Gateway 与 Spring 生态融合、开发成本低；APISIX 基于 NGINX、热重载与插件生态强（C10.02 / C11.12）</td>
+                    </tr>
+                    <tr>
+                      <td>分布式缓存</td>
+                      <td>为数据库分担海量读压力，关键性能组件</td>
+                      <td>Redis、Dragonfly</td>
+                      <td>Redis 生态最成熟、场景通用；Dragonfly 多线程共享内存、单节点吞吐更高且兼容 Redis 协议（C08 / C09.12）</td>
+                    </tr>
+                    <tr>
+                      <td>链路追踪 / 可观测</td>
+                      <td>在复杂调用网络中定位瓶颈与故障的「眼睛」</td>
+                      <td>SkyWalking、Jaeger</td>
+                      <td>SkyWalking 字节码增强无侵入、开箱 APM；Jaeger 云原生与 OpenTelemetry 原生（C10.15 / C11.09）</td>
+                    </tr>
+                    <tr>
+                      <td>分布式任务调度</td>
+                      <td>定时与批量作业，与实时调用互补</td>
+                      <td>XXL-JOB、ElasticJob</td>
+                      <td>XXL-JOB 中心化、开箱即用；ElasticJob 去中心化、强分片，依赖协调服务（C11.13 / C11.21）</td>
+                    </tr>
+                    <tr>
+                      <td>数据库中间件</td>
+                      <td>数据层水平扩展，支撑分库分表与读写分离</td>
+                      <td>ShardingSphere、MyCat</td>
+                      <td>ShardingSphere 部署形态最灵活、社区活跃，新项目优先；MyCat 上手快但社区活跃度下滑，宜谨慎（C07 / C14）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>L3 扩展层 —— 专门场景的延伸</strong>：</p>
+              <div class="compare-table-wrap">
+                <table class="compare-table">
+                  <thead>
+                    <tr>
+                      <th>类别</th>
+                      <th>适用扩展场景</th>
+                      <th>代表产品</th>
+                      <th>选型定位</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>分布式搜索引擎</td>
+                      <td>全文检索与复杂聚合超出数据库能力</td>
+                      <td>Elasticsearch、OpenSearch</td>
+                      <td>ES 查询能力与生态最深；OpenSearch 许可证更友好（Apache 2.0）、适合合规敏感场景（C11.14）</td>
+                    </tr>
+                    <tr>
+                      <td>安全中间件 / SSO</td>
+                      <td>统一身份认证、单点登录、细粒度授权</td>
+                      <td>Keycloak、CAS</td>
+                      <td>Keycloak 是全功能 IAM 平台、原生 OIDC/OAuth2/SAML；CAS 专注 SSO、在存量 Java Web 与企业内积累深</td>
+                    </tr>
+                    <tr>
+                      <td>服务网格</td>
+                      <td>以 Sidecar 下沉治理/安全/可观测，与业务解耦</td>
+                      <td>Istio、Linkerd</td>
+                      <td>Istio 功能最全但开销与上手成本高；Linkerd 轻量低开销、适合够用就好（C10.05）</td>
+                    </tr>
+                    <tr>
+                      <td>事件驱动 / 流处理</td>
+                      <td>对实时数据流做复杂事件处理与计算</td>
+                      <td>Flink、Pulsar</td>
+                      <td>Flink 有状态流处理、亚毫秒延迟，与 MQ 互补而非替代；Pulsar 集消息与流于一体、多租户与跨地域复制（C11.25）</td>
+                    </tr>
+                    <tr>
+                      <td>Web 服务中间件</td>
+                      <td>HTTP/REST 应用的运行环境与反向代理</td>
+                      <td>Nginx、Tomcat</td>
+                      <td>Nginx 是反向代理与静态资源事实标准；Tomcat 是 Java Servlet 容器、Spring Boot 内嵌默认，二者「前端接流 + 后端执行」分工</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="deep">
+            <div class="content-layer-title">深度追问</div>
+            <div class="content-layer-body">
+              <p><strong>为什么流量治理的「第二选择」不是另一个 Java 库？</strong> Sentinel 在 Java 开源库层面几乎没有同量级竞品，Hystrix 已进入维护模式。要找可靠替代路径，应向上到基础设施层（Istio）或网关层（APISIX 限流插件）——这符合治理能力下沉的架构趋势，而非继续堆砌同名库。</p>
+              <p><strong>L2 与 L3 的边界怎么判？</strong> 看是否为「几乎所有高并发系统的标配」。缓存、网关、可观测、调度、分库分表在规模化系统中几乎是必选项，故归 L2；搜索、IAM、Mesh、流处理则取决于业务是否需要相应能力，归 L3。边界不是绝对的：推荐、社交等场景里搜索也会成为核心层的一部分。</p>
+              <p><strong>图谱怎么指导「不引入」的决策？</strong> 先问需求落在哪一层：若 L1 的同步调用 + 本地事务即可满足，就不必引入消息与分布式事务；若单机数据库未成瓶颈，分库分表（L2）就是过早优化。每引入一类中间件，都要能说清它承接的根本问题与运维成本。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="pitfall">
+            <div class="content-layer-title">陷阱与反例</div>
+            <div class="content-layer-body">
+              <p><strong>把图谱当购物清单</strong>：按类别各选一个产品全上，结果组件间职责重叠（网关限流 + Sentinel + Mesh 三处限流），故障面反而扩大。</p>
+              <p><strong>用 L3 解决 L1 问题</strong>：为简单服务同步调用引入流处理引擎，运维成本远超收益。</p>
+              <p><strong>忽略产品许可与社区活性</strong>：ES 7.11+ 改双许可、MyCat 社区活跃度下滑，选型时未评估长期维护成本（C11.14）。</p>
+              <p><strong>把协调服务的退场误读为不需要协调</strong>：能力被内化（C09.19）不等于问题消失，仍需在对应层承接。</p>
+              <p><strong>向下回指</strong>：C09.19 / C10.02 / C10.03 / C10.05 / C10.27 / C11.09 / C11.12 / C11.16 / C11.18 / C11.21 / C11.25 / C07 / C08 / C14。顶层图谱给出归位与选型，上列清单卡负责逐类深挖与验收。</p>
             </div>
           </div>
         </div>

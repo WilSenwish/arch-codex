@@ -3223,7 +3223,6 @@ stateDiagram-v2
               <span class="content-crossref-label">← 技术范式引用</span>
               <a href="chapter-questions-scenario.html#S07.01">S07.01 电商订单全链路设计：高并发下的下单、支付、库存、物流一致性方案</a>
             </div>
-            
           </div>
 
           <!-- D03.02 库存中心 -->
@@ -3543,9 +3542,9 @@ graph TD
               <div class="content-layer-body">
                 <p><strong>价格时效控制</strong>：促销价有有效期（活动时间窗）→ Redis ZSET（score=截止时间）→ 活动结束自动失效恢复原价。错价防控：价格变更需要审批流程（运营提交→主管审批）+ 变更记录审计日志</p>
                 <p><strong>SKU 多价格与计价优先级</strong>：SKU 多价格（原价/现价/促销价/会员价/分销价）。价格计算优先级：分销价 &gt; 会员价 &gt; 促销价 &gt; 现价 &gt; 原价</p>
-<div class="content-layer-body">
-                <p><strong>SPU / SKU 数据模型（天猫/京东标准）</strong>：</p>
-                <pre class="code-block">
+                <div class="content-layer-body">
+                  <p><strong>SPU / SKU 数据模型（天猫/京东标准）</strong>：</p>
+                  <pre class="code-block">
 -- SPU（Standard Product Unit，标准产品单元）：产品抽象层
 CREATE TABLE product_spu (
   id BIGINT PK, name VARCHAR, category_id INT, brand_id INT,
@@ -3569,26 +3568,26 @@ CREATE TABLE spec_template (
   specs JSON  -- [{"name":"颜色","values":["黑","白","红"]}, {"name":"尺寸","values":["S","M","L","XL"]}]
 );
                 </pre>
-                <p><strong>价格双写同步</strong>：商品价格变更 → 同时更新 DB + Redis + ES（用 Canal 订阅 binlog → 异步同步 ES 索引）。Redis 缓存 SKU 价格（key=<code class="inline-code">sku:price:{skuId}</code>，TTL=30min + 写操作主动更新）。</p>
+                  <p><strong>价格双写同步</strong>：商品价格变更 → 同时更新 DB + Redis + ES（用 Canal 订阅 binlog → 异步同步 ES 索引）。Redis 缓存 SKU 价格（key=<code class="inline-code">sku:price:{skuId}</code>，TTL=30min + 写操作主动更新）。</p>
 
-                <p><strong>搜索索引实时同步链路</strong>（Canal + Debezium 订阅 binlog）：</p>
-                <ol>
-                  <li>商品上下架/价格变更 → DB UPDATE → binlog ROW 格式记录</li>
-                  <li>Canal 伪装 MySQL 从库 → 实时收到 binlog Event</li>
-                  <li>Canal 发送到 RocketMQ → 商品搜索服务消费</li>
-                  <li>消费服务更新 ES 文档（Upsert：存在则更新，不存在则插入）</li>
-                  <li>删除商品 → binlog DELETE → ES 对应 Doc 删除</li>
-                  <li>**兜底**：定时全量索引重建 Job（每天凌晨 4 点），保证 binlog 漏消费时最终一致</li>
-                </ol>
+                  <p><strong>搜索索引实时同步链路</strong>（Canal + Debezium 订阅 binlog）：</p>
+                  <ol>
+                    <li>商品上下架/价格变更 → DB UPDATE → binlog ROW 格式记录</li>
+                    <li>Canal 伪装 MySQL 从库 → 实时收到 binlog Event</li>
+                    <li>Canal 发送到 RocketMQ → 商品搜索服务消费</li>
+                    <li>消费服务更新 ES 文档（Upsert：存在则更新，不存在则插入）</li>
+                    <li>删除商品 → binlog DELETE → ES 对应 Doc 删除</li>
+                    <li>**兜底**：定时全量索引重建 Job（每天凌晨 4 点），保证 binlog 漏消费时最终一致</li>
+                  </ol>
 
-                <p><strong>商品评论 / 规格 / 属性扩展</strong>：</p>
-                <ul>
-                  <li><strong>评论</strong>：独立表 + 独立 ES 索引（按 userId+skuId 唯一），避免主商品表写入压力</li>
-                  <li><strong>规格</strong>：specs JSON 字段 + 预定义 spec_template（不同品类规格不同），前端动态渲染规格选择器</li>
-                  <li><strong>属性（Attributes）</strong>：SPU 级别的描述性字段（如产地/保质期/适用人群），用于过滤和搜索</li>
-                  <li><strong>多语言</strong>：支持多语言时用 product_spu_lang 独立表（spu_id + lang + name + description）</li>
-                </ul>
-              </div>
+                  <p><strong>商品评论 / 规格 / 属性扩展</strong>：</p>
+                  <ul>
+                    <li><strong>评论</strong>：独立表 + 独立 ES 索引（按 userId+skuId 唯一），避免主商品表写入压力</li>
+                    <li><strong>规格</strong>：specs JSON 字段 + 预定义 spec_template（不同品类规格不同），前端动态渲染规格选择器</li>
+                    <li><strong>属性（Attributes）</strong>：SPU 级别的描述性字段（如产地/保质期/适用人群），用于过滤和搜索</li>
+                    <li><strong>多语言</strong>：支持多语言时用 product_spu_lang 独立表（spu_id + lang + name + description）</li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
@@ -5553,7 +5552,6 @@ flowchart LR
               <span class="content-crossref-label">← 技术范式引用</span>
               <a href="chapter-questions-scenario.html#S07.05">S07.05 跨境电商平台全球多租户架构：数据合规与区域化部署设计</a>
             </div>
-            
           </div>
 
           <!-- D05.02 计量计费与订阅 -->
@@ -6579,61 +6577,61 @@ sequenceDiagram
               <div class="content-layer-title">派单/抢单模式 + 骑手调度算法与路径规划落地</div>
               <div class="content-layer-body">
                 <p><strong>派单 vs 抢单</strong>：派单（系统指派最优骑手，骑手必须接受，适合美团/饿了么）→ 抢单（骑手自己选，适合滴滴/高德）。公平性算法：骑手日单量上限（≤ 40 单/天）+ 新骑手扶持（前 7 天优先派单）+ 信用分加权（好评率高的骑手优先优质订单）</p>
-<div class="content-layer-body">
-                <p><strong>骑手调度算法（O2O 即时配送）</strong>：</p>
-                <table class="compare-table">
-                  <thead>
-                    <tr>
-                      <th>算法</th>
-                      <th>原理</th>
-                      <th>优点</th>
-                      <th>缺点</th>
-                      <th>适用场景</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>贪心 + 最近邻</strong></td>
-                      <td>新订单分配给距离最近且空闲的骑手</td>
-                      <td>实现简单 + 低延迟（< 50ms）</td>
-                      <td>全局非最优（可能导致骑手路径交叉）</td>
-                      <td>订单密度低（郊区）+ 时效要求低（预计 45 分钟达）</td>
-                    </tr>
-                    <tr>
-                      <td><strong>匈牙利算法（KM）</strong></td>
-                      <td>二分图最大权匹配（O(n³) 复杂度）</td>
-                      <td>全局最优（总成本最低）</td>
-                      <td>计算量随订单量立方增长</td>
-                      <td>订单密度中等（50-100 单/分钟）+ 可接受 500ms 延迟</td>
-                    </tr>
-                    <tr>
-                      <td><strong>遗传算法 / 模拟退火</strong></td>
-                      <td>启发式搜索，快速逼近全局最优</td>
-                      <td>性能好 + 接近最优</td>
-                      <td>实现复杂 + 调参难</td>
-                      <td>超高峰（500+ 单/分钟）+ 极致时效要求（30 分钟达）</td>
-                    </tr>
-                    <tr>
-                      <td><strong>超分策略</strong></td>
-                      <td>把城市切成 1km² 的网格 → 网格内独立调度（贪心/KM）→ 跨网格订单用边界骑手承接</td>
-                      <td>并行调度 + 每个网格计算量小</td>
-                      <td>跨网格边界订单可能次优</td>
-                      <td>大规模调度（整个城市同时 5000+ 单）</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div class="content-layer-body">
+                  <p><strong>骑手调度算法（O2O 即时配送）</strong>：</p>
+                  <table class="compare-table">
+                    <thead>
+                      <tr>
+                        <th>算法</th>
+                        <th>原理</th>
+                        <th>优点</th>
+                        <th>缺点</th>
+                        <th>适用场景</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>贪心 + 最近邻</strong></td>
+                        <td>新订单分配给距离最近且空闲的骑手</td>
+                        <td>实现简单 + 低延迟（< 50ms）</td>
+                        <td>全局非最优（可能导致骑手路径交叉）</td>
+                        <td>订单密度低（郊区）+ 时效要求低（预计 45 分钟达）</td>
+                      </tr>
+                      <tr>
+                        <td><strong>匈牙利算法（KM）</strong></td>
+                        <td>二分图最大权匹配（O(n³) 复杂度）</td>
+                        <td>全局最优（总成本最低）</td>
+                        <td>计算量随订单量立方增长</td>
+                        <td>订单密度中等（50-100 单/分钟）+ 可接受 500ms 延迟</td>
+                      </tr>
+                      <tr>
+                        <td><strong>遗传算法 / 模拟退火</strong></td>
+                        <td>启发式搜索，快速逼近全局最优</td>
+                        <td>性能好 + 接近最优</td>
+                        <td>实现复杂 + 调参难</td>
+                        <td>超高峰（500+ 单/分钟）+ 极致时效要求（30 分钟达）</td>
+                      </tr>
+                      <tr>
+                        <td><strong>超分策略</strong></td>
+                        <td>把城市切成 1km² 的网格 → 网格内独立调度（贪心/KM）→ 跨网格订单用边界骑手承接</td>
+                        <td>并行调度 + 每个网格计算量小</td>
+                        <td>跨网格边界订单可能次优</td>
+                        <td>大规模调度（整个城市同时 5000+ 单）</td>
+                      </tr>
+                    </tbody>
+                  </table>
 
-                <p><strong>路径规划（骑手多目标规划）</strong>：</p>
-                <ul>
-                  <li><strong>输入</strong>：骑手当前位置 + 已接单列表（取货点 + 送货点）+ 地图路网 + 实时交通数据</li>
-                  <li><strong>输出</strong>：最优取送顺序（最少距离 / 最少时间 / 最少经过路口）</li>
-                  <li><strong>算法</strong>：TSP 变体（带时间窗 + 硬约束：取货必须在送货前）→ 动态规划 O(2^n) 小规模 → 启发式（插入法）大规模</li>
-                  <li><strong>实时调整</strong>：骑手接单/取货/异常（商家迟出餐/用户改地址）→ 重新规划 → 骑手 App 推送新路径</li>
-                  <li><strong>高德/腾讯地图 API</strong>：路线规划、ETA（预计到达时间）、距离计算（开车/步行/骑行）</li>
-                </ul>
+                  <p><strong>路径规划（骑手多目标规划）</strong>：</p>
+                  <ul>
+                    <li><strong>输入</strong>：骑手当前位置 + 已接单列表（取货点 + 送货点）+ 地图路网 + 实时交通数据</li>
+                    <li><strong>输出</strong>：最优取送顺序（最少距离 / 最少时间 / 最少经过路口）</li>
+                    <li><strong>算法</strong>：TSP 变体（带时间窗 + 硬约束：取货必须在送货前）→ 动态规划 O(2^n) 小规模 → 启发式（插入法）大规模</li>
+                    <li><strong>实时调整</strong>：骑手接单/取货/异常（商家迟出餐/用户改地址）→ 重新规划 → 骑手 App 推送新路径</li>
+                    <li><strong>高德/腾讯地图 API</strong>：路线规划、ETA（预计到达时间）、距离计算（开车/步行/骑行）</li>
+                  </ul>
 
-                <p><strong>异常订单自动处理规则引擎</strong>：</p>
-                <pre class="code-block">
+                  <p><strong>异常订单自动处理规则引擎</strong>：</p>
+                  <pre class="code-block">
 # 规则引擎用 Drools / Easy Rules 定义
 rule "商家超时未出餐"
 when
@@ -6665,7 +6663,7 @@ then
   subsidyRider($order, 5.00);
 end
                 </pre>
-              </div>
+                </div>
               </div>
             </div>
           </div>
@@ -11101,7 +11099,6 @@ flowchart TD
               <span class="content-crossref-label">← 技术范式引用</span>
               <a href="chapter-questions-scenario.html#S11.02">S11.02 电商全站搜索与推荐一体化架构： query 理解、召回、排序全链路设计</a>
             </div>
-            
           </div>
 
           <!-- D10.02 竞价与计费 -->
@@ -13110,38 +13107,38 @@ flowchart LR
             <div class="content-layer" data-layer="extension">
               <div class="content-layer-title">直播课堂架构深化：大小流分离与白板同步工程细节</div>
               <div class="content-layer-body">
-<div class="content-layer-body">
-                <p><strong>直播课堂端到端架构（低延迟 + 高并发）</strong>：</p>
-                <ol>
-                  <li><strong>讲师推流</strong>：WebRTC 推 SFU（Selective Forwarding Unit，媒体转发服务器）→ SFU 内部不混流，只做转发（每个观众拉独立流）</li>
-                  <li><strong>CDN 分发</strong>：SFU → 阿里云/腾讯云视频 CDN（FLV 拉流 0.5-1s 延迟，HLS 2-5s 延迟，WebRTC 200-500ms 延迟）</li>
-                  <li><strong>学生拉流</strong>：WebRTC（低延迟互动课）→ 降级 FLV/HLS（高并发观看课，1w+ 观众）</li>
-                  <li><strong>并发处理</strong>：SFU 支持 5000+ 并发视频流 → 大流量课用 CDN + 边缘节点（就近拉流降延迟）</li>
-                </ol>
+                <div class="content-layer-body">
+                  <p><strong>直播课堂端到端架构（低延迟 + 高并发）</strong>：</p>
+                  <ol>
+                    <li><strong>讲师推流</strong>：WebRTC 推 SFU（Selective Forwarding Unit，媒体转发服务器）→ SFU 内部不混流，只做转发（每个观众拉独立流）</li>
+                    <li><strong>CDN 分发</strong>：SFU → 阿里云/腾讯云视频 CDN（FLV 拉流 0.5-1s 延迟，HLS 2-5s 延迟，WebRTC 200-500ms 延迟）</li>
+                    <li><strong>学生拉流</strong>：WebRTC（低延迟互动课）→ 降级 FLV/HLS（高并发观看课，1w+ 观众）</li>
+                    <li><strong>并发处理</strong>：SFU 支持 5000+ 并发视频流 → 大流量课用 CDN + 边缘节点（就近拉流降延迟）</li>
+                  </ol>
 
-                <p><strong>实时互动三件套</strong>（WebRTC + IM + 白板）：</p>
-                <ul>
-                  <li><strong>连麦</strong>：学生申请连麦 → 讲师同意 → WebRTC 建立 P2P 或经 SFU → 画面合流（讲师+学生画面布局）</li>
-                  <li><strong>消息弹幕</strong>：弹幕消息（文本/表情/礼物）→ IM 服务 WebSocket 长连接 → 广播给所有在线观众（支持 @讲师、禁止词过滤、敏感词检测）</li>
-                  <li><strong>互动白板</strong>：讲师/学生画笔 → 轻量 CRDT（Yjs 算法，冲突自动合并）→ 实时同步到所有在线客户端 → 延迟 < 100ms</li>
-                </ul>
+                  <p><strong>实时互动三件套</strong>（WebRTC + IM + 白板）：</p>
+                  <ul>
+                    <li><strong>连麦</strong>：学生申请连麦 → 讲师同意 → WebRTC 建立 P2P 或经 SFU → 画面合流（讲师+学生画面布局）</li>
+                    <li><strong>消息弹幕</strong>：弹幕消息（文本/表情/礼物）→ IM 服务 WebSocket 长连接 → 广播给所有在线观众（支持 @讲师、禁止词过滤、敏感词检测）</li>
+                    <li><strong>互动白板</strong>：讲师/学生画笔 → 轻量 CRDT（Yjs 算法，冲突自动合并）→ 实时同步到所有在线客户端 → 延迟 < 100ms</li>
+                  </ul>
 
-                <p><strong>录播回放完整链路</strong>：</p>
-                <ol>
-                  <li>直播时 SFU 同时录制（MP4/FLV 格式）→ 存储到 OSS</li>
-                  <li>自动处理：① 转码（多分辨率自适应：360P/720P/1080P）→ ② 切片（HLS m3u8 + ts 文件）→ ③ 生成缩略图（课程封面）→ ④ ASR 字幕（语音转文字生成时间轴字幕）→ ⑤ 章节自动分割（ASR 关键词检测切分）</li>
-                  <li>回放播放：HLS 自适应码率 → 拖动进度条 → 快进/快退 1.5x/2x 倍速</li>
-                  <li>**播放器需求**：记忆上次观看位置（seek 到上次退出点）+ 笔记时间轴 + 课件同步 PPT 进度</li>
-                </ol>
+                  <p><strong>录播回放完整链路</strong>：</p>
+                  <ol>
+                    <li>直播时 SFU 同时录制（MP4/FLV 格式）→ 存储到 OSS</li>
+                    <li>自动处理：① 转码（多分辨率自适应：360P/720P/1080P）→ ② 切片（HLS m3u8 + ts 文件）→ ③ 生成缩略图（课程封面）→ ④ ASR 字幕（语音转文字生成时间轴字幕）→ ⑤ 章节自动分割（ASR 关键词检测切分）</li>
+                    <li>回放播放：HLS 自适应码率 → 拖动进度条 → 快进/快退 1.5x/2x 倍速</li>
+                    <li>**播放器需求**：记忆上次观看位置（seek 到上次退出点）+ 笔记时间轴 + 课件同步 PPT 进度</li>
+                  </ol>
 
-                <p><strong>学习效果数据化（LMS 核心）</strong>：</p>
-                <ul>
-                  <li><strong>观看行为追踪</strong>：观看时长/暂停点/跳转点/快进次数 → 分析学习专注度</li>
-                  <li><strong>测验数据</strong>：课后习题正确率 → 错题收藏 → 推荐薄弱知识点</li>
-                  <li><strong>学习路径</strong>：根据目标（考公/求职/兴趣）+ 当前水平 → 推荐课程顺序</li>
-                  <li><strong>证书发放</strong>：完成课程 + 考试 ≥ 60 分 → 自动生成电子证书（存 IPFS 不可篡改）</li>
-                </ul>
-              </div>
+                  <p><strong>学习效果数据化（LMS 核心）</strong>：</p>
+                  <ul>
+                    <li><strong>观看行为追踪</strong>：观看时长/暂停点/跳转点/快进次数 → 分析学习专注度</li>
+                    <li><strong>测验数据</strong>：课后习题正确率 → 错题收藏 → 推荐薄弱知识点</li>
+                    <li><strong>学习路径</strong>：根据目标（考公/求职/兴趣）+ 当前水平 → 推荐课程顺序</li>
+                    <li><strong>证书发放</strong>：完成课程 + 考试 ≥ 60 分 → 自动生成电子证书（存 IPFS 不可篡改）</li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>

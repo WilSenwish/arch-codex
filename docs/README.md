@@ -74,10 +74,10 @@
 | `chapter-06-spring-boot-modern` | Spring Boot 现代化实践 | `C06.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c06.n" data-kb-pos="P583">15</span> | 标准QA（共用） |
 | `chapter-07-mysql-deep` | MySQL 深入 | `C07.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c07.n" data-kb-pos="P584">16</span> | 标准QA（共用） |
 | `chapter-08-redis-cache` | Redis 与缓存 | `C08.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c08.n" data-kb-pos="P585">12</span> | 标准QA（共用） |
-| `chapter-09-distributed-systems` | 分布式系统 | `C09.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c09.n" data-kb-pos="P586">18</span> | 标准QA（共用） |
+| `chapter-09-distributed-systems` | 分布式系统 | `C09.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c09.n" data-kb-pos="P586">19</span> | 标准QA（共用） |
 | `chapter-10-microservice-cloud` | 微服务与云原生 | `C10.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c10.n" data-kb-pos="P587">34</span> | 标准QA（共用） |
-| `chapter-11-middleware-engineering` | 中间件工程化 | `C11.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c11.n" data-kb-pos="P588">32</span> | 标准QA（共用） |
-| `chapter-12-ai-engineering` | AI 工程化 | `C12.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c12.n" data-kb-pos="P589">67</span> | 标准QA（共用） |
+| `chapter-11-middleware-engineering` | 中间件工程化 | `C11.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c11.n" data-kb-pos="P588">33</span> | 标准QA（共用） |
+| `chapter-12-ai-engineering` | AI 工程化 | `C12.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c12.n" data-kb-pos="P589">68</span> | 标准QA（共用） |
 | `chapter-13-network-io` | 网络与 IO | `C13.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c13.n" data-kb-pos="P590">14</span> | 标准QA（共用） |
 | `chapter-14-databases` | 数据库扩展 | `C14.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c14.n" data-kb-pos="P591">17</span> | 标准QA（共用） |
 | `chapter-15-reactive` | 响应式编程 | `C15.##` | <span class="kb-count" data-kb-count="struct.chap.idx.c15.n" data-kb-pos="P592">12</span> | 标准QA（共用） |
@@ -88,7 +88,7 @@
 | `chapter-production-pitfalls` | 生产踩坑 | `K##.##` | <span class="kb-count" data-kb-count="pitfalls" data-kb-pos="P594">82</span> | 独享（踩坑三层卡） |
 | `chapter-questions-eight-part` | 核心原理速查 | `E##.##` | <span class="kb-count" data-kb-count="basics" data-kb-pos="P595">77</span> | 独享（epq 速查） |
 | `chapter-questions-scenario` | 场景设计题 | `S##.##` | <span class="kb-count" data-kb-count="scenarios" data-kb-pos="P596">77</span> | 独享（场景卡） |
-| `chapter-question-ai-engineering-deep` | AI 工程纵深 | `A##.##` | <span class="kb-count" data-kb-count="ai_engineering_deep" data-kb-pos="P597">112</span> | 独享（AI 纵深轴） |
+| `chapter-question-ai-engineering-deep` | AI 工程纵深 | `A##.##` | <span class="kb-count" data-kb-count="ai_engineering_deep" data-kb-pos="P597">115</span> | 独享（AI 纵深轴） |
 | `chapter-questions-domain` | 垂直领域 | `D##.##` | <span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P598">90</span> | 独享（领域卡） |
 | `nav-overview-priority` | 优先级大盘 | `ov-*` | = `total` 条目 | 独享（优先级矩阵） |
 | `nav-knowledge-quick-list` | 知识点速查清单 | 清单导航 | – | 独享（速查聚合） |

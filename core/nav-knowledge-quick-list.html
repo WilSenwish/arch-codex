@@ -1097,6 +1097,7 @@
             <div class="cheat-bullet"><strong>事务演进</strong>：2PC→TCC→Seata AT→SAGA→可靠消息</div>
             <div class="cheat-bullet"><strong>幂等方案</strong>：唯一索引/Token/乐观锁/状态机/防重表——分布式锁不是幂等事实来源</div>
             <div class="cheat-bullet"><strong>Snowflake</strong>：1+41+10+12 位，4096/ms；必须处理时钟回拨</div>
+            <div class="cheat-bullet"><strong>协调服务形态</strong>：独立 ZK→中间件内化（Kafka KRaft/4.0 去 ZK）→平台吸收（K8s etcd/Lease、Nacos）→嵌入式库（Ratis/MicroRaft）；新建不再首选 ZK，存量 Hadoop 仍是刚需</div>
           </div>
 
           <div class="cheat-card" id="card-c10" style="--card-color: var(--code-c)">
@@ -1118,6 +1119,7 @@
             <div class="cheat-bullet"><strong>幂等三件套</strong>：唯一索引+幂等表+分布式锁</div>
             <div class="cheat-bullet"><strong>分片任务</strong>：动态分片按 id%分片数；故障转移=心跳超时重派+补跑入口</div>
             <div class="cheat-bullet"><strong>分片数变更</strong>：重算后需补偿扫描防漏跑（区间边界漂移）</div>
+            <div class="cheat-bullet"><strong>中间件三层图谱</strong>：L1 核心（RPC/MQ/流量治理/配置注册/分布式事务）→L2 支撑（网关/缓存/可观测/调度/数据库中间件）→L3 扩展（搜索/安全/Mesh/流处理/Web 服务）；通用性递减、专门性递增</div>
           </div>
 
           <div class="cheat-card" id="card-c12" style="--card-color: var(--code-c)">
@@ -1134,6 +1136,7 @@
             <div class="cheat-bullet"><strong>语义校验网关</strong>：类型转换→Schema 强校验→业务规则→拒绝策略；验证器独立于模型，禁止裸解析原始文本</div>
             <div class="cheat-bullet"><strong>身份注入</strong>：网关写执行上下文、模型不拿身份参数；参数白名单 + 高风险参数快照 + 业务终审</div>
             <div class="cheat-bullet"><strong>语义 SRE</strong>：语义正确率与行为基线偏离为准，缓存 key 全维度哈希且命中后强制后置校验</div>
+            <div class="cheat-bullet"><strong>多工具并行适配</strong>：抽象层级先行——框架开关（LangChain4j executeToolsConcurrently / Spring AI Alibaba parallelToolExecution）优先、手动 CompletableFuture 兜底；节点级并发（maxConcurrency）管分支与子 Agent，批次级并发（maxParallelTools，默认 5）管单轮工具；有界线程池作物理安全阀，前置引导意图、后置按 tool_call_id 归位收口</div>
           </div>
 
           <div class="cheat-card" id="card-c13" style="--card-color: var(--code-c)">
@@ -1621,6 +1624,9 @@
             <div class="cheat-bullet"><strong>任务拆分（tasks.md）与代码质量 Oracle 独立审 Diff</strong> 验收 Checklist 五步（逐 hunk 看 diff / 先红后绿 / 回归 / 边界异常 / 安全规范）如何防「删断言让结果变绿」。</div>
             <div class="cheat-bullet"><strong>AI 排障：报错位置 ≠ 根因 / 测试覆盖变异测试</strong> 测试覆盖为什么「业务覆盖 ≠ 测试数量 ≠ 代码覆盖率」（实现漏权限检查则无代码可覆盖）？</div>
             <div class="cheat-bullet"><strong>Coding Agent 六件设施与 SDD 规约驱动</strong> 以及源码级认知（grep 而非 RAG 检索、文件而非向量库记忆）背后的设计取舍。</div>
+            <div class="cheat-bullet"><strong>从 0.5 开始：组件资产化与组装式开发</strong> 把生产验证前移到输入端：组件语义卡 + 六步闭环（资产化→接缝化→检索选择→适配组装→双层验证→回填）+ 三层回填与晋升。</div>
+            <div class="cheat-bullet"><strong>设计思想资产检索：决策场景标签 + 机制切片四层</strong> 按决策场景召回设计卡（非源码模块）；机制切片四层＝机制声明 / 骨架+关键行 / 坑位 / 可迁移边界；结构对标四步 + 验证契约锚定不变量。</div>
+            <div class="cheat-bullet"><strong>机制切片完整示例：RocketMQ ConsumeQueue</strong> 四条不变量（顺序写 / 定长索引 / 索引可重建 / 位点挂逻辑索引）+ 四坑位 + 可迁移边界 + 五项验证契约，作为切片样板。</div>
           </div>
 
           <div class="cheat-card" id="card-a12" style="--card-color: var(--code-a)">

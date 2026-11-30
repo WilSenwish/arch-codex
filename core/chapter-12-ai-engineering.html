@@ -224,6 +224,9 @@
           <li>
             <a href="#C12.67"><span class="toc-number">C12.67</span>AI 发布流水线三段门禁</a>
           </li>
+          <li>
+            <a href="#C12.68"><span class="toc-number">C12.68</span>Java 多工具并行调用：框架适配与并发参数怎么落到正确层级？</a>
+          </li>
         </ol>
       </aside>
 
@@ -237,11 +240,11 @@
           <p class="chapter-subtitle chapter-reading-note">阅读口径：本篇生产落地卡片中的压测、容量、成本与时延数值均为示意基线，用来说明量级、阈值推导与故障推演方法，不是生产实测报告；落地时须按自身流量、机型与供应商定价重新标定，不宜直接引用为经验值。本篇各卡不再重复「评测集回归、成本限额、提示与模型版本绑定」这组上线门禁与「先给可观测证据与门禁、再谈实现细节」的表达提纲，统一按此执行。文中框架 GA 日期、规范修订日期与提案编号只作版本定位，发布节奏与变更内容以官方文档为准，不作为当前基线的事实断言。</p>
           <p class="meth-frame">骨架见 <a href="chapter-core-methodology.html#m-group-14">M14</a>。本篇只补领域细枝，框在 <a href="chapter-core-methodology.html#prologue">核心方法论 · 开篇</a>。</p>
           <div class="chapter-meta">
-            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.c12.n" data-kb-pos="P1025">67</span></span>
+            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.c12.n" data-kb-pos="P1025">68</span></span>
             <span class="meta-divider">|</span>
             <span>专家 ×<span class="kb-count" data-kb-count="struct.chap.idx.c12.expert" data-kb-pos="P1026">18</span></span>
             <span class="meta-divider">|</span>
-            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.c12.architect" data-kb-pos="P1027">37</span></span>
+            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.c12.architect" data-kb-pos="P1027">38</span></span>
             <span class="meta-divider">|</span>
             <span>高级 ×<span class="kb-count" data-kb-count="struct.chap.idx.c12.senior" data-kb-pos="P1028">12</span></span>
             <span class="meta-divider">|</span>
@@ -8841,6 +8844,132 @@ canary:
             <div class="content-layer-body">
               <p>一句话：AI 发布流水线 = 效果变更检测 → 离线非劣效门禁 → 影子对比 → 按维度金丝雀 → 整组版本回滚；判据是任何一次放量都有对应评测证据，任何一次回滚都回到自洽的版本组合。</p>
               <p><strong>向下回指</strong>：C12.29 讲质量卡门，C12.52 讲非劣效 CI 流水线，C12.62 讲 Prompt 版本发布，C12.20 讲故障转移；本卡只负责把评测证据接进发布与灰度链路。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card" id="C12.68" data-difficulty="architect" data-priority="p1">
+          <div class="content-header">
+            <div class="content-badge code-c">C12.68</div>
+            <div class="content-question">Java 多工具并行调用：框架适配与并发参数怎么落到正确层级？<span class="difficulty difficulty-architect">架构</span><span class="priority priority-p1">P1</span></div>
+          </div>
+          <div class="content-layer" data-layer="essence">
+            <div class="content-layer-title">本质问题</div>
+            <div class="content-layer-body">
+              <p>核心决策点不在「如何并发」，而在<strong>选择哪一层抽象</strong>。多路 RAG 检索的链路是确定的（查询分解 → 并行检索 → 聚合），而多工具并行调用的发起者与参数是模型在运行时动态决定的，这要求框架或代码能解析模型单轮返回的多个 <code class="inline-code">tool_calls</code>，并安全地把它们并发执行。本题考察三条主线：框架层开关与手动编排两条适配路径、两级并发参数的作用域辨析、以及前置意图生成与后置结果收口的分工。</p>
+              <p><strong>边界</strong>：A08.03 讲一次决策内的工具扇出语义与结果归并契约，本卡只回答 Java 侧如何把并行「接进去」、并发上限「配在哪一层」，不重复归并与冲突域的语义细节。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="principle">
+            <div class="content-layer-title">第一性原理</div>
+            <div class="content-layer-body">
+              <p><strong>抽象层级决定适配方式</strong>：框架暴露并行开关时，优先在框架层适配——超时、限流、状态隔离都被纳入框架治理，而非散落在业务代码里；框架没有原生支持时，再用 Java 并发原语自建适配层。</p>
+              <p><strong>两级并发参数是不同层级的东西</strong>：<code class="inline-code">maxConcurrency</code> 属图编排层（<code class="inline-code">ParallelNode</code> / <code class="inline-code">ParallelAgent</code>），限制单个并行节点内的分支或子 Agent 数量，通过信号量绑定在该节点的执行上下文，不外溢到其他并行结构；<code class="inline-code">maxParallelTools</code> 属工具执行层（<code class="inline-code">AgentToolNode</code>），限制单次工具执行批次内可同时运行的工具数。要控制「一轮 tool_calls 最多几个一起跑」，用的是后者而非前者。</p>
+              <p><strong>没有全局总闸</strong>：节点级上限、批次级上限与 JVM 线程池容量是多层叠加关系，线程池是物理天花板。实际并发受信号量上限与有界线程池双重约束，超出部分进入队列或由拒绝策略退回调用线程，<strong>不会报错</strong>——这是生产环境「配了却没生效」的静默失效根源。若需要应用级统一控制，应给这些并行执行配置一个统一的有界线程池，让物理线程数成为最终安全阀。</p>
+              <p><strong>前置与后置是分工不是二选一</strong>：前置处理决定并行路径能否被触发，后置处理决定并发结果能否被模型稳定消费。前者是必要条件，后者是使能条件。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="practice">
+            <div class="content-layer-title">工程实践</div>
+            <div class="content-layer-body">
+              <p><strong>路径一 · 框架层适配</strong>。LangChain4j 的同步 AiServices 默认串行执行同一轮工具调用，加一行开关即启用并发；异步与响应式模式则默认交给执行器并发，传入单线程执行器可退回串行。</p>
+              <div class="code-block">
+                <pre><code>// LangChain4j：默认串行 → 一行开关启用并发
+import dev.langchain4j.service.AiServices;
+import java.util.concurrent.Executors;
+
+MyAgent agent = AiServices.builder(MyAgent.class)
+    .chatLanguageModel(model)
+    .tools(new WeatherTool(), new StockTool(), new NewsTool())
+    .executeToolsConcurrently()                    // 默认 Executor
+    // .executeToolsConcurrently(customExecutor)   // 自定义有界线程池
+    .build();</code></pre>
+              </div>
+              <p>工程陷阱：通过 Camel 等集成层接入工具时，默认 <code class="inline-code">ToolExecutor</code> 可能不是线程安全的——多个工具并发会争用同一个共享 Exchange 对象导致参数混淆。修复方式是为每次工具调用创建独立的 Exchange 副本，而不是在实时 Exchange 上直接操作。结论是：<strong>不能只看框架有没有并行开关，还要确认每个工具在执行层面对并发是否安全</strong>。</p>
+              <p>Spring AI Alibaba 提供更细粒度的异步工具模型。<code class="inline-code">AsyncToolCallback</code> 要求实现 <code class="inline-code">callAsync</code> 返回 <code class="inline-code">CompletableFuture</code>，并由 <code class="inline-code">getTimeout</code> 声明超时；<code class="inline-code">CancellableAsyncToolCallback</code> 在其上扩展协作式取消，要求工具逻辑周期性检查取消令牌。</p>
+              <div class="code-block">
+                <pre><code>// Spring AI Alibaba：异步工具 + 并发参数配置
+import com.alibaba.cloud.ai.graph.agent.ReactAgent;
+import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+
+public class AsyncNewsTool implements AsyncToolCallback {
+    @Override
+    public CompletableFuture&lt;String&gt; callAsync(String arguments, ToolContext context) {
+        return CompletableFuture.supplyAsync(() -&gt; fetchNews(arguments), toolExecutor);
+    }
+    @Override
+    public Duration getTimeout() { return Duration.ofSeconds(5); }
+}
+
+ReactAgent agent = ReactAgent.builder()
+    .name("parallel_agent")
+    .model(chatModel)
+    .tools(weatherTool, stockTool, newsTool)
+    .parallelToolExecution(true)          // 启用并行（默认 false）
+    .maxParallelTools(10)                 // 批次并发上限（默认 5，小于 1 直接抛异常）
+    .toolExecutionTimeout(Duration.ofSeconds(30))  // 默认 5 分钟，触发即取消返回错误
+    .wrapSyncToolsAsAsync(true)           // 同步工具也包装为异步
+    .build();</code></pre>
+              </div>
+              <p>限流由 <code class="inline-code">AgentToolNode</code> 依据 <code class="inline-code">maxParallelTools</code> 用信号量控制，不是 <code class="inline-code">AsyncToolCallback</code> 自身的能力；每个子 Agent 还拥有独立的状态更新容器，避免并发写入竞态。线程池按「节点特定 → 全局默认 → 内置」三层优先级查找，内置池的核心线程数按处理器核数动态计算（约为核数的两倍、最小为四），最大线程数约为核数的四倍，队列容量有上限，拒绝策略为调用者执行。</p>
+              <p><strong>两级参数辨析</strong>：</p>
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th>参数</th>
+                    <th>所属层级</th>
+                    <th>限制对象</th>
+                    <th>作用域</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>maxConcurrency</td>
+                    <td>图编排层（ParallelAgent / ParallelNode）</td>
+                    <td>并行子 Agent / 分支</td>
+                    <td>单个并行节点内部，不设置则不限并发</td>
+                  </tr>
+                  <tr>
+                    <td>maxParallelTools</td>
+                    <td>工具执行层（AgentToolNode）</td>
+                    <td>并行工具调用</td>
+                    <td>单次工具执行批次，默认值为五</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p><strong>路径二 · 手动编排</strong>。框架不提供原生支持时，标准并发原语足以构建适配层：解析单轮响应中的多个工具请求 → 映射为 <code class="inline-code">CompletableFuture</code> → 汇聚结果。I/O 密集型工具在处理器核数受限时用虚拟线程承载高并发等待更合适。</p>
+              <div class="code-block">
+                <pre><code>// 手动编排：虚拟线程 + 单工具超时 + 失败隔离 + 顺序保持
+import java.util.List;
+import java.util.concurrent.*;
+
+public List&lt;ToolResult&gt; executeToolsParallel(List&lt;ToolCallRequest&gt; requests) {
+    try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+        List&lt;CompletableFuture&lt;ToolResult&gt;&gt; futures = requests.stream()
+            .map(req -&gt; CompletableFuture.supplyAsync(
+                    () -&gt; toolRegistry.execute(req), executor)
+                .orTimeout(req.timeoutSeconds(), TimeUnit.SECONDS)
+                .exceptionally(ex -&gt; ToolResult.error(req.id(), ex.getMessage())))
+            .toList();
+        return futures.stream().map(CompletableFuture::join).toList(); // 按请求顺序
+    }
+}</code></pre>
+              </div>
+              <p><strong>前置与后置的落地</strong>：模型不原生支持并行时，前置有三种典型形态——引入包装多个工具调用的「批处理」元工具来诱导并行意图、由框架规划层在调用模型前拆解子任务、以及先用检索把候选工具收敛到少量再交给编排层。后置则利用 <code class="inline-code">after_tool_call</code> 钩子或自定义聚合逻辑，确保结果按原始调用顺序组织、携带各自的 <code class="inline-code">tool_call_id</code>、经过筛选与摘要；结果体量可能很大时，配置溢出阈值把大结果存入侧车存储，只把引用和摘要放进模型上下文。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="pitfall">
+            <div class="content-layer-title">陷阱与反例</div>
+            <div class="content-layer-body">
+              <p>把 <code class="inline-code">maxConcurrency</code> 当工具并发总闸：模型一轮返回多个 tool_calls 时它根本不管用。以为上限配大就有对应并发：内置线程池核心数是物理天花板，超出部分进队列或退回调用线程且不报错。复用 Web 容器请求线程池跑阻塞 I/O 工具：耗尽容器线程引发级联故障。依赖隐式共享状态传播：串行时的上下文写入在并行下顺序不定，代码静默出错。前置收敛了候选工具但系统提示词仍挂全量工具目录：模型尝试调用不在可用列表里的工具，产生 tool not found。开了并行开关但模型只返回一个工具调用：并行路径不会被触发。嵌套并行忽视放大效应：子 Agent 数与每个子 Agent 的工具并发数相乘，线程池与下游容量必须按乘积评估。只做前置不做后置：结果乱序、编号错配、噪声污染与 token 爆炸。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="summary">
+            <div class="content-layer-title">一句话结论</div>
+            <div class="content-layer-body">
+              <p>一句话：Java 适配多工具并行 = 先定抽象层级（框架开关优先、手动编排兜底），再分清控制对象（节点级并发管分支与子 Agent，批次级并发管单轮工具），最后用有界线程池作物理安全阀，并以前置意图生成触发、后置归位收口。</p>
+              <p><strong>向下回指</strong>：A08.02 讲任务拆分与 DAG 并行，A08.03 讲一次决策内的工具扇出与结果归并契约，C12.06 讲 Function Calling 基础，C12.11 讲 Spring AI Alibaba Graph 编排，C12.13 讲 LangChain4j AiServices；本卡只负责 Java 侧适配路径与并发参数作用域。</p>
             </div>
           </div>
         </div>

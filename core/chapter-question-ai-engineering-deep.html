@@ -205,6 +205,15 @@
             <li>
               <a href="#A11.04"><span class="toc-number">A11.04</span>Coding Agent 六件设施与 SDD 规约驱动</a>
             </li>
+            <li>
+              <a href="#A11.05"><span class="toc-number">A11.05</span>从 0.5 开始：组件资产化与组装式开发</a>
+            </li>
+            <li>
+              <a href="#A11.06"><span class="toc-number">A11.06</span>设计思想资产检索：按决策场景标签召回 + 机制切片四层结构</a>
+            </li>
+            <li>
+              <a href="#A11.07"><span class="toc-number">A11.07</span>机制切片完整示例：RocketMQ ConsumeQueue 四层资产卡</a>
+            </li>
           </ol>
         </div>
         <div class="toc-group">
@@ -531,13 +540,13 @@
           <p class="chapter-subtitle">从理论底座到企业级规模化生产实践，多维立体覆盖 AI 工程化全栈能力。</p>
           <p class="chapter-subtitle chapter-reading-note">口径说明：本组深证卡片里的分布、精度、延迟与成本数值是推演用的示例基线，用于展示判据如何推导，并非实测结论；不同模型、设备分位与业务分布下都应重新标定，阈值尤其不可照搬。涉及协议修订日期、提案编号与框架版本的文字只作版本定位，具体变更以官方 changelog 为准；顶层整合卡只定选型与边界，逐条验收由各卡回指的清单卡负责，这组关系在卡内单独说明，不复用同一句定位。</p>
           <div class="chapter-meta">
-            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.ca.n" data-kb-pos="P1048">112</span></span>
+            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.ca.n" data-kb-pos="P1048">115</span></span>
             <span class="meta-divider">|</span>
             <span>专家 ×<span class="kb-count" data-kb-count="struct.chap.idx.ca.expert" data-kb-pos="P1049">18</span></span>
             <span class="meta-divider">|</span>
             <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.ca.architect" data-kb-pos="P1050">58</span></span>
             <span class="meta-divider">|</span>
-            <span>高级 ×<span class="kb-count" data-kb-count="struct.chap.idx.ca.senior" data-kb-pos="P1051">36</span></span>
+            <span>高级 ×<span class="kb-count" data-kb-count="struct.chap.idx.ca.senior" data-kb-pos="P1051">39</span></span>
             <span class="meta-divider">|</span>
             <span>预计阅读时间：555 分钟</span>
           </div>
@@ -3579,6 +3588,255 @@ record EvalReport(int n, double exactRate, double faithfulness, double p95Ms) {}
             </div>
           </div>
         </div>
+        <div class="content-card" id="A11.05" data-difficulty="senior" data-priority="p1">
+          <div class="content-header">
+            <div class="content-badge code-a">A11.05</div>
+            <div class="content-question">从 0.5 开始：组件资产化与组装式开发<span class="difficulty difficulty-senior">高级</span><span class="priority priority-p1">P1</span></div>
+          </div>
+          <div class="content-layer" data-layer="essence">
+            <div class="content-layer-title">本质问题</div>
+            <div class="content-layer-body">
+              <p>这道题考察 <strong>AI 编程的起点选择</strong>：从零生成（质量取决于提示词）与从已被生产验证的资产起步（质量取决于递给 AI 的资产有多硬）有什么本质差异？为什么"0.5"不是半成品代码，而是<strong>AI 可消费的工程资产</strong>？把 AI 从"生成者"降级为"选择者 + 适配者"后，工程判断应该前移到哪些环节、又守在哪几条否决线上？与 A11.01（需求描述规范）、A11.04（Coding Agent 设施）的分工：那两张讲"怎么让 AI 把代码写对"，本卡讲"怎么让 AI 站在已验证资产上组装"。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="evolution">
+            <div class="content-layer-title">演进脉络</div>
+            <div class="content-layer-body">
+              <p><strong>从"给 AI 描述"到"给 AI 资产"</strong>：规约驱动（A11.01 / A25.03）解决了"把需求说清"，但 AI 仍逐行产出全部代码；组装式开发再进一步——把生产验证过的组件与设计约束先固化成可检索资产，让 AI 只做选择、胶合与验证。几个一线实践指向同一方向：</p>
+              <table class="compare-table">
+                <tr>
+                  <th>实践</th>
+                  <th>做法</th>
+                  <th>可核实结论 / 边界</th>
+                </tr>
+                <tr>
+                  <td>阿里 R2C Agent（C2C）</td>
+                  <td>Component to Code：需求拆成模块，凡写过的组件高效准确复用</td>
+                  <td>作者称前端约 60%–70% 工作得到高质量保障、各环节 AI 采纳率超半数；来自 AICon 2025 分享，属团队自述口径</td>
+                </tr>
+                <tr>
+                  <td>Loom（组装式编程）</td>
+                  <td>AI 只输出"选哪个组件"，由 client 确定性拼装成能编译的项目</td>
+                  <td>公开基准：组装 4/4 收敛、从零 0/4，output token 约 1/18；但仅 4 个想法、单模型、收敛只判 tsc 零错误，作者自述"不是严谨基准"</td>
+                </tr>
+                <tr>
+                  <td>SpeedBuild</td>
+                  <td>AST 追踪功能依赖，抽取完整功能单元，LLM 适配到新项目</td>
+                  <td>早期工具（Django / Express 为主），验证"资产抽取 + 适配"可行，不代表成熟范式</td>
+                </tr>
+                <tr>
+                  <td>Affora（arXiv 预印本）</td>
+                  <td>语义基底与视觉表达分离，让设计规则成为代理可读的显式约束</td>
+                  <td>作者明确：通过可执行检查只是符合性下限，不保证任务成功；独立复现与泛化 unverified</td>
+                </tr>
+              </table>
+              <p><strong>共同命题</strong>：把生产验证从 AI 的<strong>产出端前移到输入端</strong>；资产够硬、接缝够清、选择有据、组装有否决线、验证能回填，五个条件同时成立才算组装式开发。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="principle">
+            <div class="content-layer-title">第一性原理</div>
+            <div class="content-layer-body">
+              <p><strong>"0.5"的真身是语义层，不是源码</strong>：源码进仓库只解决"AI 读得到"，要让 AI <strong>选对</strong>，每个候选组件还需补齐——适用场景、参数契约、状态处理责任（加载 / 空 / 错误态谁负责）、设计约束清单、一个与当前版本一致的调用示例。接口同理：只给方法与参数类型不够，分页约定、错误码含义、统一请求封装都要写清，否则生成"类型正确、业务含义错误"的调用。没有这张语义卡，复用就是盲选。</p>
+              <p><strong>把 AI 变成选择题而非作文题</strong>：候选库的密度决定选择质量——每个接缝只有一两个泛泛组件时，"选择"退化为"猜测"；候选池灌密后组装才稳定收敛。AI 的输出只用于"选哪个"和"怎么接"，不逐行重写组件内部；无匹配组件才退回生成，并把这次产出视为"候选库需补货"的信号。</p>
+              <p><strong>组装必须有否决线</strong>：胶水代码量若超过从零实现，或组件间语义鸿沟无法用翻译层填平，或核心契约测试无法随资产迁移，说明选错组件或资产有缺失。此时正确动作是补资产或退回生成，而非硬接；生成后要把产出回填为新资产，不一次性丢弃。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="practice">
+            <div class="content-layer-title">工程实践</div>
+            <div class="content-layer-body">
+              <p><strong>可操作闭环</strong>：资产化 → 接缝化 → 检索选择 → 适配组装 → 双层验证 → 回填资产库。</p>
+              <ul>
+                <li><strong>资产化</strong>：从生产代码识别真正可复用的能力接缝（认证 / CRUD / 表格 / 导出 / 支付 / 通知）；不摘单个文件，而是连依赖、配置、中间件、迁移一起抽成可部署单元（SpeedBuild 用 AST 追踪依赖），配上语义卡进受控候选库。</li>
+                <li><strong>接缝化 + 检索选择</strong>：新需求先拆成能力接缝，再让 AI 逐接缝选最匹配组件；候选库要按接缝灌密，选择才收敛。</li>
+                <li><strong>适配组装</strong>：胶水代码只做封装接口、统一输入输出、连接组件差异、实现最少业务胶合；把上游组件当黑盒，外围适配不改内部。人审的是"该不该这样接"，AI 填的是"怎么接得上"。</li>
+                <li><strong>双层验证</strong>：构建层（依赖解析 / 类型检查 / 能否编译）+ 行为层（分页是否正确 / 错误态是否触发 / 权限是否生效 / 集成行为）。用失败测试作控制回路（测试是最便宜的 oracle）；上游组件的核心契约测试随资产一起迁移，适配层再追加新测试——呼应 A11.02 的 Oracle 独立与审 Diff。</li>
+              </ul>
+              <p><strong>回填分层</strong>：<strong>项目级</strong>（本系统错误码约定 / 分页封装 / 权限模型 / 架构范式，写进 AGENTS.md 或项目 spec，降同一系统内的边际开发成本）→ <strong>团队级</strong>（团队共享组件库 / 脚手架 / 规范）→ <strong>公共级</strong>（跨团队通用组件与设计模式）。经多项目验证后可按评审晋升到更高层：外部引入是公共库主要补给线，回填 + 晋升是次要补给线，项目级回填是独立且必须存在的效率线；混层是失败主因——项目约定塞进公共库会污染，该沉的项目范式丢掉会反复重推断。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="deep">
+            <div class="content-layer-title">深度追问</div>
+            <div class="content-layer-body">
+              <ul>
+                <li><strong>为什么回填是项目级而非全进公共库</strong>？系统特定范式对别的项目没有复用价值，但对当前系统下一次开发价值极高：有了它，AI 直接读项目级上下文，第一轮输出就能合进主线；没有它，每做一次新功能都要从人的提示词里重新"推断"一遍本系统范式。程度判据很硬——下次 AI 遇到同类接缝，能否凭这份回填做出正确选择并正确适配；若还在猜，说明范式没写清或示例过时。</li>
+                <li><strong>为什么要给组件补设计约束清单</strong>？AI 不需要"理解"架构哲学，但必须知道哪些边界不能越过（如"表格假定服务端分页，不允许客户端全量排序""错误码统一在响应体 code 字段，组件内部不得另起一套错误处理"）。设计思想的最小可执行切片 = 显式约束，而非留在人的直觉里——Affora 把语义与视觉分离就是这个思路在界面侧的体现。</li>
+                <li><strong>"候选工具收敛"与模型可见工具声明不一致会怎样</strong>？前置编排缩小了工具集，但模型 system prompt 仍保留全量工具目录时，模型会"读到"不在可用列表里的工具并尝试调用，产生 tool not found——前置收敛必须与模型实际看到的声明严格同步。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="pitfall">
+            <div class="content-layer-title">常见陷阱</div>
+            <div class="content-layer-body">
+              <ul>
+                <li><strong>候选库太稀，把选择做成猜测</strong>：每个接缝只有一两个泛泛组件；按接缝灌密候选池，密度决定成功率。</li>
+                <li><strong>胶水写成业务重实现</strong>：适配层比从零还大，说明组件选错或边界切错；胶水只做翻译与连接，设代码量上限。</li>
+                <li><strong>把组装成功等同于行为正确</strong>：编译过不代表分页 / 错误态 / 权限对；构建层 + 行为层双验证，集成行为是新行为，需新验证覆盖。</li>
+                <li><strong>生成代码不审查就合入</strong>：组装降低"能不能跑"门槛，没解决"跑得对不对"；AI 适配代码按手写同等规格审查（A11.02）。</li>
+                <li><strong>回填混层</strong>：项目特有约定塞进公共库污染全局，该沉的项目范式丢掉导致反复重推断；按项目 / 团队 / 公共归位，晋升走评审。</li>
+                <li><strong>把单一案例数据当通用结论</strong>：Loom 的 4/4、token 1/18 是小样本单模型口径，R2C 的比例是团队自述；引用时保留边界，不写成确定性规律。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="content-card" id="A11.06" data-difficulty="senior" data-priority="p1">
+          <div class="content-header">
+            <div class="content-badge code-a">A11.06</div>
+            <div class="content-question">设计思想资产检索：按决策场景标签召回 + 机制切片四层结构<span class="difficulty difficulty-senior">高级</span><span class="priority priority-p1">P1</span></div>
+          </div>
+          <div class="content-layer" data-layer="essence">
+            <div class="content-layer-title">本质问题</div>
+            <div class="content-layer-body">
+              <p>这道题考察 <strong>设计思想资产的检索范式</strong>：A11.05 把组件沉淀成"可检索资产"，但资产多了之后，AI 在哪个决策点、按什么索引读到哪条约束？把设计思想扔进全文检索、按源码模块组织，为什么必然失效？进一步：当资产下沉到"组件内部实现机制"这一层，一条可被二次实现复用的经验，最小单元是什么、缺哪一层就会退化成复制粘贴？</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="evolution">
+            <div class="content-layer-title">演进脉络</div>
+            <div class="content-layer-body">
+              <p><strong>从"按源码模块找"到"按决策场景召回"</strong>：组件语义卡（A11.05）解决"选哪个组件"，但同一条设计约束散落在多个组件的源码里——按模块组织的库，让 AI 在"要不要分库分表"的决策点读不到"写入日志保留全量以支持索引重建"这条约束，因为后者躺在某个消息中间件的存储实现里。演进方向是把索引维度从"代码在哪"换成"什么决策触发它"：</p>
+              <table class="compare-table">
+                <tr>
+                  <th>决策场景标签</th>
+                  <th>召回的设计卡</th>
+                  <th>关键约束</th>
+                </tr>
+                <tr>
+                  <td>写入高吞吐</td>
+                  <td>存储与索引分离</td>
+                  <td>写路径顺序化，索引异步构建，读写职责不同</td>
+                </tr>
+                <tr>
+                  <td>跨服务最终一致</td>
+                  <td>事务消息 / 半消息回查</td>
+                  <td>一致性由回查状态机兜底，非一次写入保证</td>
+                </tr>
+                <tr>
+                  <td>路由 / 注册组件选型</td>
+                  <td>无状态节点</td>
+                  <td>节点不持状态，路由全量覆盖 + 心跳剔除</td>
+                </tr>
+                <tr>
+                  <td>严格先后顺序</td>
+                  <td>顺序消息的队列绑定</td>
+                  <td>不是全局有序，而是同一队列内有序</td>
+                </tr>
+              </table>
+              <p><strong>流程</strong>：AI 先识别需求里的决策场景标签 → 召回对应设计卡作为候选约束与范式 → 在候选约束内自由发挥，而不是从零自由发挥。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="principle">
+            <div class="content-layer-title">第一性原理</div>
+            <div class="content-layer-body">
+              <p><strong>机制切片 = 可被二次实现复用的最小经验单元，四层缺一即退化</strong>：</p>
+              <ul>
+                <li><strong>机制声明</strong>：解决什么问题、在什么约束下成立。没有这层，读者不知道切片适用边界。</li>
+                <li><strong>代码骨架 + 关键行</strong>：不贴全文，只截结构骨架并标注关键行；关键行必须注明"改成 X 会怎样"——这是大流量验证沉淀出来的知识，源码本身不会说。</li>
+                <li><strong>边界条件与异常路径</strong>：坑位清单。这是生产验证最值钱、而思想卡最容易丢的部分（如异步索引的"可写不可读"窗口）。</li>
+                <li><strong>可迁移 / 不可迁移约束</strong>：标出组件特有部分（依赖 Broker 存储布局）与可迁移部分（"写入日志保留全量以支持索引重建"）。AI 二次实现只能迁移后者。</li>
+              </ul>
+              <p><strong>验证契约锚定不变量，而非"与某组件行为一致"</strong>：每条核心不变量对应一组测试，随切片一起资产化。二次实现继承测试契约，但仍需自己的验证背书——迁移的是"约束 + 验证"，不是"结论"。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="practice">
+            <div class="content-layer-title">工程实践</div>
+            <div class="content-layer-body">
+              <p><strong>AI 使用切片的四步（结构对标，非复制粘贴）</strong>：① 确认不变量在当前系统是否成立（如写入是否真能顺序化）；② 结构对标——在当前语言 / 框架 / 存储层下，找到该不变量的等价实现；③ 逐条对照坑位清单；④ 标记不可迁移部分并说明理由。</p>
+              <p><strong>纪律</strong>：AI 输出必须显式引用切片的"不变量"与"坑位清单"，无引用视为自由发挥，需人工审查。</p>
+              <p><strong>回填归属</strong>：不变量 + 通用坑位 → 团队级 / 项目级；经多项目验证可迁移 → 晋升公共级。外部组件源码本身不入资产库（只作参考实现），回填的是从它切出、经本系统二次验证的机制切片。</p>
+              <p><strong>具体切片速查</strong>：把组件内部实现按上述四层切开后，得到一张<strong>机制切片速查表</strong>——按组件 / 视角分组，标注主编号、机制、来源批次与被合并的重复编号。完整表见 <a href="nav-mechanism-slice-quick-list.html">《机制切片速查表》</a>；本页 <a href="#A11.07">A11.07</a> 给出一张可直接照着切的四层完整样板。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="deep">
+            <div class="content-layer-title">深度追问</div>
+            <div class="content-layer-body">
+              <ul>
+                <li><strong>为什么"按决策场景标签"而非"按源码模块"建索引</strong>？设计约束的触发点是决策，不是代码位置。同一条约束横跨多个模块，按模块索引会导致关键决策点召回不到；按场景索引则让 AI 在"要不要这样设计"的当口直接读到约束，这才是把生产验证前移到输入端（A11.05）的落点。</li>
+                <li><strong>为什么"结构对标"而非"复制粘贴"</strong>？复制粘贴搬走的是特定组件的实现细节（不可迁移部分），换语言 / 换存储层即失效；结构对标搬走的是不变量 + 坑位，再在当前技术栈找等价实现。前者产出脆弱代码，后者产出可维护设计。</li>
+                <li><strong>为什么坑位清单比机制声明更值钱</strong>？机制声明读源码可得，坑位是生产事故与大流量验证的沉淀——"可写不可读窗口""刷盘失败降级"这类知识，离开踩过坑的人或资产卡就丢失，恰是二次实现最容易翻车处。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="pitfall">
+            <div class="content-layer-title">常见陷阱</div>
+            <div class="content-layer-body">
+              <ul>
+                <li><strong>四层缺层</strong>：只有机制声明 + 代码骨架，没有坑位清单与可迁移边界 → 退化成复制粘贴，AI 把组件特有实现当通用方案搬走。</li>
+                <li><strong>把组件特有当可迁移</strong>：未标注不可迁移约束，二次实现依赖了原组件的存储布局 / 线程模型，换环境即崩。</li>
+                <li><strong>验证锚点错配</strong>：拿"与原组件行为一致"当验证目标，而非核心不变量 → 只验证了表象，没验证约束在新系统是否成立。</li>
+                <li><strong>回填混层</strong>：项目特有范式塞进公共库污染全局，该沉的项目级约束丢失导致反复重推断；按项目 / 团队 / 公共归位，晋升走评审。</li>
+                <li><strong>速查表当清单背</strong>：把去重后的机制编号当知识点逐条记忆，不建立"决策场景 → 约束"的召回路径 → 检索时仍找不到，回到 A11.05 之前的盲选状态。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card" id="A11.07" data-difficulty="senior" data-priority="p1">
+          <div class="content-header">
+            <div class="content-badge code-a">A11.07</div>
+            <div class="content-question">机制切片完整示例：RocketMQ ConsumeQueue 四层资产卡<span class="difficulty difficulty-senior">高级</span><span class="priority priority-p1">P1</span></div>
+          </div>
+          <div class="content-layer" data-layer="essence">
+            <div class="content-layer-title">本质问题</div>
+            <div class="content-layer-body">
+              <p>这道题用一个可核对的样板回答 <strong>"一条机制切片到底长什么样"</strong>：A11.06 给出四层结构，但抽象框架容易落空——拿到一个真实组件（RocketMQ 存储层），怎么把它切出一张"不变量 + 骨架 + 坑位 + 迁移边界 + 验证契约"齐全的资产卡？为什么这条切片的价值不在"讲清 ConsumeQueue 是什么"，而在"把哪些经验能迁移到第 N 个自研存储系统"说清楚？</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="evolution">
+            <div class="content-layer-title">演进脉络</div>
+            <div class="content-layer-body">
+              <p><strong>从"知识点式覆盖"到"资产卡形态"</strong>：库内 C10 / C11 / E 轴已从知识点角度讲过 CommitLog 顺序写、ConsumeQueue 定长索引，但那是"这个组件怎么工作"；资产卡要回答的是"从这套实现里能切出什么可复用的设计约束"。同一事实，换组织方式，产出的是可检索、可迁移、可验证的工程资产，而非读一次就丢的源码笔记。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="principle">
+            <div class="content-layer-title">第一性原理</div>
+            <div class="content-layer-body">
+              <p><strong>标识</strong>：<code>RocketMQ.Storage.ConsumeQueue.v1</code>；<strong>决策场景标签</strong>：高吞吐写入 / 写入与查询分离 / 索引可重建 / 消费位点管理。</p>
+              <p><strong>四条核心不变量</strong>：</p>
+              <ol>
+                <li>写路径顺序化——CommitLog 只追加，不随机改写。</li>
+                <li>索引定长可 O(1) 随机访问——单个条目定长布局，按序号直接定位。</li>
+                <li>索引可重建——CommitLog 保留全量消息，索引丢失可从日志重建。</li>
+                <li>消费位点挂逻辑索引而非物理偏移——位点指向队列逻辑序号，解耦物理存储布局。</li>
+              </ol>
+              <p><strong>代码骨架 + 关键行</strong>：条目采用定长布局（物理偏移 + 消息长度 + tag 哈希）；文件以"首个条目 Offset"命名；索引由异步转发线程从 CommitLog 顺序构建，存在"可写不可读"窗口。关键行要注明"改成变长条目会怎样"（丧失 O(1) 定位）、"索引同步构建会怎样"（写吞吐被索引阻塞）。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="practice">
+            <div class="content-layer-title">工程实践</div>
+            <div class="content-layer-body">
+              <p><strong>坑位清单（边界条件与异常路径）</strong>：</p>
+              <ul>
+                <li>索引丢失的重建路径——重建期间消费如何继续、重建幂等如何保证。</li>
+                <li>异步构建的"可写不可读"窗口——消息已写入 CommitLog 但索引未建，读侧如何处理。</li>
+                <li>文件切换时 Offset 连续性——跨文件边界的条目序号不能断。</li>
+                <li>mmap 刷盘失败的降级——写放大与数据可见性的取舍。</li>
+              </ul>
+              <p><strong>可迁移约束</strong>：顺序追加、读写分离、索引可重建、条目定长、位点挂逻辑索引。<strong>不可迁移约束</strong>：mmap 具体实现、文件名 = 起始 Offset 的规则、Broker 索引构建线程模型——这些依赖特定组件的存储与部署形态，二次实现只能参考不能照搬。</p>
+              <p><strong>验证契约（五项）</strong>：顺序追加可验证日志不被随机改写；索引重建可从全量日志恢复；可写不可读窗口有明确读侧行为；边界 Offset 跨文件连续；刷盘失败有降级路径。每一条对应一组测试，随切片资产化。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="deep">
+            <div class="content-layer-title">深度追问</div>
+            <div class="content-layer-body">
+              <ul>
+                <li><strong>为什么"索引可重建"要单独列为不变量</strong>？它是读写分离架构的兜底契约——异步索引一旦损坏或落后，能否从权威日志恢复决定系统可靠性上限。缺了它，"写入与查询分离"只是性能技巧，不是可运维架构。</li>
+                <li><strong>为什么位点挂逻辑索引而非物理偏移</strong>？物理偏移与存储布局强耦合，日志压缩、文件切换、重建都会让位点失效；挂逻辑序号把消费进度与物理实现解耦，迁移存储层时位点语义不变。这是最值得迁移到自研系统的一条。</li>
+                <li><strong>为什么这条切片必须标注不可迁移部分</strong>？否则 AI 二次实现会把 mmap 缺页毛刺、文件名规则等 Broker 特有细节一并搬走，在一个不用 mmap 的存储层上制造无意义复杂度。标清边界是"结构对标"的前提。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="pitfall">
+            <div class="content-layer-title">常见陷阱</div>
+            <div class="content-layer-body">
+              <ul>
+                <li><strong>只讲结构不讲坑位</strong>：把 ConsumeQueue 讲成"定长索引文件"，漏掉可写不可读窗口与重建路径 → 二次实现必踩异步一致性坑。</li>
+                <li><strong>照搬物理布局</strong>：把文件名规则、mmap 实现当通用做法迁移，在对象存储 / 不同文件系统上失效。</li>
+                <li><strong>验证只对比原组件行为</strong>：测"和 RocketMQ 一样"，而非测四条不变量在新系统是否成立 → 表象一致、约束没迁移。</li>
+                <li><strong>脱离决策场景孤立存储</strong>：不标注"高吞吐写入 / 索引可重建"标签，AI 在别的决策点检索不到这条切片，资产价值归零。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
         <div class="epq-group-head" id="a-group-12">
           <h2 class="epq-group-title"><a href="#a-group-12">A12 Harness 与上下文工程</a></h2>
         </div>

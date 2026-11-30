@@ -77,6 +77,9 @@
           <li>
             <a href="#C09.18"><span class="toc-number">C09.18</span>单元化与异地多活架构决策</a>
           </li>
+          <li>
+            <a href="#C09.19"><span class="toc-number">C09.19</span>分布式协调服务「没有消失，但被集成」：ZooKeeper 之后协调能力走向了哪里？</a>
+          </li>
         </ol>
       </aside>
 
@@ -89,11 +92,11 @@
           <p class="chapter-subtitle">本篇先钉一致与事务模型，再走消息、锁/ID、时钟、可观测与多活——分布式是取舍题，不是组件堆砌题。</p>
           <p class="meth-frame">骨架见 <a href="chapter-core-methodology.html#m-group-07">M07</a>。本篇只补领域细枝，框在 <a href="chapter-core-methodology.html#prologue">核心方法论 · 开篇</a>。</p>
           <div class="chapter-meta">
-            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.c09.n" data-kb-pos="P1013">18</span></span>
+            <span>卡片合计：<span class="kb-count" data-kb-count="struct.chap.idx.c09.n" data-kb-pos="P1013">19</span></span>
             <span class="meta-divider">|</span>
             <span>专家 ×<span class="kb-count" data-kb-count="struct.chap.idx.c09.expert" data-kb-pos="P1014">3</span></span>
             <span class="meta-divider">|</span>
-            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.c09.architect" data-kb-pos="P1015">8</span></span>
+            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.c09.architect" data-kb-pos="P1015">9</span></span>
             <span class="meta-divider">|</span>
             <span>高级 ×<span class="kb-count" data-kb-count="struct.chap.idx.c09.senior" data-kb-pos="P1016">7</span></span>
             <span class="meta-divider">|</span>
@@ -3045,6 +3048,58 @@ flowchart LR
               <p>切流后未关闭原单元写入：网络恢复瞬间出现双写与数据分叉，补偿对账耗时数天。</p>
               <p>容量只按常态规划：切流后接管单元 CPU 与连接池瞬间饱和，故障从 A 单元扩散到 B 单元。</p>
               <p><strong>向下回指</strong>：C09.15 / S08.01 / G03 / K03 / C10.32 / L02.08。顶层卡给出选型与边界，上列清单卡负责逐条验收。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card" id="C09.19" data-difficulty="architect" data-priority="p1">
+          <div class="content-header">
+            <div class="content-badge code-c">C09.19</div>
+            <div class="content-question">分布式协调服务「没有消失，但被集成」：ZooKeeper 之后协调能力走向了哪里？<span class="difficulty difficulty-architect">架构</span><span class="priority priority-p1">P1</span></div>
+          </div>
+          <div class="content-layer" data-layer="essence">
+            <div class="content-layer-title">本质问题</div>
+            <div class="content-layer-body">
+              <p>协调服务的本质职责是<strong>对少量关键状态达成强一致</strong>：谁是主节点（Leader Election）、锁归谁所有、某配置的最新值是什么、元数据日志的下一条是什么。它是 Kafka、HBase 等上层中间件与复杂分布式逻辑的底层基石（共识算法原理见 C09.10）。</p>
+              <p>本题要回答一个架构趋势判断：作为「需要独立部署、专门运维的通用基础设施品类」，以 ZooKeeper 为代表的协调服务增量市场正在萎缩；但协调能力本身变得无处不在——它被<strong>内化进中间件、吸收进平台、做成嵌入式库</strong>。能力在扩散，品类在被稀释。理解这三种形态，才能在「要不要单独维护一个 ZK 集群」上做对决策。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="evolution">
+            <div class="content-layer-title">演进脉络</div>
+            <div class="content-layer-body">
+              <p><strong>阶段 1 · 独立协调服务一统天下</strong>：ZooKeeper 作为通用强一致存储，被 Kafka、HBase、Dubbo、ElasticJob 等广泛依赖，几乎每个分布式系统都要维护一套 ZK 集群。</p>
+              <p><strong>阶段 2 · 中间件剥离外部依赖</strong>：Kafka 通过 KRaft 把元数据管理与领导者选举内嵌进 Broker，4.0 版本正式移除 ZK 依赖（C09.04 / C11.11）；Pulsar 元数据层演进为支持 etcd、RocksDB 等多存储引擎的混合架构。动机是去除写性能瓶颈、降低规模化部署的运维成本。</p>
+              <p><strong>阶段 3 · 被平台能力吸收</strong>：Kubernetes 控制面构建在 etcd 之上，用 Lease 资源做领导者选举、ConfigMap 做状态存储；Nacos 把服务发现、配置管理与协调核心能力整合为一体，在国内 Java 微服务生态中常替代 ZK（C10.27）。K8s 上的应用无需再额外维护 ZK。</p>
+              <p><strong>阶段 4 · 嵌入式共识库</strong>：Apache Ratis、MicroRaft 把 Raft 实现为可嵌入 Java 进程依赖库，服务需要就地在进程内起一个 Raft 组，对分片映射、锁状态等少量元数据达成一致，避开外部依赖的网络开销与运维负担。</p>
+              <p><strong>现状判断</strong>：新建系统不再把独立 ZK 作为首选；但在 Hadoop 大数据生态（HDFS HA、HBase）等存量系统里 ZK 仍是刚需，在需要集中式、跨语言的轻量协调场景下独立集群仍有价值。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="principle">
+            <div class="content-layer-title">第一性原理</div>
+            <div class="content-layer-body">
+              <p><strong>协调是能力，不是某一个进程</strong>：Raft/Paxos 共识可以跑在独立集群里，也可以嵌进 Broker、跑在 K8s 控制面、或作为库链进业务进程。判断一个方案是否「做了协调」，看它是否提供了强一致的状态读写与选主，而非看有没有 ZK 这个组件。</p>
+              <p><strong>内化的收益是「减去一跳与一套运维」</strong>：外部协调服务意味着多一跳网络往返、多一套集群的容量规划/故障域/版本升级；内化到中间件或平台后，这部分成本被系统自身吸收，一致性边界也更清晰。</p>
+              <p><strong>嵌入式库的代价是「把分布式复杂度搬进进程」</strong>：Ratis 这类库让应用自己承担共识组的成员管理、日志压缩、脑裂处理——省了外部依赖，却要求团队具备运维共识协议的能力。这是能力下沉，不是复杂度消失。</p>
+              <p><strong>存量与增量要分开看</strong>：「新建系统不再首选 ZK」是增量判断；存量 Hadoop 生态的 ZK 依赖短期不可逆。用趋势结论去否定存量系统，或用存量事实否认趋势，都是错的。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="practice">
+            <div class="content-layer-title">工程实践</div>
+            <div class="content-layer-body">
+              <p><strong>选型决策</strong>：新系统若跑在 K8s 上，优先用 Lease/ConfigMap + 原生 Controller 做选主与状态协调，不再单独部署 ZK；自研系统需要对少量元数据强一致且不想引入外部依赖时，评估嵌入式 Ratis/MicroRaft；存量依赖 ZK 的中间件按官方迁移路径推进（如 Kafka 先迁 KRaft 再升 4.0），禁止直接跳版本。</p>
+              <p><strong>Kafka 迁移 KRaft 的硬约束</strong>：ZK 集群必须先迁移到 KRaft 再升级 4.0，直接升级会启动失败；MirrorMaker 1 在 4.0 已移除，需提前迁到 MirrorMaker 2（C09.04）。</p>
+              <p><strong>落地清单</strong>：无论哪种形态，选主/租约都要处理续期失败、过期误删与脑裂（C09.03 / C09.17）；配置最新值的读写要定义一致等级与线性语义；关键状态变更要有审计与回滚路径。</p>
+              <p><strong>与图谱归位</strong>：协调服务传统上归 L2 支撑层（C11.33），内化后其能力分散到中间件自身（L1）与平台层——归位变化正说明「分层按离调用链距离」，而非按组件名称。</p>
+            </div>
+          </div>
+          <div class="content-layer" data-layer="pitfall">
+            <div class="content-layer-title">陷阱与反例</div>
+            <div class="content-layer-body">
+              <p><strong>把「ZK 退场」误读为「不需要协调」</strong>：能力只是换了一种承载形态，强一致状态读写与选主的需求仍在，删掉协调机制等于埋下脑裂与双主隐患。</p>
+              <p><strong>盲目追新，把存量 ZK 强拆</strong>：Hadoop 生态存量依赖短期不可逆，未评估兼容性就移除 ZK 会导致 HDFS HA / HBase 不可用。</p>
+              <p><strong>用嵌入式共识库却按无状态服务运维</strong>：Ratis 组需要稳定的成员与多数派，按普通无状态应用扩缩容会破坏 quorum。</p>
+              <p><strong>Kafka 直接升 4.0 跳过 KRaft 迁移窗口</strong>：启动失败，且 MirrorMaker 1 已移除导致迁移链路断裂。</p>
+              <p><strong>向下回指</strong>：C09.03 / C09.04 / C09.10 / C09.17 / C10.27 / C11.11 / C11.33。本题给形态演进与决策口径，共识原理与锁/选主落地由上列卡负责。</p>
             </div>
           </div>
         </div>
