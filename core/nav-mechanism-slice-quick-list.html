@@ -221,38 +221,6 @@
         .sticky-dim-link { flex: 0 0 auto; white-space: nowrap; }
       }
     </style>
-    <style>
-      .slice-note { padding: var(--space-md); background: var(--bg-card); border-radius: 6px; border-left: 3px solid var(--accent); margin-bottom: var(--space-lg); }
-      .slice-note p { margin: 0 0 6px; }
-      .entry-panel { margin-bottom: var(--space-lg); padding: var(--space-md); background: var(--bg-card); border-radius: 6px; }
-      .entry-panel h2 { margin: 0 0 10px; font-size: 1.1rem; }
-      .entry-panel h3 { margin: 14px 0 8px; font-size: 0.95rem; color: var(--ink-muted, var(--ink)); }
-      .entry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
-      .entry-card { display: block; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg-page); color: var(--ink); text-decoration: none; }
-      .entry-card:hover { border-color: var(--accent); }
-      .entry-card strong { display: block; font-size: 0.95rem; margin-bottom: 3px; }
-      .entry-card span { font-size: 0.78rem; color: var(--ink-muted, var(--ink)); }
-      .comp-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--rule); font-size: 0.86rem; }
-      .comp-entry strong { min-width: 74px; }
-      .comp-entry a { padding: 2px 7px; border-radius: 3px; background: var(--bg-page); color: var(--ink); text-decoration: none; font-size: 0.78rem; border: 1px solid var(--rule); }
-      .comp-entry a:hover { border-color: var(--accent); }
-      .domain-section { margin-bottom: var(--space-xl); padding-top: 8px; }
-      .domain-title { font-size: 1.25rem; font-weight: 700; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--bg-card); border-radius: 6px; margin: 0 0 6px; }
-      .domain-desc { font-size: 0.82rem; color: var(--ink-muted, var(--ink)); margin: 0 0 14px; }
-      .comp-group { margin-bottom: 20px; }
-      .comp-title { font-size: 1rem; font-weight: 700; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .comp-title a { font-size: 0.76rem; font-weight: 500; color: var(--accent); text-decoration: none; }
-      .comp-bg { padding: 8px 12px; margin-bottom: 8px; background: var(--bg-card); border-left: 3px solid var(--accent); border-radius: 4px; font-size: 0.8rem; line-height: 1.6; }
-      .comp-bg div { margin: 2px 0; }
-      .comp-bg b { color: var(--accent); }
-      .slice-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-      .slice-table th, .slice-table td { border: 1px solid var(--rule); padding: 6px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-      .slice-table th { background: var(--bg-card); font-weight: 600; }
-      .slice-dim { white-space: nowrap; font-size: 0.78rem; }
-      .slice-dim-none { color: var(--ink-muted, var(--ink)); }
-      .back-top { font-size: 0.76rem; color: var(--accent); text-decoration: none; margin-left: auto; }
-      @media (max-width: 768px) { .slice-table { font-size: 0.78rem; display: block; overflow-x: auto; } .slice-table th, .slice-table td { padding: 4px 6px; } .entry-card { min-height: 62px; } }
-    </style>
   </head>
   <body>
     <div class="site-page-nav site-page-nav--top">
@@ -266,7 +234,7 @@
       <aside class="sidebar-toc sidebar-code-mixed">
         <h3>速查目录</h3>
         <div class="toc-group toc-group-code-m">
-          <a class="toc-group-title code-a" href="#top">机制切片速查表</a>
+          <a class="toc-group-title code-m" href="#top">机制切片速查表</a>
           <ol>
             <li><a href="#entry">双入口导航</a></li>
             <li><a href="#dom-storage">存储与索引</a></li>
@@ -280,1405 +248,1097 @@
         </div>
       </aside>
       <div class="content-main" style="min-width: 0;">
-        <div class="slice-note" id="top">
-          <p><strong>定位</strong>：把组件内部实现按「机制声明 / 骨架+关键行 / 坑位 / 可迁移边界」四层切开后聚合，供 A11.06 的「决策场景标签 → 召回」流程检索。本页提供<strong>按场景域</strong>与<strong>按组件</strong>两套入口；正文按场景域组织。</p>
-          <p><strong>去重口径</strong>：原始素材共 259 条，剔除完全重复 68 条、同机制换标签 24 条，保留 <strong>167 条</strong>独立机制。</p>
-          <p><strong>使用方法</strong>：先按决策场景域定位，再读完整机制描述；二次实现前按 <a href="chapter-question-ai-engineering-deep.html#A11.07">A11.07</a> 样板补齐四层与验证契约，不可照搬组件特有实现。</p>
+        <nav class="sticky-dim-nav" aria-label="场景域导航">
+          <a href="#entry" class="sticky-dim-link" style="--nav-color: var(--accent)">入口</a>
+          <a href="#dom-storage" class="sticky-dim-link" style="--nav-color: var(--code-m)">存储与索引</a>
+          <a href="#dom-consistency" class="sticky-dim-link" style="--nav-color: var(--code-c)">一致性与事务</a>
+          <a href="#dom-discovery" class="sticky-dim-link" style="--nav-color: var(--code-s)">服务发现与路由</a>
+          <a href="#dom-communication" class="sticky-dim-link" style="--nav-color: var(--code-e)">通信与连接</a>
+          <a href="#dom-traffic" class="sticky-dim-link" style="--nav-color: var(--code-l)">流量治理与隔离</a>
+          <a href="#dom-extension" class="sticky-dim-link" style="--nav-color: var(--code-a)">扩展与装配</a>
+          <a href="#dom-ops" class="sticky-dim-link" style="--nav-color: var(--code-g_k)">运维与可观测</a>
+        </nav>
+        <div class="dimension-intro" id="top">
+          <p class="intro-lead"><strong>定位</strong>：把组件内部实现按「机制声明 / 骨架+关键行 / 坑位 / 可迁移边界」四层切开后聚合，供 A11.06 的「决策场景标签 → 召回」流程检索。本页提供<strong>按场景域</strong>与<strong>按组件</strong>两套入口；正文按场景域组织，每条保留原文完整说明。</p>
+          <div class="intro-line"><strong>去重口径</strong>：原始素材共 259 条，剔除完全重复 68 条、同机制换标签 24 条，保留 <strong>167 条</strong>独立机制。</div>
+          <div class="intro-line"><strong>使用方法</strong>：先按决策场景域定位，再读完整机制说明；二次实现前按 <a href="chapter-question-ai-engineering-deep.html#A11.07">A11.07</a> 样板补齐四层与验证契约，不可照搬组件特有实现。</div>
         </div>
-        <section class="entry-panel" id="entry">
-          <h2>检索入口</h2>
-          <h3>入口一 · 按决策场景域（正文组织方式）</h3>
-          <div class="entry-grid">
-            <a class="entry-card" href="#dom-storage"><strong>存储与索引 · 14 条</strong><span>消息/配置的落盘结构、索引布局、位点、刷盘与可见窗口</span></a>
-            <a class="entry-card" href="#dom-consistency"><strong>一致性与事务 · 36 条</strong><span>共识与复制、分布式事务、幂等补偿、锁与回查</span></a>
-            <a class="entry-card" href="#dom-discovery"><strong>服务发现与路由 · 13 条</strong><span>注册中心、地址目录、负载均衡、实例探活与路由刷新</span></a>
-            <a class="entry-card" href="#dom-communication"><strong>通信与连接 · 40 条</strong><span>长连接、心跳、线程模型、序列化、协议与优雅关闭</span></a>
-            <a class="entry-card" href="#dom-traffic"><strong>流量治理与隔离 · 33 条</strong><span>限流、熔断、降级、隔离、容错与准入整形</span></a>
-            <a class="entry-card" href="#dom-extension"><strong>扩展与装配 · 21 条</strong><span>SPI、动态代理、责任链、自动装配、插件与配置载体</span></a>
-            <a class="entry-card" href="#dom-ops"><strong>运维与可观测 · 10 条</strong><span>规则加载、配置推送、控制台同步、部署与变更边界</span></a>
-          </div>
-          <h3>入口二 · 按组件（跨场景域锚点索引，点击域名跳转至该组件在该域的分组）</h3>
-          <div class="comp-entry">
-            <strong>Dubbo · 31 条</strong>
-            <a href="#grp-discovery-dubbo">服务发现与路由</a>
-            <a href="#grp-communication-dubbo">通信与连接</a>
-            <a href="#grp-traffic-dubbo">流量治理与隔离</a>
-            <a href="#grp-extension-dubbo">扩展与装配</a>
-          </div>
-          <div class="comp-entry">
-            <strong>RocketMQ · 39 条</strong>
-            <a href="#grp-storage-rocketmq">存储与索引</a>
-            <a href="#grp-consistency-rocketmq">一致性与事务</a>
-            <a href="#grp-discovery-rocketmq">服务发现与路由</a>
-            <a href="#grp-communication-rocketmq">通信与连接</a>
-            <a href="#grp-traffic-rocketmq">流量治理与隔离</a>
-          </div>
-          <div class="comp-entry">
-            <strong>Sentinel · 21 条</strong>
-            <a href="#grp-communication-sentinel">通信与连接</a>
-            <a href="#grp-traffic-sentinel">流量治理与隔离</a>
-            <a href="#grp-extension-sentinel">扩展与装配</a>
-            <a href="#grp-ops-sentinel">运维与可观测</a>
-          </div>
-          <div class="comp-entry">
-            <strong>Nacos · 24 条</strong>
-            <a href="#grp-storage-nacos">存储与索引</a>
-            <a href="#grp-consistency-nacos">一致性与事务</a>
-            <a href="#grp-discovery-nacos">服务发现与路由</a>
-            <a href="#grp-communication-nacos">通信与连接</a>
-            <a href="#grp-traffic-nacos">流量治理与隔离</a>
-            <a href="#grp-extension-nacos">扩展与装配</a>
-            <a href="#grp-ops-nacos">运维与可观测</a>
-          </div>
-          <div class="comp-entry">
-            <strong>Seata · 28 条</strong>
-            <a href="#grp-storage-seata">存储与索引</a>
-            <a href="#grp-consistency-seata">一致性与事务</a>
-            <a href="#grp-discovery-seata">服务发现与路由</a>
-            <a href="#grp-communication-seata">通信与连接</a>
-            <a href="#grp-traffic-seata">流量治理与隔离</a>
-            <a href="#grp-extension-seata">扩展与装配</a>
-            <a href="#grp-ops-seata">运维与可观测</a>
-          </div>
-          <div class="comp-entry">
-            <strong>SCA · 20 条</strong>
-            <a href="#grp-consistency-sca">一致性与事务</a>
-            <a href="#grp-discovery-sca">服务发现与路由</a>
-            <a href="#grp-communication-sca">通信与连接</a>
-            <a href="#grp-traffic-sca">流量治理与隔离</a>
-            <a href="#grp-extension-sca">扩展与装配</a>
-            <a href="#grp-ops-sca">运维与可观测</a>
-          </div>
-          <div class="comp-entry">
-            <strong>Druid · 4 条</strong>
-            <a href="#grp-communication-druid">通信与连接</a>
-            <a href="#grp-extension-druid">扩展与装配</a>
+        <section class="dimension-section" id="entry">
+          <div class="dimension-header" style="--dim-color: var(--accent)">检索入口</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">入口一 · 按决策场景域（正文组织方式）</p>
+            <div class="card-anchor-row">
+              <a href="#dom-storage" class="card-anchor-link">存储与索引 · 14 条</a>
+              <a href="#dom-consistency" class="card-anchor-link">一致性与事务 · 36 条</a>
+              <a href="#dom-discovery" class="card-anchor-link">服务发现与路由 · 13 条</a>
+              <a href="#dom-communication" class="card-anchor-link">通信与连接 · 40 条</a>
+              <a href="#dom-traffic" class="card-anchor-link">流量治理与隔离 · 33 条</a>
+              <a href="#dom-extension" class="card-anchor-link">扩展与装配 · 21 条</a>
+              <a href="#dom-ops" class="card-anchor-link">运维与可观测 · 10 条</a>
+            </div>
+            <p class="intro-lead">入口二 · 按组件（跨场景域锚点索引）</p>
+            <div class="intro-line"><strong>Dubbo · 31 条</strong>： <a href="#grp-discovery-dubbo">服务发现与路由</a>、<a href="#grp-communication-dubbo">通信与连接</a>、<a href="#grp-traffic-dubbo">流量治理与隔离</a>、<a href="#grp-extension-dubbo">扩展与装配</a></div>
+            <div class="intro-line"><strong>RocketMQ · 39 条</strong>： <a href="#grp-storage-rocketmq">存储与索引</a>、<a href="#grp-consistency-rocketmq">一致性与事务</a>、<a href="#grp-discovery-rocketmq">服务发现与路由</a>、<a href="#grp-communication-rocketmq">通信与连接</a>、<a href="#grp-traffic-rocketmq">流量治理与隔离</a></div>
+            <div class="intro-line"><strong>Sentinel · 21 条</strong>： <a href="#grp-communication-sentinel">通信与连接</a>、<a href="#grp-traffic-sentinel">流量治理与隔离</a>、<a href="#grp-extension-sentinel">扩展与装配</a>、<a href="#grp-ops-sentinel">运维与可观测</a></div>
+            <div class="intro-line"><strong>Nacos · 24 条</strong>： <a href="#grp-storage-nacos">存储与索引</a>、<a href="#grp-consistency-nacos">一致性与事务</a>、<a href="#grp-discovery-nacos">服务发现与路由</a>、<a href="#grp-communication-nacos">通信与连接</a>、<a href="#grp-traffic-nacos">流量治理与隔离</a>、<a href="#grp-extension-nacos">扩展与装配</a>、<a href="#grp-ops-nacos">运维与可观测</a></div>
+            <div class="intro-line"><strong>Seata · 28 条</strong>： <a href="#grp-storage-seata">存储与索引</a>、<a href="#grp-consistency-seata">一致性与事务</a>、<a href="#grp-discovery-seata">服务发现与路由</a>、<a href="#grp-communication-seata">通信与连接</a>、<a href="#grp-traffic-seata">流量治理与隔离</a>、<a href="#grp-extension-seata">扩展与装配</a>、<a href="#grp-ops-seata">运维与可观测</a></div>
+            <div class="intro-line"><strong>SCA · 20 条</strong>： <a href="#grp-consistency-sca">一致性与事务</a>、<a href="#grp-discovery-sca">服务发现与路由</a>、<a href="#grp-communication-sca">通信与连接</a>、<a href="#grp-traffic-sca">流量治理与隔离</a>、<a href="#grp-extension-sca">扩展与装配</a>、<a href="#grp-ops-sca">运维与可观测</a></div>
+            <div class="intro-line"><strong>Druid · 4 条</strong>： <a href="#grp-communication-druid">通信与连接</a>、<a href="#grp-extension-druid">扩展与装配</a></div>
           </div>
         </section>
-        <section class="domain-section" id="dom-storage">
-          <h2 class="domain-title">存储与索引 · 14 条 <a href="#entry">↑ 入口</a></h2>
-          <p class="domain-desc">消息/配置的落盘结构、索引布局、位点、刷盘与可见窗口</p>
-          <div class="comp-group" id="grp-storage-rocketmq">
-            <h3 class="comp-title">RocketMQ · 12 条 <a href="#bg-storage-rocketmq">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-storage-rocketmq">
-              <div><b>核心机制切片</b>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
-              <div><b>不变量</b>：写顺序化、定长索引回表、索引可重建</div>
-              <div><b>最值钱坑位</b>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
+        <section class="dimension-section" id="dom-storage" style="--dim-color: var(--code-m)">
+          <div class="dimension-header">存储与索引 · 14 条</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">消息/配置的落盘结构、索引布局、位点、刷盘与可见窗口</p>
+            <div class="card-anchor-row">
+              <a href="#grp-storage-rocketmq" class="card-anchor-link">RocketMQ · 12 条</a>
+              <a href="#grp-storage-nacos" class="card-anchor-link">Nacos · 1 条</a>
+              <a href="#grp-storage-seata" class="card-anchor-link">Seata · 1 条</a>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>CommitLog 顺序追加</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>ConsumeQueue 20B 定长索引</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>IndexFile 头插+timeDiff 压缩</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>异步构建可写不可读窗口</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>同步/异步刷盘语义分界</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>mmap 零拷贝与缺页毛刺</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>顺序消息队列绑定</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>延迟消息固定 Level 队列</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Tag 预过滤+SQL92 后过滤</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>批量消息约束</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>消费位点双层模型</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>sendfile vs mmap 边界</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-          <div class="comp-group" id="grp-storage-nacos">
-            <h3 class="comp-title">Nacos · 1 条 <a href="#bg-storage-nacos">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-storage-nacos">
-              <div><b>核心机制切片</b>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
-              <div><b>不变量</b>：服务发现本地写异步广播、配置管理多数派</div>
-              <div><b>最值钱坑位</b>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
+          <div class="cheat-card" id="grp-storage-rocketmq" style="--card-color: var(--code-m)">
+            <div class="cheat-card-header">RocketMQ · 12 条 <a href="#bg-storage-rocketmq" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-storage-rocketmq">
+              <div class="intro-line"><strong>核心机制切片</strong>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
+              <div class="intro-line"><strong>不变量</strong>：写顺序化、定长索引回表、索引可重建</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>配置快照本地持久化</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>CommitLog 顺序追加写（固定 1GB 文件切换）</strong>
+              <div style="margin-top: 2px;">不变量：所有 Topic 的消息<strong>不分 Topic 地顺序追加</strong>到 CommitLog，单文件固定 1GB，写满切换新文件，<strong>不做原地更新</strong>。代码骨架在 <code>CommitLog.putMessage</code>：定位当前 MappedFile，顺序写入，写满后 <code>allocateMappedFile</code> 切换。二次实现如果引入“按 Topic 分文件”，写放大和顺序 IO 优势会同时丧失。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>ConsumeQueue 20 字节定长索引</strong>
+              <div style="margin-top: 2px;">不变量：每个 CqUnit <strong>固定 20 字节</strong>（8B CommitLog 物理偏移 + 4B 消息长度 + 8B tag hashcode），按 Offset 可 O(1) 随机访问，不需要遍历。代码骨架在 <code>ConsumeQueue.putMessagePositionInfoWrapper</code>。tag hashcode 字段的存在是“索引层承担预过滤职责”的显式设计，不是冗余。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>IndexFile 的头插 HashTable 与时间差压缩</strong>
+              <div style="margin-top: 2px;">不变量：IndexFile 用<strong>固定数量哈希槽 + 头插链表</strong>解决冲突，每个 index 条目 20 字节，其中 <code>timeDiff</code>（4B）是<strong>相对于该文件第一条消息时间的差值</strong>，而不是绝对时间戳——这是用 4B 表达大时间范围的关键压缩决策。代码骨架在 <code>IndexFile.putKey</code>：槽位定位、头插、链表指针更新。二次实现如果改用绝对时间戳，单条索引会多占 4 字节，且失去“同一文件内时间局部性”的查询优化空间。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>异步构建 ConsumeQueue 的“可写不可读”窗口</strong>
+              <div style="margin-top: 2px;">不变量：消息写入 CommitLog 成功后，<strong>对消费者不可见</strong>，直到 ConsumeQueue 异步转发完成。代码骨架在 <code>CommitLog</code> 的 <code>flush</code> 与 <code>ReputMessageService</code> 的异步转发线程之间：写入返回成功 ≠ 索引就绪。二次实现如果改为同步构建，写入延迟上升；如果保持异步，必须在接入契约中显式声明这个窗口。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>同步刷盘 vs 异步刷盘的持久化语义分界</strong>
+              <div style="margin-top: 2px;">不变量：<strong>同步刷盘</strong>在返回 ACK 之前保证消息已落盘；<strong>异步刷盘</strong>返回 ACK 时消息可能仍在页缓存中。代码骨架在 <code>CommitLog</code> 的 <code>FlushCommitLogService</code> 体系（<code>GroupCommitService</code> vs <code>FlushRealTimeService</code>）。切片必须标注：<strong>写入成功响应发出之前，持久化保证到了哪一层</strong>。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>mmap 零拷贝与缺页中断的毛刺</strong>
+              <div style="margin-top: 2px;">不变量：CommitLog 通过 mmap 将文件映射到进程地址空间，<strong>写路径直接写映射内存，读路径直接访问映射内存</strong>，消除内核态到用户态的拷贝。但 mmap 的页面是<strong>按需加载</strong>的，真正读取时触发缺页中断，可能产生监控毛刺。代码骨架在 <code>MappedFile</code> 的 <code>mmap</code> 与 <code>clean</code> 路径。二次实现如果改用堆外内存或直接 IO，需要重新评估这个毛刺在延迟敏感场景下的可接受性。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>顺序消息的队列绑定语义</strong>
+              <div style="margin-top: 2px;">不变量：顺序保证的范围是<strong>同一 MessageQueue 内</strong>，不是全局有序。生产者通过 <code>MessageQueueSelector</code> 将同一业务键的消息固定到同一队列，消费者用 <code>MessageListenerOrderly</code> 加队列锁。代码骨架在 <code>DefaultMQProducer.send</code> 的 selector 参数与 <code>ConsumeMessageOrderlyService</code> 的队列锁。二次实现如果声称“全局有序”，代价是吞吐坍塌到单队列。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>延迟消息的固定 Level 队列 + 到期转投真实 Topic</strong>
+              <div style="margin-top: 2px;">不变量：延迟消息不是“到期后由 Broker 定时唤醒投递”，而是<strong>先写入内部 Topic（延迟 Level 对应的队列），由定时服务扫描到期消息，再转投到真实 Topic</strong>。延迟级别是预设的固定档位（1s/5s/10s/…/2h），不是任意时间。代码骨架在 <code>CommitLog</code> 写入时根据延迟级别改写 Topic，以及 <code>ScheduleMessageService</code> 的到期扫描与转投。二次实现如果支持任意延迟时间，扫描调度的复杂度会从“固定 N 个队列”退化为“按时间排序的全量消息”。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>消息过滤的 Tag 预过滤（ConsumeQueue 层）与 SQL92 后过滤（Broker 层）的分层</strong>
+              <div style="margin-top: 2px;">不变量：Tag 过滤发生在 <strong>ConsumeQueue 索引层</strong>——CqUnit 中存储 tag hashcode，不匹配的条目在拉取阶段就被跳过，不需要回表 CommitLog。SQL92 属性过滤发生在 <strong>Broker 消费端</strong>，需要回表读取消息属性。两层过滤的代价差异决定了它们的分工：Tag 是“廉价预过滤”，SQL92 是“精确后过滤”。代码骨架在 <code>ConsumeQueue</code> 的 tag hashcode 字段与 <code>ExpressionMessageFilter</code> 的 SQL92 匹配路径。二次实现如果所有过滤都回表，消费拉取吞吐会急剧下降。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>批量消息的约束清单（不允许延迟、同一 Topic、不发送到重试 Topic）</strong>
+              <div style="margin-top: 2px;">不变量：批量消息不是“把多条消息简单打包发送”，而是一组<strong>硬约束</strong>：不允许包含延迟消息、必须发送到同一个 Topic、不允许发送到重试 Topic。这些约束来自 CommitLog 写入路径和索引构建路径的简化假设。代码骨架在 <code>DefaultMQProducer.send</code> 的批量校验逻辑。二次实现如果放开这些约束，要么写入路径需要支持“批内消息分散到不同 Topic”，要么索引构建需要处理“批内部分消息延迟”的复杂状态。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>消费位点存储的“本地 + Broker 远程”双层模型</strong>
+              <div style="margin-top: 2px;">不变量：消费位点不是只存在 Broker 上——Consumer 本地也维护一份，<strong>Broker 端的位点用于跨实例共享和故障恢复，本地位点用于减少远程请求</strong>。当 Consumer 重启或发生 rebalance 时，以 Broker 端位点为准。代码骨架在 <code>RemoteBrokerOffsetStore</code> 与 <code>LocalFileOffsetStore</code> 的协同。二次实现如果只存 Broker，每次消费进度提交都是一次远程调用；如果只存本地，Consumer 实例迁移后位点丢失。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>sendfile 与 mmap 的零拷贝选择边界</strong>
+              <div style="margin-top: 2px;">不变量：<code>sendfile</code> 减少两次上下文切换，但<strong>无法修改文件内容</strong>；mmap 减少一次 CPU 拷贝，且<strong>可以修改内核缓冲区数据</strong>。RocketMQ 选择 mmap 而非 sendfile，是因为它需要在消息存储上做索引构建和位点管理，不能只读转发。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-storage-seata">
-            <h3 class="comp-title">Seata · 1 条 <a href="#bg-storage-seata">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-storage-seata">
-              <div><b>核心机制切片</b>：AT 全局锁 + undo_log 同本地事务</div>
-              <div><b>不变量</b>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
-              <div><b>最值钱坑位</b>：回滚等锁超时重试、lockKey 拼接一致性</div>
+          <div class="cheat-card" id="grp-storage-nacos" style="--card-color: var(--code-m)">
+            <div class="cheat-card-header">Nacos · 1 条 <a href="#bg-storage-nacos" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-storage-nacos">
+              <div class="intro-line"><strong>核心机制切片</strong>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
+              <div class="intro-line"><strong>不变量</strong>：服务发现本地写异步广播、配置管理多数派</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>DB 持久化日志</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>配置快照的本地文件持久化与启动恢复</strong>
+              <div style="margin-top: 2px;">不变量：Nacos Client 不仅内存缓存配置，还将配置<strong>持久化到本地快照文件</strong>，启动时优先从快照恢复，再与服务端校验。快照是“最后已知良好配置”的载体，跨进程重启存活。代码骨架在 <code>ClientWorker</code> 的 <code>saveSnapshot</code> / <code>getSnapshot</code> 路径。二次实现如果只做内存缓存，进程重启后配置读取会短暂不可用，直到远程拉取成功。</div>
+            </div>
+          </div>
+          <div class="cheat-card" id="grp-storage-seata" style="--card-color: var(--code-m)">
+            <div class="cheat-card-header">Seata · 1 条 <a href="#bg-storage-seata" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-storage-seata">
+              <div class="intro-line"><strong>核心机制切片</strong>：AT 全局锁 + undo_log 同本地事务</div>
+              <div class="intro-line"><strong>不变量</strong>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：回滚等锁超时重试、lockKey 拼接一致性</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>数据库持久化事务日志（非 file 模式）</strong>
+              <div style="margin-top: 2px;">不变量：生产环境 TC 的事务日志应<strong>持久化到数据库</strong>，不是 file 模式。File 模式无法跨节点共享会话状态，TC 故障后全局事务状态不可恢复。</div>
+            </div>
           </div>
         </section>
-        <section class="domain-section" id="dom-consistency">
-          <h2 class="domain-title">一致性与事务 · 36 条 <a href="#entry">↑ 入口</a></h2>
-          <p class="domain-desc">共识与复制、分布式事务、幂等补偿、锁与回查</p>
-          <div class="comp-group" id="grp-consistency-rocketmq">
-            <h3 class="comp-title">RocketMQ · 8 条 <a href="#bg-consistency-rocketmq">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-consistency-rocketmq">
-              <div><b>核心机制切片</b>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
-              <div><b>不变量</b>：写顺序化、定长索引回表、索引可重建</div>
-              <div><b>最值钱坑位</b>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
+        <section class="dimension-section" id="dom-consistency" style="--dim-color: var(--code-c)">
+          <div class="dimension-header">一致性与事务 · 36 条</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">共识与复制、分布式事务、幂等补偿、锁与回查</p>
+            <div class="card-anchor-row">
+              <a href="#grp-consistency-rocketmq" class="card-anchor-link">RocketMQ · 8 条</a>
+              <a href="#grp-consistency-nacos" class="card-anchor-link">Nacos · 6 条</a>
+              <a href="#grp-consistency-seata" class="card-anchor-link">Seata · 18 条</a>
+              <a href="#grp-consistency-sca" class="card-anchor-link">SCA · 4 条</a>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>事务消息半消息+回查状态机</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>主从同步/异步复制确认</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>回查 maxCheckTimes 上限</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>epoch+SyncStateSet</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>DLedger 同步元数据</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Controller 两种形态</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>故障恢复对账再回切</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>回查间隔匹配锁等待</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-          <div class="comp-group" id="grp-consistency-nacos">
-            <h3 class="comp-title">Nacos · 6 条 <a href="#bg-consistency-nacos">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-consistency-nacos">
-              <div><b>核心机制切片</b>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
-              <div><b>不变量</b>：服务发现本地写异步广播、配置管理多数派</div>
-              <div><b>最值钱坑位</b>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
+          <div class="cheat-card" id="grp-consistency-rocketmq" style="--card-color: var(--code-c)">
+            <div class="cheat-card-header">RocketMQ · 8 条 <a href="#bg-consistency-rocketmq" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-consistency-rocketmq">
+              <div class="intro-line"><strong>核心机制切片</strong>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
+              <div class="intro-line"><strong>不变量</strong>：写顺序化、定长索引回表、索引可重建</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Distro 写路由责任节点</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>本地读+异步广播</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>心跳校验+同步补偿</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Raft 多数派写</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>双内核 AP/CP 分流</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>配置 AP 定位</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>事务消息的“半消息 → 本地事务 → 回查”状态机</strong>
+              <div style="margin-top: 2px;">不变量：事务消息不是同步 2PC，而是<strong>半消息先落盘（对消费者不可见）→ 执行本地事务 → 根据结果确认或回滚半消息 → 超时未确认则由 Broker 回查生产者</strong>。代码骨架在 <code>TransactionMessageServiceImpl</code> 的回查线程与生产者 <code>TransactionListener</code> 的 <code>checkLocalTransaction</code> 之间。回查逻辑必须<strong>幂等且能根据业务主键反查本地事务状态</strong>，否则回查无意义。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>主从同步复制 vs 异步复制的确认语义</strong>
+              <div style="margin-top: 2px;">不变量：<strong>同步复制</strong>要求 Master 等待 Slave 写入成功后才返回 ACK（强一致，延迟高）；<strong>异步复制</strong>Master 写入即返回，后台同步。代码骨架在 <code>HAService</code> 的 <code>GroupTransferService</code> 与 <code>HAClient</code> 的同步等待逻辑。二次实现必须在接入契约中声明当前系统使用的是哪一种，因为消费端的可靠性假设直接依赖这个选择。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>事务消息的检查次数上限与 TRANS_CHECK_MAX_TIME_TOPIC</strong>
+              <div style="margin-top: 2px;">不变量：事务消息回查<strong>不是无限循环</strong>——默认最多检查 <strong>15 次</strong>，超过后消息被移入 <code>TRANS_CHECK_MAX_TIME_TOPIC</code>，不再自动回查。这是防止“回查风暴”的硬边界。代码骨架在 <code>TransactionMessageServiceImpl</code> 的 <code>checkTransactionState</code> 中的检查次数判断与 Topic 改写。二次实现如果省略这个上限，一个卡住的生产者会导致回查线程被永久占用。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>主从切换的 epoch 机制与 SyncStateSet</strong>
+              <div style="margin-top: 2px;">不变量：主从切换时用 <strong>epoch</strong> 记录每一次切换的状态，防止切换后产生数据丢失或不一致；<strong>SyncStateSet</strong> 记录哪些 Slave 与 Master 保持同步，作为切换时的候选集。代码骨架在 Controller 模式的 <code>Controller</code> / <code>ReplicasManager</code> 的 epoch 管理与 <code>SyncStateSet</code> 维护路径。二次实现如果只用“谁是 Master”一个布尔状态，切换过程中的中间状态无法表达，容易出现“旧 Master 复活后双写”。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>DLedger 模式下从节点同步元数据而非仅同步消息数据</strong>
+              <div style="margin-top: 2px;">不变量：主从同步时，Slave 不仅从 Master 同步 CommitLog 消息数据，还同步<strong>Topic 路由信息、消费进度、延迟队列处理队列、消费组订阅配置等元数据</strong>。这意味着切换后新 Master 直接拥有完整的服务视图，不需要从其他节点补拉元数据。代码骨架在 DLedger 的 <code>DLedgerMmapFileStore</code> 与元数据同步路径。二次实现如果只同步消息数据，切换后新 Master 需要额外恢复元数据，恢复期间的服务可用性会打折扣。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Controller 的独立部署与嵌入式两种形态</strong>
+              <div style="margin-top: 2px;">不变量：Controller 负责管理 Broker 主备关系，可以<strong>独立部署</strong>，也可以嵌入 NameServer。独立部署时 Controller 自身需要容错；嵌入式时复用 NameServer 的部署单元，但 Controller 故障会影响 NameServer 的切换能力。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>故障恢复后的“对账再回切”</strong>
+              <div style="margin-top: 2px;">不变量：主实例恢复后<strong>不立即回切</strong>，而是先完成<strong>消息水位与业务结果对账</strong>，确认数据一致后再按灰度策略回切。直接回切可能把故障窗口内未同步的数据暴露给消费者。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>事务回查间隔与“锁等待尾部”的匹配</strong>
+              <div style="margin-top: 2px;">不变量：回查的<strong>首次延迟和间隔</strong>需要与本地事务的<strong>锁等待尾部</strong>匹配。如果回查过早，本地事务还在锁等待中，回查会误判为失败并回滚；拉长间隔让锁等待中的事务不被早期回查误杀。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-consistency-seata">
-            <h3 class="comp-title">Seata · 18 条 <a href="#bg-consistency-seata">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-consistency-seata">
-              <div><b>核心机制切片</b>：AT 全局锁 + undo_log 同本地事务</div>
-              <div><b>不变量</b>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
-              <div><b>最值钱坑位</b>：回滚等锁超时重试、lockKey 拼接一致性</div>
+          <div class="cheat-card" id="grp-consistency-nacos" style="--card-color: var(--code-c)">
+            <div class="cheat-card-header">Nacos · 6 条 <a href="#bg-consistency-nacos" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-consistency-nacos">
+              <div class="intro-line"><strong>核心机制切片</strong>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
+              <div class="intro-line"><strong>不变量</strong>：服务发现本地写异步广播、配置管理多数派</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>AT 一阶段 undo_log 同事务</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>先拿全局锁再提交</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>锁冲突重试超时回滚</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>二阶段异步删 undo_log</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>二阶段反向 SQL 补偿</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TCC 三方法独立事务</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TCC 空回滚识别</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TCC 防悬挂 tcc_fence_log</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TCC 二阶段幂等</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Saga 补偿路由</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TCC 签名契约</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TCC 读已修改隔离</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>分支先注册后执行</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>分支懒加载</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>分支异步队列</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>Raft TC 高可用</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>Raft 事务分组约束</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>Saga 不注册分支</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>Distro 的写路由：按 IP:端口 哈希到责任节点</strong>
+              <div style="margin-top: 2px;">不变量：服务实例的写请求根据 <strong>实例的 IP:端口 + 路由算法</strong> 计算出责任节点，属于自己则本地写，不属于则<strong>转发到责任节点</strong>，而不是随机写任意节点。代码骨架在 <code>DistroFilter</code> 与 <code>DistroTagGenerator</code>：写请求先被标记，再由 <code>DistroMapper</code> 路由。二次实现如果允许任意节点写，冲突解决的复杂度会指数上升。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Distro 的本地读 + 异步广播</strong>
+              <div style="margin-top: 2px;">不变量：<strong>每个节点都持有全量数据的本地副本</strong>，读请求直接本地返回（无论是否为最新），写请求在本地写成功后<strong>异步广播</strong>给其他节点。代码骨架在 <code>DistroProtocol.sync</code> 的异步任务与 <code>DataStore</code> 的本地读写路径。二次实现如果读也走一致性哈希路由，读的可用性会随节点故障而下降。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Distro 的心跳校验与数据同步补偿</strong>
+              <div style="margin-top: 2px;">不变量：节点之间通过<strong>心跳感知存活</strong>，故障节点的数据由其他节点<strong>接管</strong>；节点重启后通过<strong>重新拉取</strong>补齐数据。代码骨架在 <code>DistroProtocol</code> 的 <code>startDistroTask</code> 中的心跳检查与 <code>sync</code> 补偿任务。二次实现如果只做异步广播不做补偿，网络分区后的数据会永久不一致。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Raft（JRaft）的多数派确认写</strong>
+              <div style="margin-top: 2px;">不变量：配置管理走 <strong>Raft</strong>，写请求必须在<strong>多数派确认</strong>后才算成功；Leader 挂了重新选举期间<strong>短暂不可写是正常行为</strong>。代码骨架在 <code>JRaftServer</code> 的 <code>commit</code> 路径与 <code>JRaftProtocol</code> 的写转发。二次实现如果对配置写采用“本地写即返回”，会出现“部分客户端读到新值、部分读到旧值”的分裂。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>双内核按数据类型分流（AP vs CP）</strong>
+              <div style="margin-top: 2px;">不变量：<strong>服务发现走 AP（Distro）</strong>，<strong>配置管理走 CP（Raft）</strong>，两者在同一个 Nacos 进程内<strong>按数据类型分流</strong>，而不是二选一。代码骨架在 <code>ConsistencyService</code> 接口的两个实现 <code>DistroConsistencyServiceImpl</code> 和 <code>PersistentConsistencyServiceDelegateImpl</code> 的委派逻辑。二次实现如果对所有数据用同一种一致性策略，要么服务发现太重，要么配置太不可靠。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>配置管理的 AP 定位与脑裂时的可用性优先</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 配置管理被明确定位为 <strong>AP 数据</strong>——在脑裂时<strong>可用性优先于一致性</strong>。这不是实现缺陷，而是设计决策：配置作为非强一致数据，短暂的不一致比不可用更可接受。代码骨架在 <code>ConfigCacheService</code> 与 <code>NotifyCenter</code> 的事件驱动路径中，没有引入 Raft 的多数派阻塞写。二次实现如果对配置写采用 CP，配置中心的一个分区会导致全站配置不可写。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-consistency-sca">
-            <h3 class="comp-title">SCA · 4 条 <a href="#bg-consistency-sca">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-consistency-sca">
-              <div><b>核心机制切片</b>：Starter 封装 + 自动装配</div>
-              <div><b>不变量</b>：接入收敛为 starter+配置</div>
-              <div><b>最值钱坑位</b>：默认值隐式契约，半接管状态</div>
+          <div class="cheat-card" id="grp-consistency-seata" style="--card-color: var(--code-c)">
+            <div class="cheat-card-header">Seata · 18 条 <a href="#bg-consistency-seata" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-consistency-seata">
+              <div class="intro-line"><strong>核心机制切片</strong>：AT 全局锁 + undo_log 同本地事务</div>
+              <div class="intro-line"><strong>不变量</strong>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：回滚等锁超时重试、lockKey 拼接一致性</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Seata XID 经 Feign 传播</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>事务消息 vs Seata 边界</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>AT 无锁读</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-                <tr>
-                  <td>全局事务超时 vs Feign 重试</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>AT 一阶段：业务 SQL + undo_log 同本地事务提交</strong>
+              <div style="margin-top: 2px;">不变量：AT 一阶段在<strong>同一个本地事务</strong>中执行业务 SQL 并写入 undo_log，然后<strong>立即释放本地锁和连接</strong>，不等待全局事务结束。代码骨架在 <code>DataSourceProxy</code> 的 <code>PreparedStatementProxy</code> 与 <code>UndoLogManager.insertUndoLog</code> 的同一 <code>Connection</code> 事务中。二次实现如果 undo_log 单独事务写入，一阶段失败时会出现“业务数据已提交但 undo_log 缺失”的不可回滚状态。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>全局锁的“先拿锁再提交本地事务”顺序</strong>
+              <div style="margin-top: 2px;">不变量：<strong>全局锁必须在本地事务提交之前获取</strong>，而不是提交后补拿。代码骨架在 <code>LockRetryPolicy</code> 与 <code>ConnectionProxy</code> 的 <code>doCommit</code> 之前：先 <code>lockManager.acquireLock</code>，成功后才 <code>targetConnection.commit</code>。顺序颠倒会导致两个全局事务同时修改同一行后互相等待，死锁无法通过重试解开。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>全局锁冲突时的重试与超时回滚</strong>
+              <div style="margin-top: 2px;">不变量：拿不到全局锁时，事务<strong>不是立即失败</strong>，而是按策略重试（默认 sleep 10ms，最多 30 次），超时后<strong>回滚本地事务并释放本地锁</strong>。代码骨架在 <code>LockRetryPolicy</code> 的 <code>execute</code> 循环与 <code>LockConflictException</code> 的处理路径。二次实现如果拿不到锁就无限等待，分支事务会耗尽连接池。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>AT 二阶段提交：异步删除 undo_log</strong>
+              <div style="margin-top: 2px;">不变量：全局提交时，TC <strong>异步调度</strong>各 RM 删除 undo_log，<strong>不需要同步等待所有分支</strong>。代码骨架在 <code>UndoLogManager.deleteUndoLog</code> 的异步执行路径。这与 XA 的同步两阶段形成关键对比：AT 的提交阶段对业务延迟几乎无影响，代价是 undo_log 的短暂残留。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>AT 二阶段回滚：基于 undo_log 的反向 SQL 补偿</strong>
+              <div style="margin-top: 2px;">不变量：回滚不是“恢复快照”，而是<strong>根据 undo_log 中的前后镜像生成反向 SQL</strong> 执行。代码骨架在 <code>AbstractUndoExecutor.buildUndoSQL</code>：从 undo_log 解析 <code>beforeImage</code> 和 <code>afterImage</code>，拼出 UPDATE/DELETE/INSERT 反向语句。二次实现如果试图用“整行覆盖”代替字段级反向 SQL，并发修改下的回滚会覆盖别人的合法更新。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TCC 的 Try/Confirm/Cancel 三方法独立事务</strong>
+              <div style="margin-top: 2px;">不变量：TCC 的<strong>每个阶段都是独立事务</strong>，Try 预留资源、Confirm 提交、Cancel 释放，不依赖全局锁。代码骨架在 <code>@TwoPhaseBusinessAction</code> 注解与 <code>TCCResource</code> 的 <code>prepare</code> / <code>commit</code> / <code>rollback</code> 映射。二次实现如果让 Confirm/Cancel 与 Try 共享同一个数据库事务，就退化成了伪 TCC。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TCC 空回滚的识别</strong>
+              <div style="margin-top: 2px;">不变量：<strong>Cancel 先于 Try 到达</strong>（Try 未执行或网络超时）时，Cancel 必须能识别“没有可释放的资源”并<strong>幂等返回成功</strong>，而不是报错。代码骨架在业务 Cancel 方法中查询冻结记录或 <code>tcc_fence_log</code> 的状态。二次实现如果 Cancel 在资源不存在时抛异常，全局事务会因一个本应成功的空回滚而卡死。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TCC 防悬挂：用事务控制表拒绝后到的 Try</strong>
+              <div style="margin-top: 2px;">不变量：<strong>Cancel 已执行后，延迟到达的 Try 必须被拒绝</strong>（悬挂），否则资源预留后将永远无人 Confirm/Cancel。Seata 1.5.1+ 通过 <code>tcc_fence_log</code> 表记录二阶段执行状态，Try 执行前查询该表，若已有 Cancel 记录则直接拒绝。代码骨架在 <code>TCCFenceHandler</code> 的 <code>prepareFence</code> / <code>commitFence</code> / <code>rollbackFence</code>。二次实现如果只在业务层靠“状态判断”防悬挂，并发窗口下仍可能漏判。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TCC 二阶段的幂等控制</strong>
+              <div style="margin-top: 2px;">不变量：Confirm 和 Cancel 可能被 TC <strong>重复调用</strong>，业务侧必须保证<strong>同一全局事务的同一分支的 Confirm/Cancel 只生效一次</strong>。<code>tcc_fence_log</code> 用 <strong>XID + branchId</strong> 作为唯一键，配合状态机（<code>tried</code> → <code>committed</code> / <code>rolledback</code>）实现幂等。代码骨架在 <code>TCCFenceHandler</code> 的 <code>updateStatus</code> 乐观锁更新。二次实现如果 Confirm 重复执行，会重复扣减或重复释放资源。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Saga 状态机的显式补偿路由</strong>
+              <div style="margin-top: 2px;">不变量：Saga 不是“正向服务失败后调用反向服务”的隐式约定，而是<strong>用状态机定义显式的补偿路由</strong>：每个正向状态有一个对应的补偿状态，失败时状态机路由到补偿状态，依次向前执行补偿。补偿路由是配置的一部分，不是异常处理的硬编码。代码骨架在 <code>StateMachineEngine</code> 的 <code>CompensationTriggerState</code> 处理与状态机定义中的 <code>CompensateState</code> 映射。二次实现如果用 try-catch 手工编排补偿，长流程中的补偿顺序和重试语义会分散在业务代码中。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TCC 方法的签名契约：首参必须是 BusinessActionContext，返回类型固定</strong>
+              <div style="margin-top: 2px;">不变量：TCC 参与者的 <code>prepare</code> / <code>commit</code> / <code>rollback</code> 三个方法有<strong>硬性签名契约</strong>：第一个参数必须是 <code>BusinessActionContext</code>，方法返回类型固定（通常为 boolean）。这是动态代理能够织入和参数透传的前提。代码骨架在 <code>@TwoPhaseBusinessAction</code> 注解与 <code>TccAction</code> 接口的示例签名。二次实现如果允许任意签名，代理层需要为每种签名做适配，注解驱动的参数透传机制失效。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TCC 的“读已修改”隔离级别声明</strong>
+              <div style="margin-top: 2px;">不变量：TCC 模式明确声明其隔离级别是<strong>“读已修改”</strong>，而不是可重复读或串行化。这意味着在 Try 预留资源后、Confirm 执行前，其他事务可能读到已预留但未提交的中间状态。业务必须接受这个语义，而不是假设 TCC 提供强隔离。代码骨架在 TCC 模式文档与 <code>BusinessActionContext</code> 的隔离语义说明中。二次实现如果默认 TCC 提供与 AT 相同的写隔离，业务逻辑中的“读”路径可能基于错误的隔离假设。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>分支事务注册的“先注册后执行”顺序</strong>
+              <div style="margin-top: 2px;">不变量：在 TCC 和 AT 中，分支事务向 TC 注册的时机是<strong>在分支逻辑执行之前</strong>，而不是执行之后。先注册保证 TC 在分支执行失败或超时时仍然知道该分支的存在，能够驱动二阶段的回滚或重试。代码骨架在 <code>ActionInterceptorHandler</code> 中 <code>branchRegister</code> 的调用位置先于 <code>proceed</code>，以及 <code>ConnectionProxy</code> 中分支注册先于业务 SQL 执行。二次实现如果执行完再注册，分支执行过程中 TC 宕机或网络中断会导致“已执行但 TC 不知情”的悬挂分支。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>分支事务懒加载减少内存占用</strong>
+              <div style="margin-top: 2px;">不变量：分支事务<strong>按需懒加载</strong>，不是全局事务一创建就把所有分支加载到内存。这减少了无锁竞争场景下分支注册的内存开销，是高并发下 TC 内存占用的优化杠杆。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>分支异步队列提升 TC 并发处理</strong>
+              <div style="margin-top: 2px;">不变量：TC 的 <code>server.session.branchAsyncQueueSize</code> 允许分支处理<strong>异步化</strong>，不阻塞主协调路径。队列大小是并发处理能力与内存占用的取舍参数。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Raft 模式实现 TC 自身高可用</strong>
+              <div style="margin-top: 2px;">不变量：Raft 模式将<strong>多个 TC 的数据通过 Raft 算法同步</strong>，Leader 宕机后自动切换，保证 Seata Server 自身的高可用。File 模式无法做到这一点，Redis 模式有丢失风险。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Raft 模式下事务分组与 TC 集群的一致性约束</strong>
+              <div style="margin-top: 2px;">不变量：Raft 模式<strong>不支持与第三方注册中心搭配</strong>，全链路只允许存在一个 TC 集群，客户端的事务分组对应的 TC 集群必须一致。这限制了 Raft 模式的部署灵活性，但换来了数据一致性的简化。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Saga 分支不注册 TC 的性能选项</strong>
+              <div style="margin-top: 2px;">不变量：Saga 模式可以选择<strong>不向 TC 注册分支</strong>以提升性能，但需要自行考虑状态机的可用性。默认 false，开启前必须评估状态机故障时的恢复能力。</div>
+            </div>
+          </div>
+          <div class="cheat-card" id="grp-consistency-sca" style="--card-color: var(--code-c)">
+            <div class="cheat-card-header">SCA · 4 条 <a href="#bg-consistency-sca" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-consistency-sca">
+              <div class="intro-line"><strong>核心机制切片</strong>：Starter 封装 + 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：接入收敛为 starter+配置</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：默认值隐式契约，半接管状态</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Seata AT 在 OpenFeign 调用链中的传播</strong>
+              <div style="margin-top: 2px;">不变量：OpenFeign 调用时，<strong>Seata 的 XID 通过请求头传播</strong>，下游服务自动加入全局事务。不需要业务代码手动传递 XID，Feign 拦截器完成上下文透传。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>RocketMQ 在 SCA 中的事务消息与业务事务的边界</strong>
+              <div style="margin-top: 2px;">不变量：RocketMQ 事务消息用于<strong>本地事务 + 消息发送的最终一致</strong>，不是替代 Seata 的强一致分布式事务。两者的适用边界：跨服务强一致用 Seata，异步解耦用 RocketMQ 事务消息。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Seata AT 的无锁读路径</strong>
+              <div style="margin-top: 2px;">不变量：AT 模式的<strong>读操作不经过全局锁</strong>，直接读数据库。全局锁只保护写路径，读路径的并发性能不受分布式事务影响。这是 AT 相比 TCC（读已修改）在只读场景下的性能优势。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Seata 全局事务超时与 Feign 重试的冲突</strong>
+              <div style="margin-top: 2px;">不变量：Feign 的重试<strong>可能重复触发分支事务注册</strong>，如果全局事务已经超时回滚，重复的 Try 会变成悬挂分支。SCA 集成中 Feign 重试需要与 Seata 的防悬挂机制协同。</div>
+            </div>
           </div>
         </section>
-        <section class="domain-section" id="dom-discovery">
-          <h2 class="domain-title">服务发现与路由 · 13 条 <a href="#entry">↑ 入口</a></h2>
-          <p class="domain-desc">注册中心、地址目录、负载均衡、实例探活与路由刷新</p>
-          <div class="comp-group" id="grp-discovery-dubbo">
-            <h3 class="comp-title">Dubbo · 3 条 <a href="#bg-discovery-dubbo">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-discovery-dubbo">
-              <div><b>核心机制切片</b>：SPI Wrapper 链 + @Activate 自动装配</div>
-              <div><b>不变量</b>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
-              <div><b>最值钱坑位</b>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
+        <section class="dimension-section" id="dom-discovery" style="--dim-color: var(--code-s)">
+          <div class="dimension-header">服务发现与路由 · 13 条</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">注册中心、地址目录、负载均衡、实例探活与路由刷新</p>
+            <div class="card-anchor-row">
+              <a href="#grp-discovery-dubbo" class="card-anchor-link">Dubbo · 3 条</a>
+              <a href="#grp-discovery-rocketmq" class="card-anchor-link">RocketMQ · 3 条</a>
+              <a href="#grp-discovery-nacos" class="card-anchor-link">Nacos · 4 条</a>
+              <a href="#grp-discovery-seata" class="card-anchor-link">Seata · 1 条</a>
+              <a href="#grp-discovery-sca" class="card-anchor-link">SCA · 2 条</a>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>服务暴露三段式</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Directory 地址来源可替换</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Provider/Consumer 逻辑拓扑</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-          <div class="comp-group" id="grp-discovery-rocketmq">
-            <h3 class="comp-title">RocketMQ · 3 条 <a href="#bg-discovery-rocketmq">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-discovery-rocketmq">
-              <div><b>核心机制切片</b>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
-              <div><b>不变量</b>：写顺序化、定长索引回表、索引可重建</div>
-              <div><b>最值钱坑位</b>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
+          <div class="cheat-card" id="grp-discovery-dubbo" style="--card-color: var(--code-s)">
+            <div class="cheat-card-header">Dubbo · 3 条 <a href="#bg-discovery-dubbo" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-discovery-dubbo">
+              <div class="intro-line"><strong>核心机制切片</strong>：SPI Wrapper 链 + @Activate 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>NameServer 无状态路由</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>unregister 快速路径</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>断连触发路由刷新</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>服务暴露的 Proxy → Invoker → Exporter 三段式</strong>
+              <div style="margin-top: 2px;">不变量：服务暴露不是“把实现类直接注册到注册中心”，而是<strong>代理 → Invoker → Exporter</strong> 的逐层抽象。代码骨架在 <code>ServiceConfig.export</code>：先由 <code>ProxyFactory.getInvoker</code> 将实现类包装为 Invoker，再由 <code>Protocol.export</code> 将 Invoker 转为 Exporter（绑定端口、暴露协议）。这个分层使得同一实现可以暴露为多种协议，且协议切换不影响代理层。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Cluster 的 Directory 抽象：地址列表的来源可替换</strong>
+              <div style="margin-top: 2px;">不变量：<strong>Cluster 不关心 Invoker 列表从哪里来</strong>，只消费 Directory。代码骨架在 <code>Cluster.join(Directory)</code>：Directory 可以是静态地址列表（直连），也可以是注册中心推送的动态列表。这使得“注册中心宕机后本地缓存地址继续工作”成为 Cluster 层的自然行为，而不是额外容错逻辑。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Provider 与 Consumer 共享“逻辑拓扑节点”概念而非 Client/Server 硬切分</strong>
+              <div style="margin-top: 2px;">不变量：Dubbo 用 <code>Provider</code> / <code>Consumer</code> / <code>Registry</code> / <code>Monitor</code> 作为逻辑拓扑节点，而不是用 <code>Client</code> / <code>Server</code> 做硬性的进程角色划分。同一个进程可以同时是 Provider 和 Consumer。代码骨架在各层接口的参数设计中：<code>Invoker</code> 不绑定“服务端”或“客户端”，<code>Protocol.export</code> 和 <code>Protocol.refer</code> 是对称的操作。二次实现如果用 Client/Server 硬切分，双向调用或网关型节点需要特判。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-discovery-nacos">
-            <h3 class="comp-title">Nacos · 4 条 <a href="#bg-discovery-nacos">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-discovery-nacos">
-              <div><b>核心机制切片</b>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
-              <div><b>不变量</b>：服务发现本地写异步广播、配置管理多数派</div>
-              <div><b>最值钱坑位</b>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
+          <div class="cheat-card" id="grp-discovery-rocketmq" style="--card-color: var(--code-s)">
+            <div class="cheat-card-header">RocketMQ · 3 条 <a href="#bg-discovery-rocketmq" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-discovery-rocketmq">
+              <div class="intro-line"><strong>核心机制切片</strong>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
+              <div class="intro-line"><strong>不变量</strong>：写顺序化、定长索引回表、索引可重建</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>临时实例心跳摘除</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>持久实例主动探测</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>ephemeral 入口分流</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>双阶段探活 15s+3s</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>NameServer 无状态路由与客户端轮询</strong>
+              <div style="margin-top: 2px;">不变量：NameServer 节点之间<strong>不通信、不同步</strong>，客户端轮询所有 NameServer 获取路由，单点故障不影响整体。代码骨架在 <code>MQClientInstance</code> 的 <code>updateTopicRouteInfoFromNameServer</code> 中：遍历 NameServer 地址列表，任一成功即更新本地路由缓存。二次实现如果引入 NameServer 间共识，复杂度飙升且无必要。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>连接关闭的显式“unregister”快速路径</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：Broker <strong>正常关闭</strong>时会主动执行 <code>unregisterBroker</code> 指令，NameServer 收到后<strong>立即移除路由并关闭连接</strong>，而不是等待 120s 的心跳超时。这是“优雅下线”的快速路径，与故障场景的“超时剔除”慢路径并存。代码骨架在 <code>BrokerController.shutdown</code> 的 <code>unregisterBrokerAll</code> 调用与 <code>RouteInfoManager.unregisterBroker</code> 的立即清理逻辑。<strong>坑位</strong>：二次实现如果只做超时剔除不做显式注销，每次正常重启都会带来一个最长 120s 的路由残留窗口，期间客户端可能继续向已下线的 Broker 发送消息。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>连接断开后的路由刷新联动</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：连接断开<strong>不是只重建连接</strong>——客户端在感知到与 Broker 的连接断开后，会触发<strong>路由信息的重新拉取</strong>，因为断开可能意味着 Broker 已经下线或发生了主从切换，旧路由不再有效。代码骨架在 <code>MQClientInstance</code> 的连接事件监听与 <code>updateTopicRouteInfoFromNameServer</code> 的联动调用。<strong>坑位</strong>：如果二次实现只重连不刷新路由，客户端可能重连到一个已经不再持有对应队列的 Broker 上，发送或消费持续失败。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-discovery-seata">
-            <h3 class="comp-title">Seata · 1 条 <a href="#bg-discovery-seata">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-discovery-seata">
-              <div><b>核心机制切片</b>：AT 全局锁 + undo_log 同本地事务</div>
-              <div><b>不变量</b>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
-              <div><b>最值钱坑位</b>：回滚等锁超时重试、lockKey 拼接一致性</div>
+          <div class="cheat-card" id="grp-discovery-nacos" style="--card-color: var(--code-s)">
+            <div class="cheat-card-header">Nacos · 4 条 <a href="#bg-discovery-nacos" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-discovery-nacos">
+              <div class="intro-line"><strong>核心机制切片</strong>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
+              <div class="intro-line"><strong>不变量</strong>：服务发现本地写异步广播、配置管理多数派</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>TC 集群+注册中心感知</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>临时实例的心跳续约与自动摘除</strong>
+              <div style="margin-top: 2px;">不变量：临时实例<strong>不在服务端持久化</strong>，靠客户端每 <strong>5s</strong> 心跳保活；服务端 <strong>15s</strong> 未收到心跳标记不健康，<strong>30s</strong> 未收到则删除实例。代码骨架在 <code>ClientBeatProcessor</code> 与 <code>Service</code> 的 <code>processClientBeat</code> 路径。二次实现如果把临时实例持久化，故障实例会永久残留，服务发现失去“自愈”能力。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>持久实例的服务端主动健康检查</strong>
+              <div style="margin-top: 2px;">不变量：持久实例<strong>不依赖客户端心跳</strong>，由服务端<strong>主动探测</strong>（TCP/HTTP/MySQL 等），探测失败则标记不健康，但<strong>不会自动删除</strong>（需要手动注销）。代码骨架在 <code>HealthCheckProcessor</code> 的各协议实现。二次实现如果对持久实例也用心跳驱动，数据库等被动组件无法主动上报，健康状态会失真。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>临时实例与持久化实例的注册路径分流</strong>
+              <div style="margin-top: 2px;">不变量：注册请求进入 <code>InstanceController</code> 后，根据 <code>ephemeral</code> 参数<strong>在入口处分流</strong>：<code>ephemeral=true</code> 走 Distro（AP），<code>ephemeral=false</code> 走 Raft（CP）。分流发生在注册的最前端，而不是后续某一层再判断。代码骨架在 <code>InstanceController.register</code> 的 <code>ephemeral</code> 解析与 <code>ServiceManager.registerInstance</code> 的分派。二次实现如果在存储层才判断一致性协议，注册链路上会产生无意义的中间状态。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>双阶段探活：15s 活跃检查 + 3s 响应等待</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 2.x 服务端对 gRPC 长连接采用<strong>两阶段超时机制</strong>：15s 内无活跃通信则发起探活，探活后等待 3s 响应，超时则关闭连接。<strong>坑位</strong>：单阶段超时要么误杀活跃但短暂空闲的连接，要么放过已失效的半开连接。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-discovery-sca">
-            <h3 class="comp-title">SCA · 2 条 <a href="#bg-discovery-sca">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-discovery-sca">
-              <div><b>核心机制切片</b>：Starter 封装 + 自动装配</div>
-              <div><b>不变量</b>：接入收敛为 starter+配置</div>
-              <div><b>最值钱坑位</b>：默认值隐式契约，半接管状态</div>
+          <div class="cheat-card" id="grp-discovery-seata" style="--card-color: var(--code-s)">
+            <div class="cheat-card-header">Seata · 1 条 <a href="#bg-discovery-seata" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-discovery-seata">
+              <div class="intro-line"><strong>核心机制切片</strong>：AT 全局锁 + undo_log 同本地事务</div>
+              <div class="intro-line"><strong>不变量</strong>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：回滚等锁超时重试、lockKey 拼接一致性</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Nacos 心跳与路由联动</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>TC 集群 Nacos 感知</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>TC 集群化 + 注册中心感知上下线</strong>
+              <div style="margin-top: 2px;">不变量：TC 集群化时用<strong>注册中心实时感知主节点上下线</strong>，客户端及时切换到可用节点。没有注册中心感知，客户端在 TC 切换窗口内会继续打旧节点。</div>
+            </div>
+          </div>
+          <div class="cheat-card" id="grp-discovery-sca" style="--card-color: var(--code-s)">
+            <div class="cheat-card-header">SCA · 2 条 <a href="#bg-discovery-sca" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-discovery-sca">
+              <div class="intro-line"><strong>核心机制切片</strong>：Starter 封装 + 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：接入收敛为 starter+配置</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：默认值隐式契约，半接管状态</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Nacos 临时实例心跳与 Gateway 路由的联动</strong>
+              <div style="margin-top: 2px;">不变量：Gateway 从 Nacos 获取路由实例列表，<strong>临时实例的 5s/15s/30s 心跳阶段</strong>决定了 Gateway 路由表的新鲜度。实例故障后，Gateway 路由不会立即摘除，存在一个与心跳阶段匹配的残留窗口。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Seata TC 集群化 + Nacos 注册中心感知切换</strong>
+              <div style="margin-top: 2px;">不变量：Seata TC 集群通过 <strong>Nacos 注册中心暴露</strong>，客户端从 Nacos 感知 TC 节点上下线。TC 切换时，客户端不需要重启或手动改配置。</div>
+            </div>
           </div>
         </section>
-        <section class="domain-section" id="dom-communication">
-          <h2 class="domain-title">通信与连接 · 40 条 <a href="#entry">↑ 入口</a></h2>
-          <p class="domain-desc">长连接、心跳、线程模型、序列化、协议与优雅关闭</p>
-          <div class="comp-group" id="grp-communication-dubbo">
-            <h3 class="comp-title">Dubbo · 13 条 <a href="#bg-communication-dubbo">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-communication-dubbo">
-              <div><b>核心机制切片</b>：SPI Wrapper 链 + @Activate 自动装配</div>
-              <div><b>不变量</b>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
-              <div><b>最值钱坑位</b>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
+        <section class="dimension-section" id="dom-communication" style="--dim-color: var(--code-e)">
+          <div class="dimension-header">通信与连接 · 40 条</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">长连接、心跳、线程模型、序列化、协议与优雅关闭</p>
+            <div class="card-anchor-row">
+              <a href="#grp-communication-dubbo" class="card-anchor-link">Dubbo · 13 条</a>
+              <a href="#grp-communication-nacos" class="card-anchor-link">Nacos · 5 条</a>
+              <a href="#grp-communication-sentinel" class="card-anchor-link">Sentinel · 2 条</a>
+              <a href="#grp-communication-sca" class="card-anchor-link">SCA · 2 条</a>
+              <a href="#grp-communication-rocketmq" class="card-anchor-link">RocketMQ · 13 条</a>
+              <a href="#grp-communication-seata" class="card-anchor-link">Seata · 3 条</a>
+              <a href="#grp-communication-druid" class="card-anchor-link">Druid · 2 条</a>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Injvm 与远程共享契约</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>异步有/无返回值分界</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Consumer 独立反序列化池</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>心跳三倍超时</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>心跳&lt;NAT 超时</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>连接恢复多级联动</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>Kryo 快 40%</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-                <tr>
-                  <td>连接池预热</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-                <tr>
-                  <td>Future 置回路径</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-                <tr>
-                  <td>单长连接 NIO</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>心跳非对称配置</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>心跳失败计数阈值重连</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>基于 IdleStateHandler 心跳</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-          <div class="comp-group" id="grp-communication-nacos">
-            <h3 class="comp-title">Nacos · 5 条 <a href="#bg-communication-nacos">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-communication-nacos">
-              <div><b>核心机制切片</b>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
-              <div><b>不变量</b>：服务发现本地写异步广播、配置管理多数派</div>
-              <div><b>最值钱坑位</b>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
+          <div class="cheat-card" id="grp-communication-dubbo" style="--card-color: var(--code-e)">
+            <div class="cheat-card-header">Dubbo · 13 条 <a href="#bg-communication-dubbo" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-communication-dubbo">
+              <div class="intro-line"><strong>核心机制切片</strong>：SPI Wrapper 链 + @Activate 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>1.x HTTP→2.x gRPC</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>@@ 分隔符</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>配置按 taskId 多连接 vs 注册全局单连接</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>三层复用</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>三种销毁策略</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>本地调用（InjvmProtocol）与远程调用共享调用契约</strong>
+              <div style="margin-top: 2px;">不变量：同一服务接口在<strong>本地引用和远程引用之间切换时，调用方代码不需要感知</strong>。代码骨架在 <code>ReferenceConfig</code> 中：如果 URL 的 scope=local，走 <code>InjvmProtocol.refer</code> 生成 InjvmInvoker，与远程 Invoker 共享同一个 Invoker 接口。二次实现如果为本地调用单独开一条路径，会破坏“同一套 Filter/Cluster 策略跨本地远程生效”的一致性。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>异步调用中“有返回值”与“无返回值”的语义分界</strong>
+              <div style="margin-top: 2px;">不变量：Dubbo 的异步调用分为<strong>有返回值异步</strong>（通过 <code>RpcContext</code> 的 <code>Future</code> 获取结果）和<strong>无返回值异步</strong>（消费方只管调用、不关心结果）。两者的资源管理和异常传播路径不同。代码骨架在 <code>RpcContext</code> 的 <code>asyncCall</code> 标记与 <code>AsyncRpcResult</code> 的处理路径。二次实现如果只支持一种“发出去就不管”的异步，需要结果时没有获取通道；如果只支持有返回值异步，纯通知场景会浪费 Future 资源。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Consumer 端独立反序列化线程池</strong>
+              <div style="margin-top: 2px;">不变量：Provider 返回的响应到达后，<strong>不在 I/O 线程上反序列化</strong>，而是交给 Consumer 端独立线程池处理，<code>future.set</code> 在业务线程池中完成。这保证 I/O 线程不被慢反序列化阻塞，同时业务线程拿到的是已经反序列化好的结果。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>应用层心跳的“三倍超时”判定</strong>
+              <div style="margin-top: 2px;">不变量：心跳间隔默认 60s，<code>heartbeatTimeout</code> 默认为心跳的 3 倍。<strong>至少三次心跳未收到响应</strong>才判定连接断开，而不是一次超时就重连，避免网络抖动触发不必要的重连风暴。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>心跳间隔必须小于 NAT 超时</strong>
+              <div style="margin-top: 2px;">不变量：心跳间隔不是可以任意拉长的——<strong>必须小于中间 NAT 设备的连接超时（通常 300s）</strong>，推荐 60s。否则 NAT 表项过期后连接被静默丢弃，应用层感知不到，形成“死连接”。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>连接恢复的多级联动</strong>
+              <div style="margin-top: 2px;">不变量：连接恢复不是单一机制——<strong>应用层心跳感知 + Netty 底层连接状态 + 重连策略</strong> 是联动的。只依赖心跳或只依赖 Netty 事件，都会在某些网络故障模式下漏判。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Kryo 序列化替代 Hessian2 的收益边界</strong>
+              <div style="margin-top: 2px;">不变量：Kryo 序列化速度比 Hessian2 快约 <strong>40%</strong>，但不是无条件替换——Kryo 需要<strong>注册类</strong>才能发挥全部性能，未注册类走反射会抵消部分收益。高频调用接口优先换 Kryo 是合理的，低频接口的收益不足以覆盖注册维护成本。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>连接池的“预热 + 复用”</strong>
+              <div style="margin-top: 2px;">不变量：连接池的价值不只是复用，还包括<strong>预热</strong>——启动时建立好连接，避免首请求的建连延迟。Dubbo 的连接池管理与心跳是协同的，池中的连接由心跳保活，而不是每次请求重新建立。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>响应式调用的 Future 置回路径</strong>
+              <div style="margin-top: 2px;">
+                不变量：异步调用的结果不是“回调直接执行业务逻辑”，而是<strong>反序列化后 <code>future.set</code>，业务线程在拿 Future 时直接返回</strong>。这个置回路径的线程选择决定了业务线程是阻塞等待还是非阻塞获取，是异步性能的关键控制点。
+              </div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>单长连接 + NIO 异步作为缺省协议</strong>
+              <div style="margin-top: 2px;">不变量：Dubbo 缺省协议<strong>为每个服务消费者与提供者之间维护单一 TCP 长连接</strong>，所有调用复用这条连接，配合 NIO 异步通信，适配“消费者机器数远大于提供者”的场景。<strong>坑位</strong>：二次实现若为每次调用新建连接，C10K 问题会直接复现；若改用短连接，连接建立开销会叠加到每次 RPC 延迟上。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>客户端读空闲检测 + 服务端读写空闲检测的非对称配置</strong>
+              <div style="margin-top: 2px;">不变量：Dubbo 的心跳检测<strong>不是两端对称配置</strong>。客户端 <code>IdleStateHandler(read=60s)</code>，只检测读超时；服务端 <code>IdleStateHandler(write/read=200s)</code>，检测读和写超时。<strong>坑位</strong>：如果二次实现两端配置相同的空闲超时，服务端可能因不感知自身的写阻塞而无法及时回收半开连接。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>心跳失败计数 + 阈值触发重连</strong>
+              <div style="margin-top: 2px;">不变量：客户端发送心跳后，<strong>不是一次失败就重连</strong>——失败计数递增，达到 <code>maxHeartBeatFailedTimes</code> 阈值后才触发 <code>channel.reconnect()</code>，成功则清零计数。<strong>坑位</strong>：一次心跳失败就重连会在网络抖动时引发重连风暴；不设阈值则半开连接无法被清理。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>基于 Netty IdleStateHandler 的心跳而非独立定时器</strong>
+              <div style="margin-top: 2px;">
+                不变量：Dubbo 的心跳<strong>借助 Netty pipeline 中的 <code>IdleStateHandler</code></strong>，空闲事件触发后发送心跳包，而不是在应用层启动独立 Timer 轮询。<code>IdleStateHandler</code> 内部使用 <code>eventLoop.schedule()</code>，天然复用 EventLoop 线程，避免额外线程和线程安全问题。<strong>可迁移</strong>：二次实现应复用 IO 线程的调度能力，而不是引入独立心跳线程。
+              </div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-communication-sentinel">
-            <h3 class="comp-title">Sentinel · 2 条 <a href="#bg-communication-sentinel">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-communication-sentinel">
-              <div><b>核心机制切片</b>：LeapArray 滑动窗口 + SlotChain 责任链</div>
-              <div><b>不变量</b>：秒级分桶 CAS、统计与规则判断分离</div>
-              <div><b>最值钱坑位</b>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
+          <div class="cheat-card" id="grp-communication-nacos" style="--card-color: var(--code-e)">
+            <div class="cheat-card-header">Nacos · 5 条 <a href="#bg-communication-nacos" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-communication-nacos">
+              <div class="intro-line"><strong>核心机制切片</strong>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
+              <div class="intro-line"><strong>不变量</strong>：服务发现本地写异步广播、配置管理多数派</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>AsyncContext 非阻塞</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-                <tr>
-                  <td>控制台双向心跳</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>1.x HTTP 短连接与 2.x gRPC 长连接的连接模型迁移</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 2.x 用 <strong>gRPC 长连接</strong>替代 1.x 的 HTTP 短连接，连接本身成为<strong>客户端状态的载体</strong>（连接断开即触发实例摘除的快速路径），减少心跳报文量。代码骨架在 <code>GrpcSdkServer</code> / <code>GrpcClient</code> 的连接管理与 <code>ConnectionManager</code> 的连接事件监听。二次实现如果沿用短连接 + 心跳，大规模实例下的连接风暴和推送延迟会重新出现。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>服务名的 `@@` 分隔符设计</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 用 <code>@@</code> 分隔 Group 和 Service Name，而不是 <code>/</code> 或 <code>:</code>。原因是 <code>@</code> 在 URL 中不需要额外编码，可读性强，且避免与路径分隔符混淆。代码骨架在 <code>NamingUtils</code> 的 <code>getGroupAndServiceName</code> 解析逻辑。二次实现如果沿用 <code>/</code> 作为分隔符，服务名中的合法字符集会被迫收窄，且 URL 编码/解码路径更复杂。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>配置中心“按 taskId 分组的多连接隔离” vs 注册中心“全局单连接”</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 2.x 的客户端<strong>对配置中心和注册中心采用不同的连接模型</strong>。配置中心按 <code>taskId</code> 分组，<strong>每个监听分组独享独立 gRPC 连接</strong>，实现业务隔离；注册中心<strong>全局单连接</strong>，所有注册、订阅、心跳、查询复用同一双向流通道，减少 TCP 资源占用。<strong>坑位</strong>：二次实现若对两者采用同一连接模型，要么配置变更互相干扰，要么注册中心连接数失控。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>三层连接复用架构：RpcClient → GrpcClient → TCP Channel</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 客户端在<strong>三个层面做连接复用</strong>：RpcClient 实例层、GrpcClient 连接层、TCP 通道层，避免频繁创建销毁连接。<strong>坑位</strong>：如果二次实现只在一层做复用，跨层重复建连的开销仍然存在。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>服务端三种连接销毁策略：被动断连、定时剔除、过载踢出</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 服务端的 <code>ConnectionManager</code> 以 <code>connectionId</code> 为唯一标识统一管理连接，销毁策略<strong>不是单一超时剔除</strong>，而是分为<strong>被动断连清理（客户端断开）、定时过期剔除、过载主动踢出</strong>三类，适配日常、故障、负载均衡三种场景。<strong>坑位</strong>：只做超时剔除不做过载踢出，服务端在连接数接近上限时无法主动保护自身。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-communication-sca">
-            <h3 class="comp-title">SCA · 2 条 <a href="#bg-communication-sca">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-communication-sca">
-              <div><b>核心机制切片</b>：Starter 封装 + 自动装配</div>
-              <div><b>不变量</b>：接入收敛为 starter+配置</div>
-              <div><b>最值钱坑位</b>：默认值隐式契约，半接管状态</div>
+          <div class="cheat-card" id="grp-communication-sentinel" style="--card-color: var(--code-e)">
+            <div class="cheat-card-header">Sentinel · 2 条 <a href="#bg-communication-sentinel" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-communication-sentinel">
+              <div class="intro-line"><strong>核心机制切片</strong>：LeapArray 滑动窗口 + SlotChain 责任链</div>
+              <div class="intro-line"><strong>不变量</strong>：秒级分桶 CAS、统计与规则判断分离</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>gRPC 透明升级</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-                <tr>
-                  <td>Gateway 响应式+Sentinel 异步</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>长轮询的 AsyncContext 非阻塞处理</strong>
+              <div style="margin-top: 2px;">不变量：Nacos/Sentinel 的规则推送长轮询使用 <strong>Servlet 3.0 AsyncContext</strong>，请求处理从主线程分离，大量长轮询请求不会阻塞服务器线程池。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>客户端与控制台的双向心跳注册</strong>
+              <div style="margin-top: 2px;">不变量：Sentinel 客户端与控制台之间通过 <strong>Netty 长连接 + 自定义协议</strong> 维持双向心跳——客户端定期上报机器信息和统计数据，控制台通过同一连接下发规则变更。<strong>坑位</strong>：如果二次实现只做客户端上报不做服务端下发通道，规则变更将退化为轮询，实时性丧失。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-communication-rocketmq">
-            <h3 class="comp-title">RocketMQ · 13 条 <a href="#bg-communication-rocketmq">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-communication-rocketmq">
-              <div><b>核心机制切片</b>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
-              <div><b>不变量</b>：写顺序化、定长索引回表、索引可重建</div>
-              <div><b>最值钱坑位</b>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
+          <div class="cheat-card" id="grp-communication-sca" style="--card-color: var(--code-e)">
+            <div class="cheat-card-header">SCA · 2 条 <a href="#bg-communication-sca" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-communication-sca">
+              <div class="intro-line"><strong>核心机制切片</strong>：Starter 封装 + 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：接入收敛为 starter+配置</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：默认值隐式契约，半接管状态</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>应用层心跳替代 TCP KeepAlive</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>心跳周期/扫描/失效阈值三层</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>心跳包承载元数据</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>连接状态与路由状态原子性</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>单 Reactor 管海量连接 Select/Epoll</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>连接池复用</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>clientId 复用隔离维度</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>空闲超时回收</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>先检后用</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>指数退避重连</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>GOAWAY 优雅关闭</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>自定义轻量 RPC（opaque 关联）</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>空闲读写检测补充</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>Nacos 2.x gRPC 长连接在 SCA 中的透明升级</strong>
+              <div style="margin-top: 2px;">不变量：Spring Cloud Alibaba 新版 starter 默认使用 Nacos 2.x <strong>gRPC 长连接</strong>，连接复用和推送延迟优于 1.x HTTP 短连接。升级不需要改业务代码，但需要 Nacos Server 版本匹配。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Gateway 的响应式线程模型与 Sentinel 的异步适配</strong>
+              <div style="margin-top: 2px;">不变量：Spring Cloud Gateway 基于 <strong>Reactor 响应式模型</strong>，Sentinel 在 Gateway 中的适配需要<strong>异步非阻塞</strong>的 Slot 执行，不能用阻塞式统计。阻塞式适配会卡住 Gateway 的 EventLoop。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-communication-seata">
-            <h3 class="comp-title">Seata · 3 条 <a href="#bg-communication-seata">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-communication-seata">
-              <div><b>核心机制切片</b>：AT 全局锁 + undo_log 同本地事务</div>
-              <div><b>不变量</b>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
-              <div><b>最值钱坑位</b>：回滚等锁超时重试、lockKey 拼接一致性</div>
+          <div class="cheat-card" id="grp-communication-rocketmq" style="--card-color: var(--code-e)">
+            <div class="cheat-card-header">RocketMQ · 13 条 <a href="#bg-communication-rocketmq" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-communication-rocketmq">
+              <div class="intro-line"><strong>核心机制切片</strong>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
+              <div class="intro-line"><strong>不变量</strong>：写顺序化、定长索引回表、索引可重建</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>批量合并发送</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Future 超时清理</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TC 集群 channel 构建</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>应用层心跳替代 TCP KeepAlive</strong>
+              <div style="margin-top: 2px;">
+                <strong>不变量</strong>：RocketMQ <strong>显式禁用了 TCP 层的 <code>SO_KEEPALIVE</code></strong>，改用<strong>应用层心跳</strong>作为连接存活判据。原因是 TCP KeepAlive 的默认探活间隔过长（Linux 默认 7200s），且“网络通”不等于“客户端存活”——客户端可能因 GC 或 CPU 负载过高已经无法处理请求，但 TCP 连接仍然畅通。代码骨架在 <code>NettyRemotingServer</code> 的 <code>ServerBootstrap.option(ChannelOption.SO_KEEPALIVE, false)</code>，以及 Broker 向 NameServer 的定时 <code>registerBrokerAll</code> 心跳任务、客户端与 Broker 之间的 <code>HEART_BEAT</code> 指令。<strong>坑位</strong>：如果二次实现依赖 TCP KeepAlive 而不做应用层心跳，“假死”客户端会长时间占用连接资源，服务端无法及时回收。
+              </div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>心跳周期与失效判定阈值的显式分层</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：心跳周期和失效判定<strong>不是同一个参数</strong>，而是分层的。Broker 向 NameServer 心跳周期默认 <strong>30s</strong>，NameServer 扫描间隔 <strong>10s</strong>，失效阈值 <strong>120s</strong>（即连续约 4 个心跳周期未收到才剔除）。这个“心跳周期 &lt; 扫描周期 &lt; 失效阈值”的三层设计给了网络抖动一个明确的缓冲窗口，而不是一次丢失就摘除。代码骨架在 <code>BrokerController</code> 的 <code>scheduleAtFixedRate</code> 注册心跳任务，以及 <code>RouteInfoManager.scanNotActiveBroker</code> 的扫描与 <code>brokerLiveTable</code> 的时间戳比较。<strong>坑位</strong>：心跳周期、扫描周期、失效阈值如果不满足“逐级放大”的关系，要么故障感知过慢，要么误杀正常节点。<strong>不可迁移约束</strong>：具体的 30s/10s/120s 是 RocketMQ 的默认值，二次实现应根据自己的网络 RTT 分布和故障容忍度重新推导这三个值，而不是照搬。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>心跳包承载元数据而非仅保活</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：RocketMQ 的心跳包<strong>不是纯粹的空包</strong>——Broker 向 NameServer 发送的 <code>registerBrokerAll</code> 心跳同时承载<strong>Topic 路由信息</strong>（读写队列数、权限等），NameServer 在更新 <code>brokerLiveTable</code> 时间戳的同时也更新 <code>topicQueueTable</code> 等路由表。这意味着一次心跳完成了“存活证明 + 路由同步”两件事，而不是拆成两条独立的通道。代码骨架在 <code>RouteInfoManager.registerBroker</code> 中同时操作 <code>brokerLiveTable</code> 和 <code>topicQueueTable</code> 的路径。<strong>坑位</strong>：如果二次实现把心跳和路由同步拆开，会出现“连接活着但路由过期”的不一致窗口，客户端基于过期路由发送消息会失败。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>连接状态与路由状态的原子性约束</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：NameServer 在剔除一个 Broker 时，<strong>路由删除和连接关闭是协同的</strong>——不是路由先删、连接后关，也不是连接先关、路由残留。代码骨架在 <code>RouteInfoManager.onChannelDestroy</code> 与 <code>unregisterBroker</code> 的交汇点：连接失效事件触发路由清理，路由清理时同步关闭对应的 Socket 连接。<strong>坑位</strong>：如果二次实现中连接管理和路由管理分属两个独立模块且没有原子性约束，会出现“连接已断但路由仍可查”的窗口，客户端拿到路由后发送请求会直接失败。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>单个 Reactor 线程管理海量连接的 Select/Epoll 模型</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：Reactor 线程池中的<strong>每个线程管理 N 个 Socket 连接</strong>，基于 Select/Epoll 的事件驱动机制，而不是“一个连接一个线程”。这是支撑海量长连接的结构性前提——连接数不直接对应线程数。代码骨架在 Netty 的 <code>NioEventLoop</code>/<code>EpollEventLoop</code> 对 <code>Selector</code> 的轮询，以及 <code>SocketChannel</code> 向 <code>Selector</code> 的注册。<strong>坑位</strong>：如果二次实现采用阻塞 IO 或“每连接一线程”模型，万级长连接会直接耗尽线程栈或导致上下文切换开销不可接受。<strong>不可迁移约束</strong>：Epoll 是 Linux 特有的，跨平台实现需要换等价的 IO 多路复用机制（如 kqueue），但“一个线程管理多连接”的不变量必须保留。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>客户端连接池复用而非每请求新建连接</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：RocketMQ 客户端<strong>不会为每一次消息请求创建新连接</strong>，而是初始化固定数量的长连接并维护在连接池中，后续请求复用已有连接。代码骨架在 <code>NettyRemotingClient</code> 的 <code>channelTables</code> 缓存（<code>ConcurrentMap&lt;String, Channel&gt;</code>），以及 <code>getAndCreateChannel</code> 的“先查缓存、再新建”逻辑。<strong>坑位</strong>：如果二次实现每次请求都走 <code>Bootstrap.connect</code>，建连的 TCP 握手和 TLS 协商开销会直接叠加到每个请求的延迟上，高并发下连接数也会失控。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>clientId 作为连接复用的隔离维度</strong>
+              <div style="margin-top: 2px;">
+                <strong>不变量</strong>：连接复用的粒度由 <strong>clientId</strong> 决定——<strong>相同 clientId 的 Producer/Consumer 复用同一个 <code>ClientInstance</code> 和连接</strong>，不同 clientId 则创建新连接。这是“一个进程内多个客户端实例共享连接”的显式契约，而不是隐式共享。代码骨架在 <code>MQClientManager.getAndCreateMQClientInstance</code> 中根据 clientId 从 <code>factoryTable</code> 获取或创建实例。<strong>坑位</strong>：如果一个进程连接多个 RocketMQ 集群，<strong>不能使用相同的 clientId</strong>，否则连接复用会将请求错误地发送到另一个集群。二次实现需要显式定义 clientId 的生成规则，把集群维度纳入隔离。
+              </div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Channel 空闲超时的自动回收</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：连接池中的长连接<strong>不是永久保留</strong>——空闲超时后自动关闭，避免无效连接长期占用文件描述符和内存。代码骨架在 <code>NettyRemotingClient</code> 的 <code>IdleStateHandler</code> 配置与 <code>NettyConnectManageHandler</code> 对 <code>IdleStateEvent</code> 的处理。<strong>坑位</strong>：如果二次实现只建连接不回收，连接池会随时间单调膨胀，最终耗尽服务端或客户端的连接上限。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>连接缓存的“先检后用”而非“建了就用”</strong>
+              <div style="margin-top: 2px;">
+                <strong>不变量</strong>：从连接池取出的 <code>Channel</code> <strong>在使用前必须校验 <code>isActive()</code></strong>，不可用的连接被移除并触发重建，而不是取出来直接写入。代码骨架在 <code>NettyRemotingClient.getAndCreateChannel</code> 中的 <code>channel.isActive()</code> 判断与失败后的 <code>closeChannel</code> + 重试路径。<strong>坑位</strong>：如果二次实现省略“先检后用”，一个已失效但尚未被事件驱动的连接被取出后，请求会写入一个半关闭的 Socket，产生难以排查的“静默失败”。
+              </div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>指数退避重连而非固定间隔重试</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：客户端与服务端的连接断开后，重连采用<strong>指数退避策略</strong>，而不是固定间隔反复重试。目的是在服务端故障时避免大量客户端同时以高频重连压垮正在恢复的服务端。代码骨架在 <code>ReconnectManager</code> 的退避计算与 <code>maxReconnectIntervalTimeSeconds</code> 上限（默认 60s）的钳位。<strong>坑位</strong>：如果二次实现使用固定间隔重连，服务端故障恢复的瞬间会遭遇“重连风暴”，可能再次被打挂。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>GOAWAY 的优雅关闭与重连协同</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：RocketMQ 支持 <strong>GOAWAY 机制</strong>——服务端在需要主动关闭连接时发送 GOAWAY 信号，客户端收到后<strong>不再在该连接上发起新请求</strong>，等待已有请求完成后优雅关闭，再触发重连，而不是直接 RST 断连。代码骨架在 <code>NettyRemotingServer</code> 的 GOAWAY 发送路径与客户端 <code>NettyRemotingClient</code> 对 GOAWAY 的响应处理。<strong>坑位</strong>：如果二次实现只支持直接断连，服务端重启或扩缩容时，正在处理中的请求会被硬中断，造成不必要的失败。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>自定义轻量 RPC 协议而非 HTTP</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：RocketMQ <strong>没有直接复用 HTTP 或通用 RPC 协议</strong>，而是自研了轻量化的二进制协议，统一封装请求头、请求体、序列号、超时时间、节点标识等字段，协议体积更小、解析更快。代码骨架在 <code>RemotingCommand</code> 的编解码路径（<code>NettyEncoder</code>/<code>NettyDecoder</code>），以及 <code>RemotingCommand</code> 中 <code>opaque</code>（请求关联 ID）和 <code>code</code>（请求类型）字段的设计。<strong>坑位</strong>：如果二次实现直接用 HTTP，头部开销和文本解析成本会在海量消息场景下成为显著瓶颈；如果自研协议但省略 <code>opaque</code> 这样的请求关联字段，异步调用无法将响应匹配回请求。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>空闲读/写检测作为应用层心跳的补充</strong>
+              <div style="margin-top: 2px;">
+                <strong>不变量</strong>：除了业务层的定时心跳，Netty pipeline 中的 <strong><code>IdleStateHandler</code> 提供连接级别的空闲读/写检测</strong>，作为心跳机制的补充层。两者不是替代关系，而是“业务心跳保证路由同步，Idle 检测保证连接资源回收”的分工。代码骨架在 <code>NettyRemotingServer</code>/<code>NettyRemotingClient</code> 的 pipeline 中 <code>IdleStateHandler</code> 的配置与 <code>NettyConnectManageHandler.userEventTriggered</code> 对 <code>IdleStateEvent</code> 的处理。<strong>坑位</strong>：如果二次实现只做业务心跳不做 Idle 检测，一个客户端可能心跳正常但连接上没有任何实际业务流量，该连接不会被回收；如果只做 Idle 检测不做业务心跳，无法检测“连接活跃但客户端已假死”的情况。
+              </div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-communication-druid">
-            <h3 class="comp-title">Druid · 2 条 <a href="#bg-communication-druid">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-communication-druid">
-              <div><b>核心机制切片</b>：FilterChain 代理 + SQL 解析 Lexer→Parser→AST→Visitor</div>
-              <div><b>不变量</b>：关键节点代理拦截、完整语法管线</div>
-              <div><b>最值钱坑位</b>：递归代理顺序、方言解析边界</div>
+          <div class="cheat-card" id="grp-communication-seata" style="--card-color: var(--code-e)">
+            <div class="cheat-card-header">Seata · 3 条 <a href="#bg-communication-seata" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-communication-seata">
+              <div class="intro-line"><strong>核心机制切片</strong>：AT 全局锁 + undo_log 同本地事务</div>
+              <div class="intro-line"><strong>不变量</strong>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：回滚等锁超时重试、lockKey 拼接一致性</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>keepAlive 复用 shrink 循环</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>检测时机选择</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>客户端批量合并发送（MergedSendRunnable）</strong>
+              <div style="margin-top: 2px;">不变量：当 <code>enableClientBatchSendRequest</code> 开启时，消息<strong>不立即发送</strong>，而是存入 <code>basketMap</code>，由异步 <code>MergedSendRunnable</code> 线程<strong>合并批量发送</strong>，减少 RPC 调用次数。<strong>坑位</strong>：在高频分支注册场景下，逐条发送会让 TC 的 RPC 处理能力成为瓶颈。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>超时 MessageFuture 的定时清理</strong>
+              <div style="margin-top: 2px;">不变量：Seata 的 RPC 同步调用通过 <code>MessageFuture</code> 阻塞获取结果，同时启动<strong>定时线程池清理过期未响应的 Future</strong>，防止内存泄漏。<strong>坑位</strong>：没有超时清理，TC 响应缓慢或网络分区时，客户端堆积的 Future 会持续占用堆内存。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TC 高可用部署下 RM/TM 与 TC 集群的 channel 构建</strong>
+              <div style="margin-top: 2px;">不变量：当 TC 为高可用部署时，<strong>TM 和 RM 与 TC 集群中的每个节点都建立 channel</strong>，后续操作通过负载均衡（默认线性轮询）选择 TC 节点；channel 失效时被剔除并重建。<strong>坑位</strong>：如果只连一个 TC 节点，该节点故障后客户端需要重新发现和建连，期间全局事务操作中断。</div>
+            </div>
+          </div>
+          <div class="cheat-card" id="grp-communication-druid" style="--card-color: var(--code-e)">
+            <div class="cheat-card-header">Druid · 2 条 <a href="#bg-communication-druid" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-communication-druid">
+              <div class="intro-line"><strong>核心机制切片</strong>：FilterChain 代理 + SQL 解析 Lexer→Parser→AST→Visitor</div>
+              <div class="intro-line"><strong>不变量</strong>：关键节点代理拦截、完整语法管线</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：递归代理顺序、方言解析边界</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>keepAlive 基于 shrink 循环而非独立心跳线程</strong>
+              <div style="margin-top: 2px;">不变量：Druid 的连接保活<strong>不是启动独立心跳线程</strong>，而是复用 <code>destroyConnectionThread</code> 的 <code>shrink</code> 循环——在每次 shrink 时检查连接的 <code>idleMillis</code>（lastActiveTimeMillis 与当前时间的差），超过 <code>keepAliveBetweenTimeMillis</code>（默认 2 分钟）才发起探活。<strong>坑位</strong>：二次实现如果为每条连接单独起心跳线程，连接池规模大时线程数会失控；如果 shrink 间隔远大于 keepAlive 间隔，保活实际上不会按预期频率执行。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>“获取/释放时检测” vs “固定间隔检测”的时机选择</strong>
+              <div style="margin-top: 2px;">不变量：Druid 提供两种心跳检测时机，且<strong>推荐关闭“获取/释放时检测”</strong>——因为每次数据库操作额外发两条心跳指令会增加数据库负载；固定间隔检测（<code>timeBetweenEvictionRunsMillis</code>）是更优选择。<strong>坑位</strong>：二次实现若默认开启 <code>testOnBorrow</code>，高频交易场景下每条 SQL 都会附带一次探活，数据库 QPS 被无效放大。</div>
+            </div>
           </div>
         </section>
-        <section class="domain-section" id="dom-traffic">
-          <h2 class="domain-title">流量治理与隔离 · 33 条 <a href="#entry">↑ 入口</a></h2>
-          <p class="domain-desc">限流、熔断、降级、隔离、容错与准入整形</p>
-          <div class="comp-group" id="grp-traffic-sentinel">
-            <h3 class="comp-title">Sentinel · 14 条 <a href="#bg-traffic-sentinel">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-traffic-sentinel">
-              <div><b>核心机制切片</b>：LeapArray 滑动窗口 + SlotChain 责任链</div>
-              <div><b>不变量</b>：秒级分桶 CAS、统计与规则判断分离</div>
-              <div><b>最值钱坑位</b>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
+        <section class="dimension-section" id="dom-traffic" style="--dim-color: var(--code-l)">
+          <div class="dimension-header">流量治理与隔离 · 33 条</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">限流、熔断、降级、隔离、容错与准入整形</p>
+            <div class="card-anchor-row">
+              <a href="#grp-traffic-sentinel" class="card-anchor-link">Sentinel · 14 条</a>
+              <a href="#grp-traffic-nacos" class="card-anchor-link">Nacos · 2 条</a>
+              <a href="#grp-traffic-dubbo" class="card-anchor-link">Dubbo · 8 条</a>
+              <a href="#grp-traffic-sca" class="card-anchor-link">SCA · 5 条</a>
+              <a href="#grp-traffic-rocketmq" class="card-anchor-link">RocketMQ · 3 条</a>
+              <a href="#grp-traffic-seata" class="card-anchor-link">Seata · 1 条</a>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>LeapArray 分桶 CAS</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>秒/分双层统计</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>SlotChain 顺序约束</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>StatisticSlot 先统计后判断</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>熔断三态 FSM</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>慢调用比例熔断</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>并发线程数 vs QPS 独立维度</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>资源路径树调用链限流</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>BlockException 降级出口</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>BBR 系统自适应</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>热点参数限流</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>AuthoritySlot 授权</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>集群限流 Token Server/Client</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>fallbackToLocalWhenFail</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-          <div class="comp-group" id="grp-traffic-nacos">
-            <h3 class="comp-title">Nacos · 2 条 <a href="#bg-traffic-nacos">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-traffic-nacos">
-              <div><b>核心机制切片</b>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
-              <div><b>不变量</b>：服务发现本地写异步广播、配置管理多数派</div>
-              <div><b>最值钱坑位</b>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
+          <div class="cheat-card" id="grp-traffic-sentinel" style="--card-color: var(--code-l)">
+            <div class="cheat-card-header">Sentinel · 14 条 <a href="#bg-traffic-sentinel" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-traffic-sentinel">
+              <div class="intro-line"><strong>核心机制切片</strong>：LeapArray 滑动窗口 + SlotChain 责任链</div>
+              <div class="intro-line"><strong>不变量</strong>：秒级分桶 CAS、统计与规则判断分离</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>客户端本地缓存降级</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>连接准入控制</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>LeapArray 滑动窗口的分桶 CAS 更新</strong>
+              <div style="margin-top: 2px;">不变量：秒级统计用 <strong>LeapArray</strong>，窗口按时间戳分桶，每个桶是一个 <code>MetricBucket</code>，更新用 <strong>CAS</strong>（<code>LongAdder</code> 或原子引用）而非锁。代码骨架在 <code>BucketLeapArray.currentWindow</code>：根据当前时间计算桶索引，若桶已存在则 CAS 更新，若过期则重置。二次实现如果用 <code>synchronized</code> 包住整个统计，高并发下会成为瓶颈。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>秒窗口与分窗口的双层统计结构</strong>
+              <div style="margin-top: 2px;">不变量：<code>StatisticNode</code> 同时持有 <strong>秒级窗口（sampleCount 个桶）</strong> 和<strong>分钟级窗口（60 个 1s 桶）</strong>，分别服务实时限流和趋势熔断。代码骨架在 <code>StatisticNode</code> 的 <code>rollingCounterInSecond</code> 与 <code>rollingCounterInMinute</code> 两个 <code>ArrayMetric</code> 字段。二次实现如果只保留一个时间粒度的窗口，要么限流不灵敏，要么熔断误判。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>SlotChain 的责任链顺序约束</strong>
+              <div style="margin-top: 2px;">不变量：Slot 按固定顺序串联，<strong>StatisticSlot 必须位于 FlowSlot/DegradeSlot 之前</strong>，因为规则判断依赖统计数据。代码骨架在 <code>DefaultSlotChainBuilder</code> 的 <code>addSlot</code> 顺序。二次实现如果调换顺序，限流/熔断会读到过时或空的统计，规则失效且不报错。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>StatisticSlot 的“先统计后判断”语义</strong>
+              <div style="margin-top: 2px;">不变量：<strong>每个请求先经过 StatisticSlot 记录（通过/拒绝/异常/RT），再由后续 Slot 做规则判断</strong>。这意味着被限流的请求也会被统计进去，用于后续窗口的决策。代码骨架在 <code>StatisticSlot.entry</code>：先 <code>node.increaseThreadNum()</code> 和 <code>node.addPassRequest()</code>，再 <code>fireEntry()</code> 交给后续 Slot。二次实现如果先判断再统计，限流器的“拒绝数”会丢失，动态调整失去依据。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>熔断器的 Closed/Open/Half-Open 三态有限状态机</strong>
+              <div style="margin-top: 2px;">不变量：熔断状态流转是显式的有限状态机：<strong>Closed 正常放行 → 达到阈值转 Open（全部拒绝）→ 经过熔断时长转 Half-Open（放行探测流量）→ 探测成功回 Closed，失败回 Open</strong>。代码骨架在 <code>DegradeRule</code> 的 <code>passCheck</code> 与 <code>CircuitBreakerState</code> 枚举。二次实现如果把 Half-Open 做成“放行全部”，探测流量会冲垮尚未恢复的服务。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>基于慢调用比例的熔断触发（而非仅错误数）</strong>
+              <div style="margin-top: 2px;">不变量：Sentinel 推荐的熔断起点是 <strong>慢调用比例</strong>，而不是错误数——因为后端雪崩更常见的导火索是延迟上升，而不是显式异常。代码骨架在 <code>DegradeRule</code> 的 <code>slowRatioThreshold</code> 与 <code>StatisticSlot</code> 记录的 RT 指标之间的关联。二次实现如果只按错误率熔断，对“慢但未错”的退化无感知。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>并发线程数控制与 QPS 控制的独立维度</strong>
+              <div style="margin-top: 2px;">不变量：Sentinel 同时控制 <strong>并发线程数</strong> 和 <strong>QPS</strong>，两者是独立维度：线程数控制保护的是<strong>下游资源池</strong>，QPS 控制保护的是<strong>入口流量</strong>。代码骨架在 <code>StatisticNode</code> 的 <code>curThreadNum</code>（<code>LongAdder</code>）与滑动窗口的 QPS 统计是两套指标。二次实现如果只做 QPS 限流，对“慢调用堆积线程”的场景无保护。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>资源路径树（NodeSelectorSlot）的调用链限流</strong>
+              <div style="margin-top: 2px;">不变量：<code>NodeSelectorSlot</code> 按<strong>调用路径</strong>构建树状节点，使得限流可以按“入口 A 调用资源 R”和“入口 B 调用资源 R”分别配置，而不是只看资源 R 的总量。代码骨架在 <code>NodeSelectorSlot.entry</code>：根据 <code>ContextUtil</code> 中的调用路径选择或创建 <code>DefaultNode</code>。二次实现如果只按资源名统计，无法隔离不同上游带来的流量。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>BlockException 的降级出口</strong>
+              <div style="margin-top: 2px;">不变量：被限流/熔断的请求通过 <strong>BlockException</strong> 统一出口，业务侧可以通过 <code>SphU.entry</code> 的 catch 块或 <code>@SentinelResource</code> 的 <code>blockHandler</code> 做降级，而不是让异常穿透业务逻辑。代码骨架在 <code>SphU.entry</code> 的 <code>Entry</code> 构造与 <code>BlockException</code> 的抛出路径。二次实现如果让限流直接返回 null 或抛出业务异常，降级语义会与业务异常混淆。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>系统自适应保护的 BBR 启发式：load1 + 并发线程数 + 系统容量估算</strong>
+              <div style="margin-top: 2px;">不变量：系统自适应限流不是简单地“load 超过阈值就限流”，而是<strong>用 load1 作为启发指标，用当前并发线程数是否超过估算的系统容量作为触发条件</strong>。系统容量由 <code>maxQps * minRt</code> 估算。代码骨架在 <code>SystemRule</code> 的 <code>passCheck</code> 与 <code>SystemStatusListener</code> 的指标采集。二次实现如果只看 load1 这一个指标，在低 QPS 但高并发慢调用的场景下无法触发保护；如果只看并发数，又无法感知系统整体负载趋势。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>热点参数限流的“参数值作为独立统计维度”</strong>
+              <div style="margin-top: 2px;">不变量：热点参数限流不是按资源总量限流，而是<strong>把每个参数值当作独立的统计维度</strong>，对高频出现的参数值单独限流。底层需要统计每个参数值的 QPS，并对其做 Top-K 或阈值判断。代码骨架在 <code>ParamFlowSlot</code> 的 <code>ParamFlowChecker</code> 与参数值统计结构。二次实现如果只按资源名限流，无法识别“某个热门商品 ID 被反复请求”这类热点问题。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>授权规则（AuthorityRule）的“白名单/黑名单”在 SlotChain 中的独立位置</strong>
+              <div style="margin-top: 2px;">不变量：授权规则是 SlotChain 中的独立 Slot（<code>AuthoritySlot</code>），在流量规则之前执行——<strong>先判断调用方是否有权访问，再判断是否超过流量阈值</strong>。代码骨架在 <code>DefaultSlotChainBuilder</code> 中 <code>AuthoritySlot</code> 的位置。二次实现如果把授权塞进 FlowSlot 内部，被拒绝的调用方会计入流量统计，污染限流器的窗口数据。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>集群限流的 Token Server 与 Token Client 角色分离</strong>
+              <div style="margin-top: 2px;">不变量：集群限流不是“每个实例各自限流再汇总”，而是<strong>Token Server 集中管理配额，Token Client 向 Server 申请 token</strong>。Server 可以是独立进程，也可以嵌入某个实例。代码骨架在 <code>ClusterTokenClient</code> / <code>ClusterTokenServer</code> 与 <code>TokenService</code> 的请求配额逻辑。二次实现如果每个实例独立限流，集群总 QPS 会随实例数线性膨胀，集群限流形同虚设。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Token Server 不可达时的 fallbackToLocalWhenFail</strong>
+              <div style="margin-top: 2px;">不变量：Token Client 连接或通信失败时，<strong>不是直接拒绝所有请求</strong>，而是通过 <code>fallbackToLocalWhenFail</code> 退化为<strong>本地限流模式</strong>。<strong>坑位</strong>：没有这个降级路径，Token Server 的单点故障会直接变成全集群流控失效进而放行所有流量。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-traffic-dubbo">
-            <h3 class="comp-title">Dubbo · 8 条 <a href="#bg-traffic-dubbo">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-traffic-dubbo">
-              <div><b>核心机制切片</b>：SPI Wrapper 链 + @Activate 自动装配</div>
-              <div><b>不变量</b>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
-              <div><b>最值钱坑位</b>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
+          <div class="cheat-card" id="grp-traffic-nacos" style="--card-color: var(--code-l)">
+            <div class="cheat-card-header">Nacos · 2 条 <a href="#bg-traffic-nacos" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-traffic-nacos">
+              <div class="intro-line"><strong>核心机制切片</strong>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
+              <div class="intro-line"><strong>不变量</strong>：服务发现本地写异步广播、配置管理多数派</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Dispatcher 与 ThreadPool 分离</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>服务级线程池隔离</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>集群容错可插拔</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>负载均衡选后重选</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Mock 降级挂 Cluster 层</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>limited 池只增不缩</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>Failover 已调用列表</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-                <tr>
-                  <td>Failfast 只调一次</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>客户端本地缓存作为故障时的降级路由</strong>
+              <div style="margin-top: 2px;">不变量：客户端在内存中缓存服务实例列表和配置，<strong>Nacos 服务端不可达时，客户端继续用本地缓存工作</strong>。代码骨架在 <code>ServiceInfoHolder</code> 与 <code>ClientWorker</code> 的本地快照机制。二次实现如果每次调用都实时查询服务端，Nacos 故障会直接变成业务故障。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>连接准入控制（Connection Control 插件）</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 服务端通过 <strong>control 插件</strong>提供长连接/长轮询连接的<strong>准入控制</strong>，包括最大总连接数（<code>countLimit</code>）、per-IP 连接数限制、TPS 检查等，在连接注册阶段拦截而非事后处理。<strong>坑位</strong>：没有入口准入控制，客户端重连风暴会直接打满服务端连接资源。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-traffic-sca">
-            <h3 class="comp-title">SCA · 5 条 <a href="#bg-traffic-sca">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-traffic-sca">
-              <div><b>核心机制切片</b>：Starter 封装 + 自动装配</div>
-              <div><b>不变量</b>：接入收敛为 starter+配置</div>
-              <div><b>最值钱坑位</b>：默认值隐式契约，半接管状态</div>
+          <div class="cheat-card" id="grp-traffic-dubbo" style="--card-color: var(--code-l)">
+            <div class="cheat-card-header">Dubbo · 8 条 <a href="#bg-traffic-dubbo" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-traffic-dubbo">
+              <div class="intro-line"><strong>核心机制切片</strong>：SPI Wrapper 链 + @Activate 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Feign+Sentinel 集成</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>Gateway 入口限流</td>
-                  <td class="slice-dim">高并发</td>
-                </tr>
-                <tr>
-                  <td>本地缓存+LoadBalancer 降级</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>Feign 超时+熔断协同</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-                <tr>
-                  <td>容器 load1 适配</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>Dispatcher 与 ThreadPool 的职责分离</strong>
+              <div style="margin-top: 2px;">不变量：<code>Dispatcher</code> 决定<strong>哪些消息进入线程池</strong>（出不出 I/O 线程），<code>ThreadPool</code> 决定<strong>出了之后用什么池</strong>（fixed/cached/limited/eager）。两者是正交维度，不是同一个配置项。代码骨架在 <code>Dispatcher</code> 接口实现（<code>all</code> / <code>direct</code> / <code>message</code> / <code>execution</code> / <code>connection</code>）与 <code>ThreadPool</code> 接口实现的组合。二次实现如果用一个“线程池大小”参数同时控制派发和池类型，要么 I/O 线程被阻塞，要么业务线程被浪费。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>服务级线程池隔离（ExecutorRepository）</strong>
+              <div style="margin-top: 2px;">不变量：Provider 端可以为不同服务分配<strong>独立的线程池</strong>，而不是所有服务共享一个池。代码骨架在 <code>ExecutorRepository</code> / <code>ExecutorSupport</code> 的按服务名管理 executor 的路径。二次实现如果只有一个全局业务线程池，一个慢服务会拖垮同一 Provider 上的所有其他服务。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>集群容错的策略可插拔（Failover/Failfast/Forking/Failback 等）</strong>
+              <div style="margin-top: 2px;">不变量：容错策略是 <code>Cluster</code> 层的可插拔扩展，<strong>默认 Failover 但可以按服务覆盖</strong>。不同策略的行为差异是显式契约：Failfast 只调一次、Failover 每次重试重新选 Invoker 并传递已调用列表避免重复选同一提供者、Forking 并行调用多个并取第一个成功、Failback 失败后返回空结果并定时重传。代码骨架在各 <code>*ClusterInvoker</code> 的 <code>doInvoke</code> 方法。二次实现如果硬编码一种重试逻辑，不同业务场景的容错需求无法差异化满足。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>负载均衡的“选后重选”机制</strong>
+              <div style="margin-top: 2px;">不变量：<code>doSelect</code> 选出 Invoker 后，如果该 Invoker <strong>不稳定或不可用</strong>，触发 <code>reselect</code> 重新选择；<code>reselect</code> 会先查找可用 Invoker 集合，再通过负载均衡再次选择。这不是简单的“选一次就调用”，而是一个<strong>选-检-重选</strong>的闭环。代码骨架在 <code>AbstractClusterInvoker.doSelect</code> 与 <code>reselect</code>。二次实现如果选完直接调用，遇到瞬时不可用的 Invoker 就会直接失败，而不是换一个重试。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>服务降级的 Mock 机制挂在 Cluster 层而非 Protocol 层</strong>
+              <div style="margin-top: 2px;">不变量：Mock 降级是<strong>集群调用失败后的兜底行为</strong>，不是协议层的错误处理。当 Invoker 调用抛出 <code>RpcException</code> 时，<code>MockClusterInvoker</code> 根据配置决定是否返回 mock 值。代码骨架在 <code>MockClusterInvoker.invoke</code>。二次实现如果把降级放在 Protocol 层，单个 Invoker 的失败会绕过集群容错策略，降级语义与重试/切换语义混在一起。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>线程池的“只增不缩”策略（limited）</strong>
+              <div style="margin-top: 2px;">不变量：<code>limited</code> 线程池<strong>只增长不收缩</strong>，目的是避免收缩后突然来流量时重新创建线程的开销和延迟尖刺。代价是空闲时线程数不下降，需要与 <code>cached</code>（空闲一分钟删除）做取舍。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>默认 Failover 的“已调用列表”传递</strong>
+              <div style="margin-top: 2px;">不变量：Failover 重试时，<strong>上一次已调用的 Invoker 列表会随重试传递</strong>，避免重复选中同一个已经失败的提供者。没有这个列表，重试可能反复打同一个坏节点，容错退化为无意义的重试。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Failfast 的“只调一次”语义</strong>
+              <div style="margin-top: 2px;">不变量：Failfast 不是“快速失败”的口号，而是<strong>一次调用失败立即抛出，不做任何重试</strong>。它适用于非幂等写操作——重试会造成重复写入，Failfast 用可用性换正确性。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-traffic-rocketmq">
-            <h3 class="comp-title">RocketMQ · 3 条 <a href="#bg-traffic-rocketmq">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-traffic-rocketmq">
-              <div><b>核心机制切片</b>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
-              <div><b>不变量</b>：写顺序化、定长索引回表、索引可重建</div>
-              <div><b>最值钱坑位</b>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
+          <div class="cheat-card" id="grp-traffic-sca" style="--card-color: var(--code-l)">
+            <div class="cheat-card-header">SCA · 5 条 <a href="#bg-traffic-sca" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-traffic-sca">
+              <div class="intro-line"><strong>核心机制切片</strong>：Starter 封装 + 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：接入收敛为 starter+配置</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：默认值隐式契约，半接管状态</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>三层线程池隔离（Reactor→Worker→业务）</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>业务线程池按请求类型隔离</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>信号量整形非无界队列</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>OpenFeign + Sentinel 的熔断降级集成</strong>
+              <div style="margin-top: 2px;">不变量：OpenFeign 客户端调用<strong>经过 Sentinel 的 SlotChain</strong>，熔断降级规则在 Feign 调用层生效，不需要在业务代码中手动埋点。这是 SCA 把流量防护嵌入服务调用层的默认路径。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Gateway 作为入口限流的统一位置</strong>
+              <div style="margin-top: 2px;">不变量：入口流量限流放在 <strong>Gateway</strong> 层，不是每个微服务各自限流。Gateway 是唯一入口，在这里做 QPS/并发控制可以避免流量先打到业务服务再被拒绝。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Nacos 客户端本地缓存 + Spring Cloud LoadBalancer 降级</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 不可达时，<strong>客户端本地缓存继续提供实例列表</strong>，Spring Cloud LoadBalancer 用缓存列表做负载均衡。服务发现故障不直接变成调用故障。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>OpenFeign 超时 + Sentinel 熔断的协同</strong>
+              <div style="margin-top: 2px;">不变量：Feign 超时设置<strong>必须小于 Sentinel 熔断的慢调用阈值</strong>，否则熔断器看到的永远是“成功但慢”的调用，无法在超时发生时及时打开。两层超时的顺序决定了熔断的有效性。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Sentinel 系统规则在容器环境中的 Load 指标适配</strong>
+              <div style="margin-top: 2px;">不变量：Sentinel 系统自适应保护依赖 <strong>load1</strong>，但在容器中 load 是宿主机指标，不是容器自身的 CPU 压力。容器环境下系统规则需要适配 cgroup 指标，否则限流触发不准确。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-traffic-seata">
-            <h3 class="comp-title">Seata · 1 条 <a href="#bg-traffic-seata">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-traffic-seata">
-              <div><b>核心机制切片</b>：AT 全局锁 + undo_log 同本地事务</div>
-              <div><b>不变量</b>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
-              <div><b>最值钱坑位</b>：回滚等锁超时重试、lockKey 拼接一致性</div>
+          <div class="cheat-card" id="grp-traffic-rocketmq" style="--card-color: var(--code-l)">
+            <div class="cheat-card-header">RocketMQ · 3 条 <a href="#bg-traffic-rocketmq" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-traffic-rocketmq">
+              <div class="intro-line"><strong>核心机制切片</strong>：CommitLog 顺序追加 + ConsumeQueue 异步索引分离</div>
+              <div class="intro-line"><strong>不变量</strong>：写顺序化、定长索引回表、索引可重建</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：异步可见窗口、mmap 刷盘降级、文件名与 Offset 对应</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>RM/TM 独立线程池</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>三层线程池隔离：Reactor 主线程 → Worker 线程池 → 业务线程池</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：RocketMQ 的 Netty 线程模型<strong>不是“一个 EventLoop 管所有”</strong>，而是分三层：<strong>1 个 Reactor 主线程</strong>负责 <code>accept</code> 新连接；<strong>Reactor 线程池</strong>（默认 3 线程）负责监听已建立连接上的 IO 事件；<strong>Worker 线程池</strong>（默认 8 线程）负责编解码、SSL、空闲检查等预处理；最后请求被提交到<strong>业务线程池</strong>（如 <code>SendMessageExecutor</code>）执行业务逻辑。网络 IO 与业务逻辑彻底解耦，IO 线程不会被慢业务阻塞。代码骨架在 <code>NettyRemotingServer</code> 的 <code>ServerBootstrap.group(bossGroup, selectorGroup)</code> 与 <code>childHandler</code> 中 <code>NettyEncoder</code>/<code>NettyDecoder</code>/<code>NettyServerHandler</code> 的 pipeline 编排。<strong>坑位</strong>：如果二次实现把业务逻辑直接放在 Netty 的 <code>channelRead</code> 中执行，一个慢请求会阻塞该 EventLoop 上的所有连接，Reactor 模型的并发优势完全丧失。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>业务线程池的按请求类型隔离</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：业务线程池<strong>不是全局共享一个</strong>，而是按请求类型隔离：发送消息走 <code>SendMessageExecutor</code>，拉取消息走 <code>PullMessageExecutor</code>，心跳等轻量请求走独立的快速路径。一个类型的请求积压不会拖垮其他类型。代码骨架在 <code>BrokerController</code> 中多个 <code>ExecutorService</code> 的独立初始化，以及 <code>NettyRemotingAbstract.processRequestCommand</code> 中根据 <code>RequestCode</code> 路由到不同执行器的逻辑。<strong>坑位</strong>：如果二次实现使用单一全局业务线程池，拉消息的慢查询会耗尽线程，导致发送消息也无法被处理，Broker 整体不可用。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>信号量流量整形而非无界队列</strong>
+              <div style="margin-top: 2px;"><strong>不变量</strong>：异步和单向请求的并发控制<strong>不是靠无界队列缓冲</strong>，而是通过 <strong>Semaphore 信号量</strong>做流控——<code>semaphoreAsync</code> 和 <code>semaphoreOneway</code> 限制同时在途的请求数，超出时直接拒绝或阻塞，而不是让队列无限增长。代码骨架在 <code>NettyRemotingAbstract</code> 中 <code>semaphoreAsync</code>/<code>semaphoreOneway</code> 的 <code>tryAcquire</code>/<code>release</code> 路径。<strong>坑位</strong>：如果二次实现使用无界队列缓冲在途请求，上游过载时内存会持续增长直到 OOM，信号量流控将过载暴露在入口而不是在内存耗尽时才崩溃。</div>
+            </div>
+          </div>
+          <div class="cheat-card" id="grp-traffic-seata" style="--card-color: var(--code-l)">
+            <div class="cheat-card-header">Seata · 1 条 <a href="#bg-traffic-seata" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-traffic-seata">
+              <div class="intro-line"><strong>核心机制切片</strong>：AT 全局锁 + undo_log 同本地事务</div>
+              <div class="intro-line"><strong>不变量</strong>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：回滚等锁超时重试、lockKey 拼接一致性</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>RM 与 TM 各自独立的 I/O 线程池和业务线程池</strong>
+              <div style="margin-top: 2px;">不变量：Seata 客户端<strong>不是 RM 和 TM 共享一套通信资源</strong>。<code>RmNettyRemotingClient</code> 和 <code>TmNettyRemotingClient</code> 分别创建各自的 Bootstrap，<strong>各自拥有独立的 I/O 线程池和业务线程池</strong>。<strong>坑位</strong>：如果二次实现让 RM 和 TM 共享线程池，TM 的全局事务提交/回滚延迟会被 RM 的分支注册流量拖累。</div>
+            </div>
           </div>
         </section>
-        <section class="domain-section" id="dom-extension">
-          <h2 class="domain-title">扩展与装配 · 21 条 <a href="#entry">↑ 入口</a></h2>
-          <p class="domain-desc">SPI、动态代理、责任链、自动装配、插件与配置载体</p>
-          <div class="comp-group" id="grp-extension-dubbo">
-            <h3 class="comp-title">Dubbo · 7 条 <a href="#bg-extension-dubbo">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-extension-dubbo">
-              <div><b>核心机制切片</b>：SPI Wrapper 链 + @Activate 自动装配</div>
-              <div><b>不变量</b>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
-              <div><b>最值钱坑位</b>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
+        <section class="dimension-section" id="dom-extension" style="--dim-color: var(--code-a)">
+          <div class="dimension-header">扩展与装配 · 21 条</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">SPI、动态代理、责任链、自动装配、插件与配置载体</p>
+            <div class="card-anchor-row">
+              <a href="#grp-extension-dubbo" class="card-anchor-link">Dubbo · 7 条</a>
+              <a href="#grp-extension-seata" class="card-anchor-link">Seata · 3 条</a>
+              <a href="#grp-extension-sentinel" class="card-anchor-link">Sentinel · 1 条</a>
+              <a href="#grp-extension-nacos" class="card-anchor-link">Nacos · 3 条</a>
+              <a href="#grp-extension-sca" class="card-anchor-link">SCA · 5 条</a>
+              <a href="#grp-extension-druid" class="card-anchor-link">Druid · 2 条</a>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>SPI Wrapper 构造器形状识别</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>@Activate 三元筛选</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Adaptive 代理生成</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Invoker 合并与 Cluster 伪装</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>十层单向依赖</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Filter 挂 Invoker 主过程</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>治理规则作为 URL 参数</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-          <div class="comp-group" id="grp-extension-seata">
-            <h3 class="comp-title">Seata · 3 条 <a href="#bg-extension-seata">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-extension-seata">
-              <div><b>核心机制切片</b>：AT 全局锁 + undo_log 同本地事务</div>
-              <div><b>不变量</b>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
-              <div><b>最值钱坑位</b>：回滚等锁超时重试、lockKey 拼接一致性</div>
+          <div class="cheat-card" id="grp-extension-dubbo" style="--card-color: var(--code-a)">
+            <div class="cheat-card-header">Dubbo · 7 条 <a href="#bg-extension-dubbo" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-extension-dubbo">
+              <div class="intro-line"><strong>核心机制切片</strong>：SPI Wrapper 链 + @Activate 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：构造器形状识别包装器、Filter 按 group/value/order 组装</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：包装器构造器须仅一个 SPI 参数、order 错序改语义</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>TCC 动态代理三合一</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>RemotingParser SPI</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>TC 会话存储可插拔</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>SPI 包装器（Wrapper）的构造器形状识别</strong>
+              <div style="margin-top: 2px;">不变量：包装器通过<strong>构造器只有一个 SPI 接口类型参数</strong>被自动识别，不需要注解或配置声明。代码骨架在 <code>ExtensionLoader</code> 的 <code>injectExtension</code> / <code>getWrapperClass</code> 路径中：遍历扩展类的构造器，匹配参数类型为 SPI 接口且数量为 1 的那一个。二次实现时，如果包装器的构造器签名变了（比如加了第二个参数），自动包装链会<strong>静默断裂</strong>，不会报错，但功能丢失。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>@Activate 的 group/value/order 三元筛选</strong>
+              <div style="margin-top: 2px;">不变量：Filter/Listener 链的组装由 <strong>group（provider/consumer）、URL 参数中是否出现指定 key（value）、order 排序</strong>三者共同决定，不是简单按类名加载。代码骨架在 <code>ExtensionLoader.getActivateExtension</code>：先按 group 过滤，再按 value 匹配 URL 参数，最后按 order 排序插入链。order 错序会改变语义（比如监控 Filter 在限流 Filter 之后执行，被限流请求就不会被监控记录）。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>自适应扩展（Adaptive Extension）的代理生成</strong>
+              <div style="margin-top: 2px;">不变量：对于有多个实现的扩展接口，Dubbo 在运行时<strong>动态生成一个 Adaptive 代理类</strong>，根据 URL 中的协议参数在调用时选择具体实现，而不是在启动时固定。代码骨架在 <code>ExtensionLoader.createAdaptiveExtensionClass</code>：用 Javassist 或 JDK 编译生成字节码，代理方法内部从 URL 提取参数并 <code>getExtension(name)</code>。二次实现如果改用静态工厂，会丧失“同一接口在不同 URL 下走不同协议”的能力。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>服务引用中的 Invoker 合并与 Cluster 伪装</strong>
+              <div style="margin-top: 2px;">不变量：<strong>Protocol 层只产出单个 Invoker</strong>（对应一个 provider 地址），<strong>Cluster 层负责把多个 Invoker 伪装成一个</strong>。代码骨架在 <code>ReferenceConfig</code> 的 <code>createInvoker</code> 路径中：先通过 <code>Protocol.refer</code> 为每个 URL 构建 Invoker，再通过 <code>Cluster.join(Directory)</code> 合并，最后由 <code>ProxyFactory</code> 生成面向业务的代理。这个分层使得“点对点直连”和“注册中心多地址”走完全相同的下游路径。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>十层单向依赖的分层架构</strong>
+              <div style="margin-top: 2px;">不变量：从 config → proxy → registry → cluster → monitor → protocol → exchange → transport → serialize，<strong>每层单向依赖上层，且除 Service/Config 外均为 SPI 扩展点</strong>。代码骨架体现在各模块的 <code>pom</code> 依赖方向：<code>dubbo-cluster</code> 不依赖 <code>dubbo-transport</code>，<code>dubbo-protocol</code> 不依赖 <code>dubbo-registry</code>。二次实现如果打破单向依赖（比如 protocol 层直接读 registry），可测试性和扩展性会同时坍塌。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Invoker 主过程上的 Filter 拦截点</strong>
+              <div style="margin-top: 2px;">不变量：Filter 链挂在 <strong>Invoker 的调用主过程</strong>上，而不是散落在 Protocol、Cluster 或 Proxy 层。代码骨架在 <code>ProtocolFilterWrapper.buildInvokerChain</code>：在 Invoker 构造完成后、暴露给上层之前，把 @Activate 筛选出的 Filter 串成链。这意味着无论是本地调用、远程调用还是集群调用，<strong>经过的 Filter 链是同一套</strong>。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>服务治理规则作为 URL 参数的一等公民</strong>
+              <div style="margin-top: 2px;">不变量：超时、重试、负载均衡策略、权重等治理参数<strong>附着在 URL 上随 Invoker 传递</strong>，而不是散落在全局配置中。代码骨架在 <code>URL</code> 类及其在 <code>Invoker</code> 中的携带方式。二次实现如果把治理参数放在静态配置里，就无法做到“同一服务不同方法不同超时”的细粒度控制。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-extension-sentinel">
-            <h3 class="comp-title">Sentinel · 1 条 <a href="#bg-extension-sentinel">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-extension-sentinel">
-              <div><b>核心机制切片</b>：LeapArray 滑动窗口 + SlotChain 责任链</div>
-              <div><b>不变量</b>：秒级分桶 CAS、统计与规则判断分离</div>
-              <div><b>最值钱坑位</b>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
+          <div class="cheat-card" id="grp-extension-seata" style="--card-color: var(--code-a)">
+            <div class="cheat-card-header">Seata · 3 条 <a href="#bg-extension-seata" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-extension-seata">
+              <div class="intro-line"><strong>核心机制切片</strong>：AT 全局锁 + undo_log 同本地事务</div>
+              <div class="intro-line"><strong>不变量</strong>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：回滚等锁超时重试、lockKey 拼接一致性</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>ProcessorSlot SPI</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>TCC 动态代理的“生成上下文 + 透传参数 + 注册分支”三合一</strong>
+              <div style="margin-top: 2px;">
+                不变量：TCC 参与者不是手动在 Try 方法里注册分支，而是由<strong>动态代理（<code>TccActionInterceptor</code> / <code>ActionInterceptorHandler</code>）在调用前自动完成</strong>：生成 <code>BusinessActionContext</code>（含 xid、branchId）、从 <code>@BusinessActionContextParameter</code> 注解透传业务参数、向 TC 注册分支事务记录。代码骨架在 <code>ActionInterceptorHandler.proceed</code> 的三步逻辑。二次实现如果让业务代码手动注册分支，Try 方法的侵入性显著上升，且参数透传容易遗漏。
+              </div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Seata 的 RemotingParser SPI 扩展点</strong>
+              <div style="margin-top: 2px;">不变量：Seata 对“哪些 Bean 是远程调用参与者”的识别是<strong>SPI 可扩展的</strong>——<code>DefaultRemotingParser</code> 通过 <code>EnhancedServiceLoader.loadAll(RemotingParser.class)</code> 动态加载 Dubbo、LocalTCC、SofaRpc 等解析器。新增一种 RPC 框架的 TCC 支持，只需实现 <code>RemotingParser</code> 并注册 SPI，不需要修改核心解析逻辑。代码骨架在 <code>DefaultRemotingParser</code> 的 <code>allRemotingParsers</code> 初始化与 <code>isRemoting</code> 的委派。二次实现如果硬编码支持的 RPC 框架列表，扩展新框架需要改动核心代码。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>TC 的全局事务会话存储后端可插拔（file / redis / raft）</strong>
+              <div style="margin-top: 2px;">不变量：TC 维护全局事务会话（GlobalSession / BranchSession）的存储后端是<strong>可插拔的</strong>：file 适合单机测试，redis 适合高性能但有丢失风险，raft 是生产环境强一致选择。存储后端的选择是<strong>部署层面的决策</strong>，不影响事务协调逻辑本身。代码骨架在 <code>SessionHolder</code> 与 <code>SessionStore</code> 接口的多种实现。二次实现如果把会话存储硬编码为某一种后端，无法根据部署环境的可用性要求做取舍。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-extension-nacos">
-            <h3 class="comp-title">Nacos · 3 条 <a href="#bg-extension-nacos">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-extension-nacos">
-              <div><b>核心机制切片</b>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
-              <div><b>不变量</b>：服务发现本地写异步广播、配置管理多数派</div>
-              <div><b>最值钱坑位</b>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
+          <div class="cheat-card" id="grp-extension-sentinel" style="--card-color: var(--code-a)">
+            <div class="cheat-card-header">Sentinel · 1 条 <a href="#bg-extension-sentinel" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-extension-sentinel">
+              <div class="intro-line"><strong>核心机制切片</strong>：LeapArray 滑动窗口 + SlotChain 责任链</div>
+              <div class="intro-line"><strong>不变量</strong>：秒级分桶 CAS、统计与规则判断分离</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>SPI 插件化</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-                <tr>
-                  <td>插件 SPI 边界</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-                <tr>
-                  <td>插件统一管理</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>ProcessorSlot 作为 SPI 扩展点</strong>
+              <div style="margin-top: 2px;">不变量：SlotChain 中的 Slot 是 <strong>SPI 可扩展的</strong>，用户可以自定义 Slot 并编排顺序，不需要修改 Sentinel 核心。热点参数限流本身就是通过插入 <code>ParamFlowSlot</code> 实现的。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-extension-sca">
-            <h3 class="comp-title">SCA · 5 条 <a href="#bg-extension-sca">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-extension-sca">
-              <div><b>核心机制切片</b>：Starter 封装 + 自动装配</div>
-              <div><b>不变量</b>：接入收敛为 starter+配置</div>
-              <div><b>最值钱坑位</b>：默认值隐式契约，半接管状态</div>
+          <div class="cheat-card" id="grp-extension-nacos" style="--card-color: var(--code-a)">
+            <div class="cheat-card-header">Nacos · 3 条 <a href="#bg-extension-nacos" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-extension-nacos">
+              <div class="intro-line"><strong>核心机制切片</strong>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
+              <div class="intro-line"><strong>不变量</strong>：服务发现本地写异步广播、配置管理多数派</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Starter 自动装配</td>
-                  <td class="slice-dim">高性能</td>
-                </tr>
-                <tr>
-                  <td>默认值隐式契约</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-                <tr>
-                  <td>vgroupMapping</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-                <tr>
-                  <td>数据源多后端</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-                <tr>
-                  <td>LoadBalancer 可替换</td>
-                  <td class="slice-dim">可扩展性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>SPI 插件化：鉴权、方言、加解密、追踪等横切能力与核心解耦</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 用 <strong>SPI 插件机制</strong>把鉴权、数据库方言、加解密、链路追踪、流量控制等可替换能力从核心中拆出，插件在 <code>META-INF/services</code> 中声明即可加载，不需要修改核心代码。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>插件只扩展明确的 SPI 边界</strong>
+              <div style="margin-top: 2px;">不变量：插件开发<strong>只依赖明确的 SPI 接口</strong>，不依赖 Nacos 内部非公开类作为长期契约。内部类不是稳定 API，依赖它们会把插件与特定版本绑定。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>服务端插件的统一配置与状态管理</strong>
+              <div style="margin-top: 2px;">不变量：服务端插件不是各自为政的 jar，而是接入<strong>统一插件管理体系</strong>，有清单、状态、配置和诊断能力。插件可以扩展领域行为，但<strong>不能绕过 Nacos 的资源、鉴权、响应或错误模型</strong>。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-extension-druid">
-            <h3 class="comp-title">Druid · 2 条 <a href="#bg-extension-druid">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-extension-druid">
-              <div><b>核心机制切片</b>：FilterChain 代理 + SQL 解析 Lexer→Parser→AST→Visitor</div>
-              <div><b>不变量</b>：关键节点代理拦截、完整语法管线</div>
-              <div><b>最值钱坑位</b>：递归代理顺序、方言解析边界</div>
+          <div class="cheat-card" id="grp-extension-sca" style="--card-color: var(--code-a)">
+            <div class="cheat-card-header">SCA · 5 条 <a href="#bg-extension-sca" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-extension-sca">
+              <div class="intro-line"><strong>核心机制切片</strong>：Starter 封装 + 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：接入收敛为 starter+配置</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：默认值隐式契约，半接管状态</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>JDBC 动态代理 Filter 链</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>递归代理层次约束</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>Starter 自动装配减少显式配置开销</strong>
+              <div style="margin-top: 2px;">不变量：Nacos/Dubbo/Sentinel/RocketMQ/Seata 的接入收敛为 <strong>starter 依赖 + 少量配置</strong>，自动装配处理客户端初始化、连接建立、默认值填充。业务代码不感知底层客户端细节，减少配置错误和初始化延迟。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Starter 的默认值作为隐式契约</strong>
+              <div style="margin-top: 2px;">不变量：SCA starter 的<strong>默认配置是隐式契约</strong>——默认端口、命名空间、超时、重试次数。覆盖默认值时如果未同步调整关联配置，会出现“半接管”状态（比如改了 Nacos 命名空间但没改 group）。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Seata 事务分组与 TC 集群的映射可配置</strong>
+              <div style="margin-top: 2px;">不变量：<code>service.vgroupMapping</code> 将<strong>事务分组映射到 TC 集群</strong>，是部署层面的可扩展点。同一应用的不同事务分组可以指向不同的 TC 集群，按流量特征分配资源。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Sentinel 数据源的多后端适配</strong>
+              <div style="margin-top: 2px;">不变量：Sentinel 规则数据源支持 <strong>Nacos、ZooKeeper、Apollo、Redis 等多种后端</strong>，通过 <code>DataSource</code> SPI 适配。切换配置中心不需要改限流核心逻辑。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Spring Cloud LoadBalancer 的可替换策略</strong>
+              <div style="margin-top: 2px;">不变量：SCA 中 Nacos 提供实例列表，<strong>负载均衡策略由 Spring Cloud LoadBalancer 决定</strong>，可以是轮询、随机或自定义。服务发现与负载均衡解耦，替换负载均衡策略不影响 Nacos 集成。</div>
+            </div>
+          </div>
+          <div class="cheat-card" id="grp-extension-druid" style="--card-color: var(--code-a)">
+            <div class="cheat-card-header">Druid · 2 条 <a href="#bg-extension-druid" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-extension-druid">
+              <div class="intro-line"><strong>核心机制切片</strong>：FilterChain 代理 + SQL 解析 Lexer→Parser→AST→Visitor</div>
+              <div class="intro-line"><strong>不变量</strong>：关键节点代理拦截、完整语法管线</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：递归代理顺序、方言解析边界</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>JDBC 核心对象的动态代理 + Filter 链在方法调用前后插入</strong>
+              <div style="margin-top: 2px;">不变量：Druid 对 <code>Connection</code>/<code>Statement</code>/<code>ResultSet</code> 等 JDBC 核心对象<strong>全部做动态代理</strong>，在方法调用前后插入 Filter 链（StatFilter → WallFilter → LogFilter 等），而不是在 DataSource 入口做一次性拦截。<strong>坑位</strong>：如果二次实现只在 <code>getConnection</code> 时拦截，SQL 执行耗时、结果集行数等细粒度指标无法采集，Wall 防火墙也无法在 SQL 执行前进行语法树级别的拦截。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Filter 链的递归代理与“最内层是物理连接”的层次约束</strong>
+              <div style="margin-top: 2px;">不变量：Druid 的 Filter 链是<strong>递归代理</strong>结构——<code>ConnectionProxyImpl</code> 被 Filter 层层包装，最内层才是物理连接，每个 Filter 只关心自己关注的 JDBC 节点。<strong>坑位</strong>：如果二次实现让 Filter 互相调用形成环形依赖，或把物理连接暴露在代理链中间，监控和防火墙的生效顺序会变得不可预测。</div>
+            </div>
           </div>
         </section>
-        <section class="domain-section" id="dom-ops">
-          <h2 class="domain-title">运维与可观测 · 10 条 <a href="#entry">↑ 入口</a></h2>
-          <p class="domain-desc">规则加载、配置推送、控制台同步、部署与变更边界</p>
-          <div class="comp-group" id="grp-ops-sentinel">
-            <h3 class="comp-title">Sentinel · 4 条 <a href="#bg-ops-sentinel">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-ops-sentinel">
-              <div><b>核心机制切片</b>：LeapArray 滑动窗口 + SlotChain 责任链</div>
-              <div><b>不变量</b>：秒级分桶 CAS、统计与规则判断分离</div>
-              <div><b>最值钱坑位</b>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
+        <section class="dimension-section" id="dom-ops" style="--dim-color: var(--code-g_k)">
+          <div class="dimension-header">运维与可观测 · 10 条</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">规则加载、配置推送、控制台同步、部署与变更边界</p>
+            <div class="card-anchor-row">
+              <a href="#grp-ops-sentinel" class="card-anchor-link">Sentinel · 4 条</a>
+              <a href="#grp-ops-nacos" class="card-anchor-link">Nacos · 3 条</a>
+              <a href="#grp-ops-seata" class="card-anchor-link">Seata · 1 条</a>
+              <a href="#grp-ops-sca" class="card-anchor-link">SCA · 2 条</a>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>规则动态加载本地内存</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Pull/Push 数据源</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>Dashboard 双向同步</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>规则加载整体替换</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-          <div class="comp-group" id="grp-ops-nacos">
-            <h3 class="comp-title">Nacos · 3 条 <a href="#bg-ops-nacos">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-ops-nacos">
-              <div><b>核心机制切片</b>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
-              <div><b>不变量</b>：服务发现本地写异步广播、配置管理多数派</div>
-              <div><b>最值钱坑位</b>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
+          <div class="cheat-card" id="grp-ops-sentinel" style="--card-color: var(--code-g_k)">
+            <div class="cheat-card-header">Sentinel · 4 条 <a href="#bg-ops-sentinel" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-ops-sentinel">
+              <div class="intro-line"><strong>核心机制切片</strong>：LeapArray 滑动窗口 + SlotChain 责任链</div>
+              <div class="intro-line"><strong>不变量</strong>：秒级分桶 CAS、统计与规则判断分离</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：跨桶归属误差、SlotChain 按资源名复用非线程隔离</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>配置推送长轮询</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>MD5 比较</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-                <tr>
-                  <td>29.5s 变更边界</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>规则动态加载与本地内存的最终一致</strong>
+              <div style="margin-top: 2px;">
+                不变量：规则从 Dashboard/配置中心推送到客户端后，<strong>最终写入本地内存中的 <code>RuleManager</code></strong>，规则判断读的是本地内存，不是每次远程查询。代码骨架在 <code>FlowRuleManager.loadRules</code> 与 <code>DynamicRuleProvider</code> 的推送路径。二次实现如果规则判断时远程调用配置中心，限流器的延迟会直接叠加到每个请求上。
+              </div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>规则推送的 Pull 模式与 Push 模式分界</strong>
+              <div style="margin-top: 2px;">不变量：Sentinel 规则数据源分两种模式：<strong>Pull 模式</strong>由客户端定时拉取，<strong>Push 模式</strong>由配置中心（Nacos/ZK）主动推送。Push 模式下数据源的职责是“接收推送并更新本地”，<strong>推送动作不由 Sentinel 数据源发起</strong>，而是由配置中心完成。代码骨架在 <code>DynamicRuleProvider</code> / <code>DynamicRulePublisher</code> 与 <code>NacosDataSource</code> 的 <code>readSource</code> 路径。二次实现如果把推送逻辑塞进数据源，控制台修改规则时数据源需要反向调用配置中心，耦合方向会倒置。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>控制台与配置中心的单向/双向同步问题</strong>
+              <div style="margin-top: 2px;">不变量：默认情况下，Sentinel Dashboard 修改规则<strong>只推送到客户端内存，不写回 Nacos</strong>。要实现 Dashboard → Nacos 的双向同步，需要修改 Dashboard 源码，添加 Nacos 数据源的写入实现。这不是配置问题，是架构层面的扩展点。二次实现如果假设 Dashboard 天然会持久化规则到配置中心，生产环境重启后会丢失所有 Dashboard 上修改的规则。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>规则加载的“先清空再加载”原子性</strong>
+              <div style="margin-top: 2px;">不变量：<code>FlowRuleManager.loadRules</code> 在更新规则时，<strong>先用新列表整体替换旧列表，再通知监听器</strong>，而不是逐条增删。这保证了规则判断不会看到“新旧规则混合”的中间状态。代码骨架在 <code>DynamicSentinelProperty.updateValue</code> 与 <code>RuleManager</code> 的规则持有方式。二次实现如果逐条更新规则，规则生效过程中可能出现短暂的不一致。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-ops-seata">
-            <h3 class="comp-title">Seata · 1 条 <a href="#bg-ops-seata">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-ops-seata">
-              <div><b>核心机制切片</b>：AT 全局锁 + undo_log 同本地事务</div>
-              <div><b>不变量</b>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
-              <div><b>最值钱坑位</b>：回滚等锁超时重试、lockKey 拼接一致性</div>
+          <div class="cheat-card" id="grp-ops-nacos" style="--card-color: var(--code-g_k)">
+            <div class="cheat-card-header">Nacos · 3 条 <a href="#bg-ops-nacos" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-ops-nacos">
+              <div class="intro-line"><strong>核心机制切片</strong>：Distro(AP)+Raft(CP) 双内核按场景分治</div>
+              <div class="intro-line"><strong>不变量</strong>：服务发现本地写异步广播、配置管理多数派</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：故障接管/重启拉取、Raft≥3 节点、长轮询非 WebSocket</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>TC 独立部署高可用</td>
-                  <td class="slice-dim slice-dim-none">—</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>配置推送的长轮询（而非 WebSocket）</strong>
+              <div style="margin-top: 2px;">不变量：客户端发起长轮询请求，服务端<strong>hold 住请求（默认 30s）</strong>，配置变化时立即返回，否则超时后客户端重新发起。代码骨架在 <code>LongPollingService</code> 的 <code>await</code> / <code>publish</code> 机制与客户端 <code>ClientWorker</code> 的轮询循环。二次实现如果改用 WebSocket，SDK 复杂度、网关兼容性和运维成本都会上升。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>配置变更通知的 MD5 比较而非内容比较</strong>
+              <div style="margin-top: 2px;">不变量：客户端长轮询检查配置是否变更时，比较的是<strong>服务端和本地缓存的 MD5</strong>，而不是逐字节比较内容。MD5 不一致才触发监听器回调。代码骨架在 <code>LongPollingRunnable</code> 的 <code>checkUpdateDataIds</code> 与 <code>ConfigChangeBatchListenRequest</code> 的 MD5 字段。二次实现如果直接拉取全量内容做比较，长轮询的每次响应都会携带完整配置，带宽和解析开销不可接受。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>长轮询的“29.5s 变更及时返回”边界</strong>
+              <div style="margin-top: 2px;">不变量：长轮询超时默认 30s，但服务端保证在 <strong>29.5s 内发生的数据变化能够及时通知客户端</strong>。这个边界窗口是“长轮询超时”和“变更及时性”之间的工程取舍。</div>
+            </div>
           </div>
-          <div class="comp-group" id="grp-ops-sca">
-            <h3 class="comp-title">SCA · 2 条 <a href="#bg-ops-sca">组件背景</a><a href="#entry" class="back-top">↑ 入口</a></h3>
-            <div class="comp-bg" id="bg-ops-sca">
-              <div><b>核心机制切片</b>：Starter 封装 + 自动装配</div>
-              <div><b>不变量</b>：接入收敛为 starter+配置</div>
-              <div><b>最值钱坑位</b>：默认值隐式契约，半接管状态</div>
+          <div class="cheat-card" id="grp-ops-seata" style="--card-color: var(--code-g_k)">
+            <div class="cheat-card-header">Seata · 1 条 <a href="#bg-ops-seata" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-ops-seata">
+              <div class="intro-line"><strong>核心机制切片</strong>：AT 全局锁 + undo_log 同本地事务</div>
+              <div class="intro-line"><strong>不变量</strong>：先拿全局锁再提交、二阶段异步删/反向补偿</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：回滚等锁超时重试、lockKey 拼接一致性</div>
             </div>
-            <table class="slice-table">
-              <thead>
-                <tr>
-                  <th>机制切片（完整描述）</th>
-                  <th>维度标签</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>规则持久化 Nacos</td>
-                  <td class="slice-dim">高可用</td>
-                </tr>
-                <tr>
-                  <td>MD5 校验传播</td>
-                  <td class="slice-dim">稳定性</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cheat-bullet">
+              <strong>TC 的独立部署与集群高可用</strong>
+              <div style="margin-top: 2px;">不变量：<strong>TC（Transaction Coordinator）是独立部署的 Seata Server</strong>，不嵌入业务应用；全局事务状态由 TC 维护，TC 集群化保证高可用。代码骨架在 <code>DefaultCoordinator</code> 的全局事务会话管理与 <code>SessionHolder</code> 的存储后端（file/redis/raft）。二次实现如果把 TC 嵌入每个业务应用，全局事务的协调视图会分裂，二阶段驱动无法统一。<strong>不可迁移约束</strong>：TC 集群的存储后端选择（file 不适合生产，redis 有丢失风险，raft 是强一致选择）是部署层面的决策，不是代码层可以“二次实现”的。</div>
+            </div>
+          </div>
+          <div class="cheat-card" id="grp-ops-sca" style="--card-color: var(--code-g_k)">
+            <div class="cheat-card-header">SCA · 2 条 <a href="#bg-ops-sca" class="card-anchor-link">组件背景</a></div>
+            <div class="dimension-intro" id="bg-ops-sca">
+              <div class="intro-line"><strong>核心机制切片</strong>：Starter 封装 + 自动装配</div>
+              <div class="intro-line"><strong>不变量</strong>：接入收敛为 starter+配置</div>
+              <div class="intro-line"><strong>最值钱坑位</strong>：默认值隐式契约，半接管状态</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Sentinel 规则持久化到 Nacos 的故障恢复</strong>
+              <div style="margin-top: 2px;">不变量：Sentinel 规则持久化到 Nacos 后，<strong>应用重启从 Nacos 拉取规则</strong>，不依赖 Dashboard 内存。Dashboard 修改规则如果不写回 Nacos，重启后规则丢失。</div>
+            </div>
+            <div class="cheat-bullet">
+              <strong>Nacos 配置变更的 MD5 校验在 SCA 中的传播</strong>
+              <div style="margin-top: 2px;">不变量：Nacos 配置变更通过 <strong>MD5 比较触发</strong>，Spring Cloud 的 <code>@RefreshScope</code> 在变更通知后刷新 Bean。没有 MD5 层，每次长轮询返回都可能触发不必要的 Bean 刷新。</div>
+            </div>
           </div>
         </section>
       </div>
