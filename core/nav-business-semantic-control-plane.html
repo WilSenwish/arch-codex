@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>业务语义控制面速查表 | Java 工程能力知识库</title>
+    <script src="assets/theme-init.js"></script>
+    <link rel="stylesheet" href="assets/design-system.css" />
+    <style>
+
+        /* 粘性维度导航 */
+        .sticky-dim-nav {
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          display: flex;
+          gap: 4px;
+          padding: 6px var(--space-sm);
+          background: var(--bg-page);
+          border-bottom: 1px solid var(--rule);
+          margin-bottom: var(--space-md);
+        }
+        .sticky-dim-link {
+          flex: 1;
+          text-align: center;
+          padding: 4px 8px;
+          border-radius: 3px;
+          border-bottom: 2px solid var(--nav-color, var(--accent));
+          color: var(--ink);
+          text-decoration: none;
+          font-size: 0.8rem;
+          font-weight: 600;
+          white-space: nowrap;
+          transition: background 0.15s;
+        }
+        .sticky-dim-link:hover {
+          background: var(--bg-card);
+        }
+        .sticky-dim-link.active {
+          color: var(--nav-color, var(--accent));
+          font-weight: 700;
+          background: color-mix(in oklab, var(--nav-color, var(--accent)) 10%, transparent);
+          border-bottom-color: var(--nav-color, var(--accent));
+        }
+        /* 分区内锚点行 */
+        .card-anchor-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          padding: var(--space-sm) 0;
+          margin-bottom: var(--space-sm);
+          border-bottom: 1px solid var(--rule);
+        }
+        .card-anchor-link {
+          padding: 3px 10px;
+          border-radius: 3px;
+          background: var(--bg-card);
+          color: var(--ink);
+          text-decoration: none;
+          font-size: 0.8rem;
+          font-weight: 500;
+          white-space: nowrap;
+          transition: background 0.15s;
+        }
+        .card-anchor-link:hover {
+          background: var(--accent);
+          color: #fff;
+        }
+
+        /* 维度分组标题 */
+        .dimension-section {
+          margin-bottom: var(--space-xl);
+        }
+        .dimension-header {
+          font-size: 1.3rem;
+          font-weight: 700;
+          color: var(--ink);
+          padding: var(--space-md);
+          background: var(--bg-card);
+          border-left: 4px solid var(--dim-color, var(--accent));
+          border-radius: 6px;
+          margin-bottom: var(--space-sm);
+        }
+        .dimension-intro {
+          margin: 0 var(--space-xs) var(--space-md);
+          padding: var(--space-sm) var(--space-md);
+          background: var(--bg-card);
+          border-left: 3px solid var(--dim-color, var(--accent));
+          border-radius: 6px;
+          font-size: 0.88rem;
+          line-height: 1.6;
+          color: var(--ink);
+        }
+        .dimension-intro .intro-lead {
+          margin-bottom: var(--space-xs);
+          color: var(--muted);
+        }
+        .dimension-intro .intro-line {
+          margin: 3px 0;
+          padding-left: var(--space-md);
+          position: relative;
+        }
+        .dimension-intro .intro-line::before {
+          content: "•";
+          position: absolute;
+          left: 0;
+          color: var(--dim-color, var(--accent));
+          font-weight: 700;
+        }
+
+        /* 速查卡片 */
+        .cheat-card {
+          border: 1px solid var(--rule);
+          border-left: 3px solid var(--card-color, var(--accent));
+          border-radius: 6px;
+          background: var(--bg-page);
+          padding: var(--space-md);
+          margin-bottom: var(--space-md);
+        }
+        .cheat-card-header {
+          font-size: 1.1rem;
+          font-weight: 700;
+          color: var(--card-color, var(--accent));
+          margin-bottom: var(--space-sm);
+          padding-bottom: var(--space-xs);
+          border-bottom: 1px solid var(--rule);
+        }
+        .cheat-bullet {
+          margin: var(--space-xs) 0;
+          padding-left: var(--space-md);
+          position: relative;
+          font-size: 0.9rem;
+          line-height: 1.6;
+          color: var(--ink);
+        }
+        .cheat-bullet::before {
+          content: "•";
+          position: absolute;
+          left: 0;
+          color: var(--card-color, var(--accent));
+          font-weight: 700;
+        }
+        .cheat-bullet strong {
+          color: var(--ink);
+          font-weight: 600;
+        }
+
+        /* G/K对比卡片 */
+        .gk-compare {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+          margin-top: var(--space-sm);
+        }
+        .gk-side {
+          padding: var(--space-sm);
+          border-radius: 4px;
+        }
+        .gk-gate {
+          background: rgba(37, 99, 235, 0.04);
+          border-left: 2px solid var(--accent);
+        }
+        .gk-pitfall {
+          background: rgba(220, 38, 38, 0.04);
+          border-left: 2px solid var(--danger);
+        }
+        .gk-side-title {
+          font-weight: 700;
+          margin-bottom: var(--space-xs);
+          font-size: 0.9rem;
+        }
+        .gk-gate .gk-side-title { color: var(--accent); }
+        .gk-pitfall .gk-side-title { color: var(--danger); }
+        .gk-side ul {
+          margin: 0;
+          padding-left: var(--space-md);
+          font-size: 0.85rem;
+          line-height: 1.5;
+        }
+        .gk-side li {
+          margin: 2px 0;
+        }
+
+        /* MOBILE-MANDATORY */
+        @media (max-width: 768px) {
+
+          .sticky-dim-nav { gap: 3px; padding: 4px var(--space-xs); }
+          .sticky-dim-link { font-size: 0.72rem; padding: 3px 4px; }
+          .card-anchor-row {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: var(--space-xs);
+          }
+          .card-anchor-link {
+            flex-shrink: 0;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+          }
+          .dimension-header { font-size: 1.1rem; padding: var(--space-sm); }
+          .dimension-intro { font-size: 0.82rem; padding: var(--space-xs) var(--space-sm); }
+          .cheat-card { padding: var(--space-sm); }
+          .cheat-card-header { font-size: 1rem; }
+          .cheat-bullet { font-size: 0.85rem; }
+          .gk-compare { grid-template-columns: 1fr; }
+        }
+
+        /* sidebar-toc 轴色区分 */
+        .sidebar-toc .toc-group-title.code-m { color: var(--code-m); border-left-color: var(--code-m); }
+        .sidebar-toc .toc-group-title.code-c { color: var(--code-c); border-left-color: var(--code-c); }
+        .sidebar-toc .toc-group-title.code-e { color: var(--code-e); border-left-color: var(--code-e); }
+        .sidebar-toc .toc-group-title.code-s { color: var(--code-s); border-left-color: var(--code-s); }
+        .sidebar-toc .toc-group-title.code-a { color: var(--code-a); border-left-color: var(--code-a); }
+        .sidebar-toc .toc-group-title.code-g { color: var(--code-g_k); border-left-color: var(--code-g_k); }
+        .sidebar-toc .toc-group-title.code-d { color: var(--code-d); border-left-color: var(--code-d); }
+        .sidebar-toc .toc-group-title.code-sec { color: var(--code-sec); border-left-color: var(--code-sec); }
+
+      /* 十维度导航窄屏兜底：链接增多后改为横滑，避免 flex 平分导致文字挤压 */
+      @media (max-width: 768px) {
+        .sticky-dim-nav { overflow-x: auto; }
+        .sticky-dim-link { flex: 0 0 auto; white-space: nowrap; }
+      }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  </head>
+  <body>
+    <div class="site-page-nav site-page-nav--top">
+      <nav class="chapter-nav">
+        <a href="../index.html" class="nav-home">← 返回总目录</a>
+        <span class="nav-center"></span>
+        <a href="chapter-core-methodology.html#M04.04" class="nav-next">M04.04 方法论 →</a>
+      </nav>
+    </div>
+    <div class="page-wrapper">
+      <aside class="sidebar-toc sidebar-code-mixed">
+        <h3>速查目录</h3>
+        <div class="toc-group toc-group-code-m">
+          <a class="toc-group-title code-m" href="#top">业务语义控制面</a>
+          <ol>
+            <li>
+              <a href="#patterns"><span class="toc-number">总</span>三种模式与成熟度梯度</a>
+            </li>
+            <li>
+              <a href="#l1"><span class="toc-number">l1</span>L1 核心层 · 业务语义反向控制</a>
+            </li>
+            <li>
+              <a href="#l2"><span class="toc-number">l2</span>L2 支撑层 · 业务语义反向控制</a>
+            </li>
+            <li>
+              <a href="#l3"><span class="toc-number">l3</span>L3 扩展层 · 业务语义反向控制</a>
+            </li>
+            <li>
+              <a href="#supp"><span class="toc-number">supp</span>遗漏补全 · 协调 / 数据管道 / 边缘交付</a>
+            </li>
+            <li>
+              <a href="#cross"><span class="toc-number">cross</span>横切治理场景 · 跨中间件语义维度</a>
+            </li>
+          </ol>
+        </div>
+      </aside>
+      <div class="content-main" style="min-width: 0;">
+        <nav class="sticky-dim-nav" aria-label="层次导航">
+          <a href="#patterns" class="sticky-dim-link" style="--nav-color: var(--accent)">总览</a>
+          <a href="#l1" class="sticky-dim-link" style="--nav-color: var(--core)">L1 核心层</a>
+          <a href="#l2" class="sticky-dim-link" style="--nav-color: var(--c)">L2 支撑层</a>
+          <a href="#l3" class="sticky-dim-link" style="--nav-color: var(--s)">L3 扩展层</a>
+          <a href="#supp" class="sticky-dim-link" style="--nav-color: var(--a)">遗漏补全</a>
+          <a href="#cross" class="sticky-dim-link" style="--nav-color: var(--d)">横切治理场景</a>
+        </nav>
+        <div class="dimension-intro" id="top">
+          <p class="intro-lead"><strong>定位</strong>：本表回答「业务语义意图如何被编译、下发、约束到中间件上，哪些语义中间件接不住、必须由外围门禁兜住」。每条按六层资产卡结构呈现——本质问题、演进脉络、第一性原理、工程实践、深度追问、常见陷阱；与 <a href="nav-mechanism-slice-quick-list.html">机制切片速查表</a> 互补：后者看组件内部实现，本表看业务语义如何反向驱动。</p>
+          <div class="intro-line"><strong>去重口径</strong>：只取最终形态（三种模式框架 + 逐类反向控制清单 + 账期控制面样例），纠错迭代稿的中间版本不入库；追踪与 Web 服务中间件按结构性边界列出，不强行补「控制面」。</div>
+        </div>
+        <section class="dimension-section" id="patterns" style="--dim-color: var(--accent)">
+          <div class="dimension-header">横向总结 · 三种模式与成熟度梯度</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">业务语义反向控制面只有三种形态，其余都是变体。判定标准：业务侧声明的是业务语义（账期、租户等级、优先级、幂等/补偿语义、复核审批）而非 QPS/超时/线程数；该语义被编译为中间件可执行的策略；执行结果能回流校准业务策略。</p>
+            <div class="intro-line"><strong>第一种 · 策略编译下发型</strong>：业务声明语义，控制面编译为结构化策略（路由规则、retry 策略、限流阈值、分片参数、授权策略），动态下发、可灰度、可回滚。RPC、流量治理、网关、网格、SSO、调度、DB 中间件属此类。</div>
+            <div class="intro-line"><strong>第二种 · 外围门禁拦截型</strong>：中间件只负责投递/执行，业务语义门禁建在中间件之上——账期状态机决定对账消费者是否放行、重放审批决定死信可否重放、补偿审批决定 Cancel 是否自动执行、复核状态机决定差异可否核销。MQ、事务补偿、缓存降级、对账触发属此类；这类语义不能下沉到中间件内部，因为中间件不理解业务终态。</div>
+            <div class="intro-line"><strong>第三种 · 结构性无法下沉型</strong>：链路追踪只能驱动「采什么、采多少」；Nginx/Tomcat 只能作执行点。业务行为层面的反向控制面在这两类中间件上不存在，强行实现会制造策略孤岛。这不是能力弱，而是分层边界。</div>
+            <div class="intro-line"><strong>成熟度梯度</strong>：高（RPC 标签路由 / API 网关 / TCC 语义 / 任务调度 / SSO 授权 / 网格 retry budget）→ 需额外控制面层（MQ 消费门禁与账期状态机 / 缓存租户配额与降级 / DB 中间件租户路由）→ 不宜承担（链路追踪 / Nginx / Tomcat / 注册元数据可变策略）。</div>
+          </div>
+          <div class="gk-compare">
+            <div class="gk-side gk-gate">
+              <div class="gk-side-title">ACL 防腐层（边界）</div>
+              <ul>
+                <li>屏蔽外部模型、异常、重试语义、序列化、Topic/队列细节</li>
+                <li>业务只面向业务语义接口（sendAuditMessage / reserveInventory / submitPayment）</li>
+                <li>适配 + 兜底 + 功能开关 + 可测试性</li>
+                <li>把中间件降格为实现细节，保护设计主权</li>
+              </ul>
+            </div>
+            <div class="gk-side gk-pitfall">
+              <div class="gk-side-title">策略控制面（方向盘）</div>
+              <ul>
+                <li>业务声明治理意图 → 编译为中间件策略 → 中间件执行 → 可观测回流校准</li>
+                <li>数据面翻译与兜底 / 控制面策略编译 / 反馈面审计与回滚</li>
+                <li>一处声明、统一编译、灰度下发、集中观测、快速回滚</li>
+                <li>驱动的是外围策略接口，不是中间件裸治理 API</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dimension-intro">
+            <p class="intro-lead">边界与代价：ACL 引入额外调用层与翻译逻辑，只在「外部系统与核心域存在语义差异、且其变化可能侵蚀设计」时引入；天然对齐且稳定可控时强加翻译只会制造冗余。逐类明细见 <a href="chapter-core-methodology.html#M04.04">M04.04</a>，账期落地样例见 <a href="chapter-questions-domain.html#D01.07">D01.07</a>。</p>
+          </div>
+        </section>
+
+        <section class="dimension-section" id="l1" style="--dim-color: var(--core)">
+          <div class="dimension-header">L1 核心层 · 业务语义反向控制 · 5 类资产卡</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">核心层是最成熟的反向控制面所在：RPC 的契约与路由、MQ 的账期门禁、流量治理的策略编译、配置与注册的事实/策略分野、事务的补偿审批。</p>
+            <div class="card-anchor-row">
+              <a href="#bp-rpc" class="card-anchor-link">RPC</a>
+              <a href="#bp-mq" class="card-anchor-link">消息中间件</a>
+              <a href="#bp-traffic" class="card-anchor-link">流量治理</a>
+              <a href="#bp-registry" class="card-anchor-link">配置与注册中心</a>
+              <a href="#bp-tx" class="card-anchor-link">分布式事务</a>
+            </div>
+          </div>
+          <div class="cheat-card" id="bp-rpc" style="--card-color: var(--core)">
+            <div class="cheat-card-header">RPC（Dubbo / gRPC）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：服务契约 + 路由规则链；业务标签经 metadata 透传编译为路由与重试策略</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：RPC 是最成熟的业务语义反向控制面：契约使降级/鉴权可按方法与参数差异化配置，标签路由把实例分组，从而让「这是资金扣减、不可重试」这类语义落到方法级策略，而不是业务代码里的 if-else。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：从全局统一重试次数 → 方法级重试白名单 → 租户标签路由与条件路由 → 按业务 SLA 分级熔断顺序；控制面粒度从实例级下沉到方法/参数级。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 业务语义与路由键一一映射（租户等级→dubbo.tag / gRPC metadata）；② 非幂等方法排除在重试预算之外；③ 业务代码只声明语义，不感知框架路由 API；④ 控制面策略可灰度、可回滚。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：资金扣减→方法级 retries=0；查询类→允许状态码集合 + per-try timeout；高优租户→标签路由强制分组；会员灰度→条件路由表达式；整体降级→方法级熔断顺序。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：跨账期调用如何保证打到同一实例组？把账期标识编译为路由键/标签，RPC 自身不理解账期，只执行标签匹配。业务事务终态 RPC 接不住，留在业务状态机。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：全局统一重试次数让非幂等扣款被重试；把灰度比例写死在业务代码；用 RPC 路由替代业务终态判断。</div>
+          </div>
+          <div class="cheat-card" id="bp-mq" style="--card-color: var(--core)">
+            <div class="cheat-card-header">消息中间件（Kafka / RocketMQ）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：外围门禁拦截型　|　<strong>控制面落点</strong>：控制面必须建在 MQ 之上而非之内；消息带业务账期/类型/幂等键，消费准入由账期状态机决定</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：MQ 原生 offset/死信/重试次数是技术控制面，不是业务语义控制面。业务语义控制面要额外一层：消息携带业务标签，消费准入由账期状态机与门禁决定，死信按业务语义分类，重放带审批上下文。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：从「有消息就消费」→ 消息业务头打标 → 消费组门禁 → 按账期/语义分类死信 → 带审批的受控重放 → 保留策略与审计对齐。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① MQ 只投递，业务动作是否允许执行由消费侧门禁决定；② 账期完整性、差异核销不能由 offset 推断；③ 顺序键只对需要有序的业务键启用；④ 重放必须带账期 + 审批 + 幂等键。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：账期未关闭→对账消费者暂停；带账期与审批标识才允许重放；支付失败死信人工审批、对账差异死信可自动重放；事务消息回查返回业务终态；批量对账可积压、核心支付不可。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：RocketMQ 原生支持死信与回溯，但「哪些消息可重放、重放到哪个账期」属业务控制面。Kafka Topic 命名承载语义只是约定，真正的控制面在消费端门禁。详见 D01.07。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：把投递时间当业务发生时间；死信只按异常类型分类；无边界重放；用 offset 判定账期完整。</div>
+          </div>
+          <div class="cheat-card" id="bp-traffic" style="--card-color: var(--core)">
+            <div class="cheat-card-header">流量治理（Sentinel / Istio）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：业务意图编译为关联流控、热点参数限流、路由级 retry 与 Retry Budget</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 原生规则仍是技术参数（QPS 阈值、熔断时长）。业务语义控制面要把「批量对账低优先级、核心支付紧张时先限它」编译为关联流控或集群流控，把租户等级编译为限流参数维度。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：资源名孤立设阈值 → 按参数维度统计（热点）→ 关联流控（A 紧张限 B）→ 按 SLA 分级 retry budget → 受控故障注入验证降级预期。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 业务决定「按什么维度限」与「该不该降级」，中间件只执行流量动作；② 幂等语义决定 retry 适用范围；③ 降级决策必须由业务控制面声明；④ 故障注入限定预发/灰度。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：对账低优先级→关联流控；VIP 租户→热点参数 + 分租户阈值；非核心租户大促可降级→VirtualService 匹配 + outlierDetection；幂等查询可重试、扣款快速失败→路由级 retry 策略。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：流量治理接得住准入/限流/重试预算/熔断，接不住「是否应该进入降级模式」的决策本身——后者是业务声明的策略。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：给每个资源孤立设 QPS；全局统一 retry budget；在中间件内部判断业务价值；生产常规治理里做故障注入。</div>
+          </div>
+          <div class="cheat-card" id="bp-registry" style="--card-color: var(--core)">
+            <div class="cheat-card-header">配置与注册中心（Nacos / Consul）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型（元数据载体）　|　<strong>控制面落点</strong>：注册中心承载拓扑事实，配置中心/独立策略层承载可变业务策略</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：注册中心的 metadata 设计目的是按机房/版本/权重/灰度标签路由，它承载「哪些实例带什么标签」的事实，但没有版本、监听推送与回滚语义，不能把可变业务配置塞进注册元数据充当控制面。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：静态实例列表 → metadata 灰度标签 → 配置中心灰度和回滚 → 独立策略控制面；边界逐步明确：事实归注册、策略归配置。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 注册中心只答「实例在哪、带什么标签」；② 可变业务策略必须在配置中心或独立控制面；③ 配置变更三阶段＝灰度范围→业务指标观测→全量或回滚；④ 变更审计记录谁在哪个账期改了哪个开关。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：新版本只对灰度租户开放→metadata 标签/权重；账期开关按租户灰度→配置灰度标签/IP 列表；拒绝把业务规则写进注册元数据以防监听风暴。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：注册元数据能接住标签事实与灰度拓扑，接不住可变业务策略的频繁变更——这是它的结构性边界，不是能力不足。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：把业务规则塞进注册元数据；配置变更无灰度无回滚；把配置中心当注册中心用。</div>
+          </div>
+          <div class="cheat-card" id="bp-tx" style="--card-color: var(--core)">
+            <div class="cheat-card-header">分布式事务（Seata / Hmily）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：外围门禁拦截型　|　<strong>控制面落点</strong>：TCC 空回滚/悬挂/幂等是业务补偿语义，终态与审批由控制面定义</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：事务框架解决空回滚、悬挂、幂等这些机制问题，但「这笔冲正是否允许自动补偿、补偿终态是什么」是业务语义。控制面要管理事务类型的业务标签，而不是把空回滚判断散落在每个业务实现里。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：业务各自处理空回滚 → TCC Fence 框架层兜底 → 补偿审批白名单 → 人工补偿队列 → 终态显式建模。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① Cancel 必须在 Try 未执行时识别空回滚；② 二阶段 Cancel 先到时后续 Try 必须被拒绝；③ 每阶段可重复执行（幂等）；④ 补偿准入与终态由业务定义，框架只保证动作被执行。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：冲正不允许自动补偿→Cancel 准入白名单 + 人工队列；Try 只预留资源；Cancel 先于 Try 到达时查 Cancel 日志；Confirm 重试耗尽进人工；终态建模为已冲正/已挂账/已豁免。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：事务中间件接得住框架约束，接不住「这笔补偿是否允许自动执行」——把涉及外部支付的冲正排除在自动重试之外。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：把空回滚判断散落业务方法；无限重试外部支付冲正；用默认隔离级别读到其他全局事务中间态。</div>
+          </div>
+        </section>
+
+        <section class="dimension-section" id="l2" style="--dim-color: var(--c)">
+          <div class="dimension-header">L2 支撑层 · 业务语义反向控制 · 5 类资产卡</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">支撑层承接南北向准入、租户命名空间、可观测资源分配、任务日历与数据路由；其中追踪结构性只能驱动采样资源分配。</p>
+            <div class="card-anchor-row">
+              <a href="#bp-gateway" class="card-anchor-link">API 网关</a>
+              <a href="#bp-cache" class="card-anchor-link">分布式缓存</a>
+              <a href="#bp-trace" class="card-anchor-link">链路追踪 / 可观测性</a>
+              <a href="#bp-scheduler" class="card-anchor-link">分布式任务调度</a>
+              <a href="#bp-dbproxy" class="card-anchor-link">分布式数据库中间件</a>
+            </div>
+          </div>
+          <div class="cheat-card" id="bp-gateway" style="--card-color: var(--c)">
+            <div class="cheat-card-header">API 网关（Spring Cloud Gateway / APISIX）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：多维度路由 + 灰度分流 + 差异化限流鉴权，是业务语义控制面最自然的落点之一</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：网关的 Predicate/Filter 或插件编排能把业务语义直接映射为路由条件：路径/Header/参数/标签匹配、按用户群灰度、租户级限流。业务控制面负责把「VIP 租户走独立 upstream 且配额更高」翻译为路由匹配 + 插件配置。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：静态路由 → 按 Header/参数匹配 → 权重灰度 → 租户级插件编排 → 南北向准入收束到网关、东西向下沉到 RPC/网格。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 南北向准入放网关、东西向放 RPC/网格；② 鉴权与限流的联合语义靠插件编排顺序保证；③ 业务代码不判断租户等级；④ 灰度权重调整不改业务代码。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：VIP 租户→独立 upstream + 租户级限流；新版本 5% 流量→路由权重，异常只调权重回滚；未认证请求不进入限流统计→插件顺序；防止网关成为所有业务策略的瓶颈。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：网关接得住南北向准入与租户配额，接不住服务间业务语义治理——后者必须下沉到 RPC/网格层，分层约束要在控制面声明。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：在请求处理中判断租户等级；所有策略都塞进网关；插件顺序错导致权限与限流语义失真。</div>
+          </div>
+          <div class="cheat-card" id="bp-cache" style="--card-color: var(--c)">
+            <div class="cheat-card-header">分布式缓存（Redis / Dragonfly）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：外围门禁拦截型　|　<strong>控制面落点</strong>：控制面作用于租户命名空间、配额租约与降级状态机，而非 Redis 内核</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：缓存中间件不天然理解业务语义。控制面要做的是把键命名空间契约强制化、把租户配额绑定为租约状态机、把业务重要性翻译为热 key 降级顺序。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：裸 key → 租户前缀约定 → 强制命名空间校验 → soft/hard 预算租约 → 热 key 状态机 NORMAL→WATCH→THROTTLED→LOCAL_CACHE→BYPASS。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 键格式 ns:tenant_uuid:biz:schema_ver:type:id 强制校验；② 读幂等可有限重试、写非幂等不盲目重试；③ 降级视为策略一致性事件，恢复后收敛；④ 淘汰策略按租户/数据敏感级而非全局 LRU。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：跨租户污染→命名空间强制校验；预算→租约状态机；重要热 key 优先本地缓存而非直接 bypass；Redis 不可用回退进程内限流并标记降级；哪些数据驻留由控制面声明。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：缓存接得住命名空间、配额、降级、淘汰类使用策略，接不住业务数据一致性判断——后者仍由对账与业务状态机兜底。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：裸 key 跨租户污染；所有热 key 一律扩容或一律拒绝；把降级当等价执行。</div>
+          </div>
+          <div class="cheat-card" id="bp-trace" style="--card-color: var(--c)">
+            <div class="cheat-card-header">链路追踪 / 可观测性（SkyWalking / Jaeger）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：结构性无法下沉型　|　<strong>控制面落点</strong>：反向控制面是「看什么、采多少」的资源分配，不是「允不允许做」</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：追踪的采样策略可以承载业务价值分层（支付全采、通知低采），但它的控制面是可观测性资源分配，不能承担业务行为治理决策。这是分层边界，不是能力弱。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：入口随机采样 → 分服务采样率 → 错误强制保留 → 尾部采样按业务终态判定 → 自适应采样受预算约束。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 尾部采样判定条件来自业务终态（是否错误/超时/VIP）；② 采样率上限由可观测性预算约束；③ 不要求追踪回答业务是否允许执行；④ 健康检查等无业务价值路径排除。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：支付链路错误全采、通知成功低采；一条 trace 是否有诊断价值取决于业务终态；存储预算有限时自适应调整采样率上限。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：这类中间件不存在业务行为层面的反向控制面；试图在追踪内部实现业务治理决策，只会制造策略孤岛。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：用追踪做业务门禁；入口随机采样漏掉关键错误链；无预算约束导致存储爆炸。</div>
+          </div>
+          <div class="cheat-card" id="bp-scheduler" style="--card-color: var(--c)">
+            <div class="cheat-card-header">分布式任务调度（XXL-JOB / ElasticJob）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：天然适合承载业务日历 + 任务准入，与日切/对账控制面同构</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：调度的业务语义控制面把「账期关闭事件」作为对账任务触发条件，而不是仅靠 cron；把租户等级编译为动态分片策略，把业务并发语义编译为阻塞策略。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：cron 定时 → 事件触发（账期关闭）→ 动态分片 → 阻塞策略与补跑 → 失效转移的业务排除规则。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 业务日历是主触发源，cron 只兜底；② 分片参数由业务数据范围映射（tenant_id/订单 ID）；③ 同账期任务是否并发由业务定义；④ 失效转移须排除不允许自动接管的任务。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：对账任务由账期关闭事件触发；大租户独立分片、小租户共享；同账期不允许并发且错过要补跑；差异不允许非原分片节点自动处理；工作日对账、月末结账。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：调度接得住任务准入/分片/并发/日历，接不住对账结果是否正确——正确性由业务状态机与复核门禁判定。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：只靠 cron 到点就跑；统一串行忽略业务并发语义；跨账期任务被失效转移自动接管。</div>
+          </div>
+          <div class="cheat-card" id="bp-dbproxy" style="--card-color: var(--c)">
+            <div class="cheat-card-header">分布式数据库中间件（ShardingSphere / MyCat）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：租户/业务路由作为控制面入口，分片算法从配置中心动态加载</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：业务不写 `if tenant in largeTenants`，而是声明租户等级与路由意图；控制面把它编译为分片算法参数或 Hint 强制路由。这是这类中间件被选型的核心原因之一。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：静态分片规则 → 自定义分片算法 → Hint 强制路由 → 配置中心动态加载大租户列表 → 绑定表与广播白名单。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 租户上下文可经 Hint 强制路由，不要求每条 SQL 带租户字段；② 大租户独立库、中小租户共享库由策略声明；③ 绑定表声明保证父子同库；④ 核心链路查询排除广播。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：当前请求租户→Hint 路由；大租户列表动态加载；订单与订单项→绑定表；哪些查询允许广播→白名单，防止广播成为默认行为。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：数据库中间件接得住数据路由与分片，接不住跨库业务事务一致性——后者由事务控制面与对账兜底。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：业务代码硬编码租户路由；广播查询默认化；把跨库一致性交给中间件隐式保证。</div>
+          </div>
+        </section>
+
+        <section class="dimension-section" id="l3" style="--dim-color: var(--s)">
+          <div class="dimension-header">L3 扩展层 · 业务语义反向控制 · 5 类资产卡</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">扩展层的控制面集中在时间语义、授权策略、重试预算、数据布局；Web 服务中间件属结构性无法下沉型。</p>
+            <div class="card-anchor-row">
+              <a href="#bp-search" class="card-anchor-link">分布式搜索引擎</a>
+              <a href="#bp-sso" class="card-anchor-link">安全中间件 / SSO</a>
+              <a href="#bp-mesh" class="card-anchor-link">服务网格</a>
+              <a href="#bp-stream" class="card-anchor-link">事件驱动 / 流处理</a>
+              <a href="#bp-web" class="card-anchor-link">Web 服务中间件</a>
+            </div>
+          </div>
+          <div class="cheat-card" id="bp-search" style="--card-color: var(--s)">
+            <div class="cheat-card-header">分布式搜索引擎（Elasticsearch / OpenSearch）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：控制面体现为路由键 + 过滤别名，应用只查别名不感知分片</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：ES 的业务语义控制面不是索引模板，而是查询范围的路由控制：routing key 把同一租户数据固定到分片，带 filter 的 per-tenant alias 把租户隔离封装在别名里。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：全分片广播 → routing key 共置 → per-tenant alias 内置 filter → 鲸鱼租户 routing 豁免/独立索引。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 租户语义编译为 routing + filter，应用只查别名；② 别名本身成为隔离执行点，降低遗漏过滤的泄漏风险；③ 租户规模分级防 skew；④ 控制面接不住业务状态机与权限决策。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：同一租户数据共置；查 acme 租户商品编译为 products_acme 别名；鲸鱼租户关闭 routing 或走独立索引。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：skew 风险是 routing 方案的固有代价：鲸鱼租户可能压垮单个分片，控制面必须按租户规模分级处理。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：应用每次自己拼接租户过滤；鲸鱼租户与小鱼租户共用 routing；把别名当权限决策点。</div>
+          </div>
+          <div class="cheat-card" id="bp-sso" style="--card-color: var(--s)">
+            <div class="cheat-card-header">安全中间件 / SSO（Keycloak / MaxKey）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：控制面本身就是业务授权策略的编译层；应用只做策略执行点</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：把「哪个组织/角色的用户可以对哪个资源执行什么动作」编译为认证授权策略。业务声明访问规则（对账复核仅限财务角色且双人中的第二人），SSO 编译为 Role Policy / Authorization Policy。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：Realm-per-tenant → Organization Groups 作用域 → Authorization Services 细粒度策略 → 动态资源属性策略与联邦角色映射。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 业务声明访问规则，SSO 编译策略，应用做 PEP；② 多租户管理用组织作用域而非每租户一个 Realm；③ 联邦信任用角色映射不复制用户目录；④ SSO 回答「你是谁、能不能进」。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：复核仅财务角色第二人→角色策略 + 动态资源属性；伙伴团队管不同组织→Organization Groups；同一 API 对不同资源实例规则不同→动态资源型访问控制。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：SSO 接不住「这笔对账差异是否该核销」的业务复核流程——它回答身份与准入，不回答业务终态。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：每租户建 Realm 导致目录爆炸；把业务终态判断塞进授权策略；应用侧重复实现鉴权逻辑。</div>
+          </div>
+          <div class="cheat-card" id="bp-mesh" style="--card-color: var(--s)">
+            <div class="cheat-card-header">服务网格（Istio / Linkerd）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：Retry Budget 是业务优先级差异化治理的典型控制面机制</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：网格的业务语义控制面核心不在「能不能重试」，而在重试预算按业务优先级差异化分配：非幂等扣款不可重试、幂等查询可重试，核心链路预算高于非核心。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：单请求重试次数 → 全局 retry budget → 按请求头优先级分级预算 → DestinationRule 并发重试上限 → outlierDetection 实例摘除。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 非幂等语义必须由业务显式声明，网格不会推断；② 预算按比例限制重试请求占总活跃请求；③ 并发重试上限与单请求重试次数分离；④ 接不住业务事务终态。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：扣款不可重试→路由级排除；核心链路预算更高→分服务 budget；后端过载→并发重试上限；实例持续失败→outlierDetection 敏感度。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：业务声明「支付查询可重试、支付扣款不可重试」，控制面编译为路由级 retry 策略——这是策略编译，不是业务直接调 xDS。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：全局统一 retry budget 引发重试风暴；非幂等路由被纳入预算；把业务终态判断交给网格。</div>
+          </div>
+          <div class="cheat-card" id="bp-stream" style="--card-color: var(--s)">
+            <div class="cheat-card-header">事件驱动 / 流处理（Flink / Pulsar）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型 + 外围门禁　|　<strong>控制面落点</strong>：控制面聚焦时间语义与状态生命周期，与账期边界直接对应</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：Flink 的 WatermarkStrategy 定义「什么时刻可以认为业务时间窗口数据到齐」，这直接对应「日切后多久可以对账」；state TTL 控制未决事务状态保留几个账期。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：处理时间近似业务时间 → 事件时间 + 水位线 → allowedLateness 容忍迟到 → state TTL 生命周期 → 未确认消息 TTL 与 nack 分类。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 业务容忍度编译为乱序容忍 + allowedLateness；② 状态生命周期区分事件时间与处理时间；③ 失败语义决定 nack 还是 ACK 后走死信；④ 对账是否开始的门禁建在事件触发条件之上。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：账期边界迟到容忍→WatermarkStrategy；补账窗口→allowed lateness；未决事务保留 N 个账期→state TTL；处理超时→Pulsar 未确认 TTL；永久失败→死信。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：Flink/Pulsar 接得住时间语义、状态生命周期与重试/死信分类，接不住「对账是否应该开始」的业务门禁——门禁必须建在事件触发条件之上。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：用处理时间近似业务时间；迟到消息直接丢弃；Broker 对所有未 ACK 无差别重投。</div>
+          </div>
+          <div class="cheat-card" id="bp-web" style="--card-color: var(--s)">
+            <div class="cheat-card-header">Web 服务中间件（Nginx / Tomcat）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：结构性无法下沉型　|　<strong>控制面落点</strong>：这一层不存在业务语义反向控制面，且不应在其内部实现</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：Nginx 的 limit_req、upstream 路由是技术执行能力，没有租户等级/业务优先级/账期的原生概念；Tomcat 的线程池/连接数是容量参数。业务语义控制面应上移到网关、网格或独立策略层。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：配置里硬编码业务规则 → OpenResty/Lua 编译 → 上游控制面下发配置；结论是执行点定位，不是能力增强。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① Nginx/Tomcat 只做编译结果的执行点；② 硬编码业务策略会变成无法灰度/观测/回滚的孤岛；③ 业务降级规则不写进 Servlet Filter；④ 控制面上移是分层设计的正确形态。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：把业务策略编译为 Nginx 配置并由配置管理下发；在网关层做租户配额与灰度；Tomcat 只承担容量参数。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：不是「较弱」而是「结构性缺失」：业务行为层反向控制面在这两类中间件上不存在，强行实现会制造策略孤岛。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：在 Nginx 配置硬编码某租户限多少；把业务降级写进 Filter；把执行点误当决策点。</div>
+          </div>
+        </section>
+
+        <section class="dimension-section" id="supp" style="--dim-color: var(--a)">
+          <div class="dimension-header">遗漏补全 · 协调 / 数据管道 / 边缘交付 · 6 类资产卡</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">这些类型本身已有卡，但同样缺「业务语义 → 编译策略」视角，故以逐类对照补齐，不新增类型卡。</p>
+            <div class="card-anchor-row">
+              <a href="#bp-lock" class="card-anchor-link">分布式锁</a>
+              <a href="#bp-workflow" class="card-anchor-link">工作流 / 编排引擎</a>
+              <a href="#bp-cdc" class="card-anchor-link">CDC / 数据同步</a>
+              <a href="#bp-etl" class="card-anchor-link">批处理 / ETL 调度</a>
+              <a href="#bp-cdn" class="card-anchor-link">CDN / 边缘计算</a>
+              <a href="#bp-flag" class="card-anchor-link">特性开关 / Feature Flag</a>
+            </div>
+          </div>
+          <div class="cheat-card" id="bp-lock" style="--card-color: var(--a)">
+            <div class="cheat-card-header">分布式锁（WLock / Nacos Lock / Redisson）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：外围门禁拦截型　|　<strong>控制面落点</strong>：租户隔离、分层锁键与租约-补偿联动；锁竞争后果由业务控制面定义</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：锁中间件接得住租户隔离、锁粒度与租约，接不住「锁竞争导致的业务后果是否可接受」。锁超时不是技术异常，而是触发「业务动作是否允许重试/人工介入」的门禁事件。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：单一锁键 → 租户级命名空间 → 请求/聚合/领域对象分层锁键 → 租约与补偿联动规则。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 租户级锁命名空间永不共享锁键；② 分层锁键由业务并发控制层级编译；③ 锁超时联动业务补偿门禁；④ 补偿终态由控制面定义。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：不同租户 invoice-sync 锁物理隔离；先拦重复流量再按商户隔离并发最后保单实体原子性；锁超时进入业务补偿而非自动续期。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：分层锁键的价值在于把业务并发语义显式化，避免业务代码自行拼接前缀造成粒度错配。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：跨租户共用锁键；超时简单自动续期；把锁竞争后果当纯技术问题。</div>
+          </div>
+          <div class="cheat-card" id="bp-workflow" style="--card-color: var(--a)">
+            <div class="cheat-card-header">工作流 / 编排引擎（Temporal / Camunda / Step Functions）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：外围门禁拦截型　|　<strong>控制面落点</strong>：补偿活动门禁、终态定义与人工任务职责分离由控制面注入</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：工作流引擎保证状态转移被执行，但不替业务判断终态是否合理。补偿是否自动执行取决于业务类型；涉及外部支付的冲正必须人工审批。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：引擎自带补偿 → 补偿活动门禁 → 业务终态显式建模 → 人工任务分配规则与角色约束。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 自动补偿只对白名单业务类型开放；② 终态定义与审计事件由控制面编译；③ 双人复核编译为任务分配与角色约束；④ 引擎只执行转移。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：冲正进人工任务队列；终态写为状态机定义与审计事件；第二复核人由分配规则约束。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：工作流的边界是「补偿的业务准入和终态定义」——这正是业务语义控制面的核心职责，不能外包给引擎。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：所有补偿一律自动执行；把终态判断交给引擎；人工任务无职责分离约束。</div>
+          </div>
+          <div class="cheat-card" id="bp-cdc" style="--card-color: var(--a)">
+            <div class="cheat-card-header">CDC / 数据同步（Debezium / Flink CDC / Canal）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：外围门禁拦截型　|　<strong>控制面落点</strong>：业务容忍度 SLA、有界漂移与对账兜底由控制面定义</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：CDC 只保证变更捕获，接不住「数据漂移是否在业务可接受范围内」。一致性边界由每日对账兜底，同步延迟容忍度编译为 lag 监控与下游门禁。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：技术 lag 监控 → 业务容忍度 SLA → 有界漂移 + 每日对账 → 引用完整性排序约束 → 核心表独立管道。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 同步延迟超阈值时阻塞下游对账；② 最终一致性必须有界并由对账兜底；③ 父记录先于子记录写入；④ 核心表独立优先级资源池。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：lag 超业务容忍→告警并阻塞对账；bounded drift + 每日对账；load_order 保证引用完整性；核心表独立管道。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：有界漂移的边界和兜底对账必须由业务控制面定义——CDC 本身无法知道什么程度的漂移可接受。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：只看技术 lag 不看业务容忍；无对账兜底；依赖 CDC 默认投递顺序保证父子关系。</div>
+          </div>
+          <div class="cheat-card" id="bp-etl" style="--card-color: var(--a)">
+            <div class="cheat-card-header">批处理 / ETL 调度（Airflow / DolphinScheduler / DataX）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：外围门禁拦截型　|　<strong>控制面落点</strong>：数据就绪门禁、业务日历优先级与数据质量门禁</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：批任务不该只靠 cron 触发：对账批要等所有上游业务数据就绪门禁通过，月末结账批优先级高于日常统计批，质量检查不通过必须挂起。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：cron 时间触发 → 依赖检查门禁 → 业务日历与资源池差异化 → 数据质量强制前置条件。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 数据就绪语义编译为文件到达/消息水位/上游终态检查；② 业务日历编译为队列与资源池差异；③ 质量严重级由控制面定义；④ 门禁不过则挂起而非继续产出错误下游。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：对账批等上游门禁；月末结账高优先级；质量检查不通过挂起任务。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：ETL 的门禁语义与账期控制面同构：都是把「数据是否完备」从时间假设升级为可验证条件。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：仅靠 cron 启动；统一 FIFO 忽略业务优先级；质量失败仍继续产出下游。</div>
+          </div>
+          <div class="cheat-card" id="bp-cdn" style="--card-color: var(--a)">
+            <div class="cheat-card-header">CDN / 边缘计算（EdgeOne / CloudFront / 边缘函数）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型　|　<strong>控制面落点</strong>：租户等级编译为边缘缓存与回源策略；边缘只执行不决策</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：CDN 能接住缓存策略、地理路由与降级顺序的编译结果，但不应在边缘配置里硬编码可变业务规则——控制面应在配置层或特性开关层决策。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：统一边缘缓存 → 租户差异化缓存与回源 → 地理围栏路由 → 业务优先级降级顺序。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 租户等级编译为缓存与回源差异化配置；② 地理语义编译为边缘路由/访问控制而非后端解析 IP；③ 降级顺序与回源白名单由控制面声明；④ 边缘是执行点。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：VIP 静态资源独立缓存策略；地理围栏内才允许访问某类内容；边缘降级时通知可丢弃、支付页面必须回源。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：边缘计算的约束力在于分发距离与执行环境，越靠近用户越不该承载频繁变化的业务策略。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：边缘配置硬编码业务规则；用后端解析 IP 做地理业务判断；支付页面被降级丢弃。</div>
+          </div>
+          <div class="cheat-card" id="bp-flag" style="--card-color: var(--a)">
+            <div class="cheat-card-header">特性开关 / Feature Flag（Unleash / Flagsmith）</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：策略编译下发型（控制面执行形态）　|　<strong>控制面落点</strong>：业务条件编译为开关评估规则；变更纪律编译为灰度与回滚</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：特性开关本身就是控制面的一种执行形态，但它的业务语义完全来自外部编译；没有业务语义编译的裸开关只是技术条件判断，不构成业务语义控制面。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：代码里写 if → 集中开关平台 → 租户/账期多属性规则 → 灰度发布与一键回滚流程。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 业务条件（租户属性 + 账期属性）编译为评估规则；② 变更纪律编译为灰度发布与回滚策略；③ 开关面向运行时行为切换而非配置值变更；④ 语义来自外部编译。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：新对账算法只对账期 ≥ 阈值且 VIP 租户启用；开关变更可灰度、可观测、一键回滚。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：与配置中心的灰度逻辑同构，区别在开关面向行为切换、配置中心面向值变更——两者可共用控制在面的变更纪律。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：业务条件散落在代码 if；裸开关无业务语义编译；开关变更无灰度无观测。</div>
+          </div>
+        </section>
+
+        <section class="dimension-section" id="cross" style="--dim-color: var(--d)">
+          <div class="dimension-header">横切治理场景 · 跨中间件语义维度 · 3 类资产卡</div>
+          <div class="dimension-intro">
+            <p class="intro-lead">不是某一类中间件，而是跨中间件的治理语义维度：切换门禁、预算约束、演练爆炸半径。</p>
+            <div class="card-anchor-row">
+              <a href="#bp-dr" class="card-anchor-link">多活 / 容灾切换的业务门禁</a>
+              <a href="#bp-finops" class="card-anchor-link">成本 / FinOps 治理</a>
+              <a href="#bp-chaos" class="card-anchor-link">混沌工程 / 故障演练的业务爆炸半径</a>
+            </div>
+          </div>
+          <div class="cheat-card" id="bp-dr" style="--card-color: var(--d)">
+            <div class="cheat-card-header">多活 / 容灾切换的业务门禁</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：横切 · 外围门禁　|　<strong>控制面落点</strong>：切换前确认业务数据同步水位，切换后按业务优先级决定降级或快速失败</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：多活基础设施能接住流量切换与数据复制，接不住「切换时机是否满足业务就绪条件」。基础设施健康检查通过不等于业务数据水位可接受。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：基础设施健康判定 → 数据一致性容忍度门禁 → 切换后业务优先级策略 → 与拓扑解耦。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 数据一致性容忍度编译为切换门禁条件；② 业务优先级编译为切换后限流/熔断/降级返回；③ 门禁由业务控制面判定；④ 与多活拓扑解耦。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：切换前确认同步水位达可接受边界；切换后核心动作快速失败、非核心可降级。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：容灾切换的本质是「业务可接受的中断边界」，这不是基础设施层能独立判定的语义。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：只看基础设施健康就切流；切换后所有业务一刀切降级；业务策略绑死在特定拓扑。</div>
+          </div>
+          <div class="cheat-card" id="bp-finops" style="--card-color: var(--d)">
+            <div class="cheat-card-header">成本 / FinOps 治理</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：横切 · 策略编译下发型　|　<strong>控制面落点</strong>：预算语义编译为租户级配额、限流或降级，下发到网关/缓存/DB 中间件执行</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：成本治理的控制面是「预算语义 → 资源策略」的编译。中间件只执行配额和限流，不该各自为政地设孤立阈值。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：各中间件孤立阈值 → 租户级预算语义 → 统一编译下发 → 按策略版本观测效果。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 预算约束编译为租户/业务线配额；② 超预算先限非核心请求；③ 策略下发到多个执行点但语义集中；④ 效果可观测可回滚。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：每个租户资源消耗受预算约束；超预算先限非核心；网关/缓存/DB 中间件执行同一份配额语义。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：FinOps 的难点不是计量而是「先限谁」的业务优先级声明——这必须来自业务控制面。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：每个中间件各自设孤立阈值；超预算一刀切；无策略版本观测。</div>
+          </div>
+          <div class="cheat-card" id="bp-chaos" style="--card-color: var(--d)">
+            <div class="cheat-card-header">混沌工程 / 故障演练的业务爆炸半径</div>
+            <div class="intro-line"><strong>反向控制形态</strong>：横切 · 外围门禁　|　<strong>控制面落点</strong>：爆炸半径与终止条件由业务声明，演练平台只执行注入</div>
+            <div class="cheat-bullet"><strong>本质问题</strong>：混沌平台能接住「注入什么故障、注入多久」，接不住「这次演练在业务上是否允许发生」。业务爆炸半径与演练终止条件必须由控制面声明。</div>
+            <div class="cheat-bullet"><strong>演进脉络</strong>：技术标签圈定范围 → 业务爆炸半径排除规则 → 业务 SLA 观测指标与终止条件 → 演练后审计。</div>
+            <div class="cheat-bullet"><strong>第一性原理 · 不变量</strong>：① 业务爆炸半径编译为排除规则或流量隔离；② 演练目标编译为观测指标与终止条件；③ 平台执行注入，业务定义「什么算通过」；④ 核心租户爆炸半径为零。</div>
+            <div class="cheat-bullet"><strong>工程实践 · 意图→策略</strong>：只允许影响非核心租户；核心支付租户排除；目标是验证某业务 SLA 在依赖故障时仍达标。</div>
+            <div class="cheat-bullet"><strong>深度追问</strong>：把业务 SLA 作为演练判据，才能把「系统抗住了」转化为「业务承诺仍成立」。</div>
+            <div class="cheat-bullet"><strong>常见陷阱</strong>：按技术标签自行圈定范围；核心租户被注入；用基础设施指标代替业务 SLA 判定通过。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="site-page-nav site-page-nav--bottom">
+      <nav class="chapter-nav">
+        <a href="../index.html" class="nav-home">← 返回总目录</a>
+        <span class="nav-center"></span>
+        <a href="chapter-questions-domain.html#D01.07" class="nav-next">D01.07 账期控制面 →</a>
+      </nav>
+    </div>
+    <script src="assets/nav.js"></script>
+  </body>
+</html>

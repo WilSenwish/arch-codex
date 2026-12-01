@@ -299,7 +299,7 @@
           <div id="grp-storage-rocketmq">
             <div class="cheat-card-header" style="--card-color: var(--code-m)">RocketMQ · 12 条资产卡</div>
             <div class="cheat-card" id="asset-11" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Storage.CommitLogSequentialAppend.v1</div>
+              <div class="cheat-card-header">RocketMQ.Storage.CommitLogSequentialAppend</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · CommitLog · 顺序追加 · 固定文件切换</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：所有 Topic 的消息不分 Topic 顺序追加到 CommitLog，单文件固定 1GB，写满切换新文件，不做原地更新。这条切片回答：为什么把所有消息塞进一个顺序日志反而更快？价值在于把随机写变成顺序写——这是磁盘与页缓存友好性的根本来源，也是索引可重建的前提。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内 C10 讲过 CommitLog 顺序写原理；资产卡要切出的是写入视角的统一：不分 Topic 的单日志让写路径完全顺序，Topic 差异交给索引层处理。</div>
@@ -354,7 +354,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-12" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Storage.ConsumeQueueFixedIndex.v1</div>
+              <div class="cheat-card-header">RocketMQ.Storage.ConsumeQueueFixedIndex</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · ConsumeQueue · 定长索引 · O(1) 随机访问</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：每个 CqUnit 固定 20 字节（8B 物理偏移 + 4B 消息长度 + 8B tag hashcode），按 Offset 可 O(1) 随机访问，不需要遍历。这条切片回答：为什么索引条目必须定长？定长是按序号直接定位的前提——一旦变长，随机访问退化成遍历或需要额外索引。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 ConsumeQueue 是什么；资产卡要切出的是定长索引的设计意图：用固定结构换 O(1) 定位，tag hashcode 字段让索引层承担预过滤职责。</div>
@@ -409,7 +409,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-13" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Storage.IndexFileHashTimeDiff.v1</div>
+              <div class="cheat-card-header">RocketMQ.Storage.IndexFileHashTimeDiff</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · IndexFile · 头插哈希表 · 时间差压缩</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：IndexFile 用固定哈希槽加头插链表解决冲突，每个 index 条目 20 字节，其中 timeDiff（4B）是相对该文件第一条消息时间的差值而非绝对时间戳——这是用 4B 表达大时间范围的关键压缩决策。这条切片回答：如何在固定字节内表达更大的时间跨度？用相对量替代绝对量。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过按 key 查询走 IndexFile；资产卡要切出的是时间编码的压缩智慧：相对时间差用小空间覆盖大范围，且天然带来文件内时间局部性。</div>
@@ -464,7 +464,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-14" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Storage.AsyncIndexVisibilityWindow.v1</div>
+              <div class="cheat-card-header">RocketMQ.Storage.AsyncIndexVisibilityWindow</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · ConsumeQueue · 异步转发 · 可写不可读窗口</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：消息写入 CommitLog 成功后对消费者不可见，直到 ConsumeQueue 异步转发完成。这条切片回答：读写分离架构下如何定义『写入成功』的语义？写入返回 ≠ 索引就绪，这个窗口必须在接入契约中显式声明，否则消费端会对『刚发的消息读不到』感到困惑。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 ConsumeQueue 异步构建；资产卡要切出的是可见性契约：把『写入成功到可消费』之间的延迟窗口作为一等概念标注，而不是当成实现细节隐藏。</div>
@@ -519,7 +519,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-15" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Storage.FlushSemanticsBoundary.v1</div>
+              <div class="cheat-card-header">RocketMQ.Storage.FlushSemanticsBoundary</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 刷盘 · 持久化语义 · ACK 边界</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：同步刷盘在返回 ACK 前保证消息已落盘；异步刷盘返回 ACK 时消息可能仍在页缓存中。这条切片回答：『写入成功』到底保证到哪一层？刷盘策略定义了 ACK 与持久化之间的语义边界——不标注这条边界，可靠性假设就无从谈起。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过同步/异步刷盘配置；资产卡要切出的是持久化契约：把 ACK 前的持久化层级作为显式语义，让上层据此建立可靠性假设。</div>
@@ -574,7 +574,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-16" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Storage.MmapZeroCopyPageFault.v1</div>
+              <div class="cheat-card-header">RocketMQ.Storage.MmapZeroCopyPageFault</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · mmap · 零拷贝 · 缺页中断毛刺</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：CommitLog 通过 mmap 把文件映射到进程地址空间，写路径直接写映射内存、读路径直接访问映射内存，消除内核态到用户态的拷贝。这条切片回答：零拷贝的代价是什么？mmap 页面按需加载，真正读取时触发缺页中断，可能产生延迟毛刺——这是零拷贝换来的隐性成本。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 mmap 零拷贝；资产卡要切出的是成本意识：零拷贝消灭了拷贝开销，但把磁盘 IO 延迟藏进了缺页中断，监控上表现为毛刺。</div>
@@ -629,7 +629,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-18" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Ordered.QueueBindingSemantics.v1</div>
+              <div class="cheat-card-header">RocketMQ.Ordered.QueueBindingSemantics</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 顺序消息 · 队列绑定 · 局部有序</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：顺序保证的范围是同一 MessageQueue 内，不是全局有序。这条切片回答：如何在吞吐与顺序之间取舍？把顺序粒度限定在队列内，用业务键把相关消息固定到同一队列——这是以局部有序换并行吞吐的关键决策。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过顺序消息用法；资产卡要切出的是顺序范围的定义：顺序是队列级而非全局级，声明范围才能正确评估吞吐代价。</div>
@@ -684,7 +684,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-58" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Delay.FixedLevelReroute.v1</div>
+              <div class="cheat-card-header">RocketMQ.Delay.FixedLevelReroute</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 延迟消息 · 固定 Level · 到期转投</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：延迟消息不是到期后由 Broker 定时唤醒投递，而是先写内部 Topic（延迟 Level 对应队列），定时服务扫描到期消息再转投真实 Topic。这条切片回答：为什么延迟要固定档位？因为任意延迟时间需要按时间排序全量消息，调度复杂度爆炸——固定 Level 让扫描限定在少量队列。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过延迟消息用法；资产卡要切出的是调度简化：固定档位把延迟问题变成有限队列的扫描转投。</div>
@@ -739,7 +739,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-59" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Filter.TagPreSqlPostLayering.v1</div>
+              <div class="cheat-card-header">RocketMQ.Filter.TagPreSqlPostLayering</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 消息过滤 · Tag 预过滤 · SQL92 后过滤</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Tag 过滤发生在 ConsumeQueue 索引层——CqUnit 存 tag hashcode，不匹配条目拉取阶段就跳过，不回表 CommitLog；SQL92 属性过滤在 Broker 消费端，需回表读属性。这条切片回答：为什么过滤要分两层？因为代价不同——Tag 是廉价预过滤，能大幅减少回表；SQL92 是精确后过滤，代价高但表达力强。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过消息过滤；资产卡要切出的是分层过滤：廉价的先在索引层做，昂贵的后做，代价差异决定分工。</div>
@@ -794,7 +794,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-61" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Batch.ConstraintChecklist.v1</div>
+              <div class="cheat-card-header">RocketMQ.Batch.ConstraintChecklist</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 批量消息 · 硬约束 · 写入路径简化</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：批量消息不是把多条简单打包发送，而是一组硬约束：不允许延迟消息、必须同一 Topic、不发往重试 Topic。这条切片回答：为什么批量要有这些限制？因为这些约束来自 CommitLog 写入与索引构建的简化假设——放开任何一条，写入与索引逻辑都要处理复杂的批内异构状态。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过批量消息用法；资产卡要切出的是约束来源：批量限制不是随意规定，而是底层写入路径简化的结果。</div>
@@ -849,7 +849,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-64" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.Offset.LocalBrokerDualStore.v1</div>
+              <div class="cheat-card-header">RocketMQ.Offset.LocalBrokerDualStore</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 消费位点 · 本地+远程双层 · 故障恢复</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：消费位点不只存在 Broker——Consumer 本地也维护一份，Broker 端位点用于跨实例共享与故障恢复，本地位点用于减少远程请求。这条切片回答：为什么位点要双层存储？因为单层都有缺陷——只存 Broker 每次提交都是远程调用，只存本地实例迁移后位点丢失。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过消费位点提交；资产卡要切出的是双层分工：本地减远程开销，远程保共享与恢复。</div>
@@ -904,7 +904,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-94" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">RocketMQ.ZeroCopy.SendfileVsMmap.v1</div>
+              <div class="cheat-card-header">RocketMQ.ZeroCopy.SendfileVsMmap</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 零拷贝 · sendfile/mmap · 可修改性</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：sendfile 减少两次上下文切换但不能修改文件内容；mmap 减少一次 CPU 拷贝且可修改内核缓冲区数据。这条切片回答：为什么 RocketMQ 选 mmap 而非 sendfile？因为它需要在消息存储上做索引构建与位点管理，不能只读转发。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过零拷贝；资产卡要切出的是选型边界：零拷贝方案按是否需要修改数据来选。</div>
@@ -962,7 +962,7 @@
           <div id="grp-storage-nacos">
             <div class="cheat-card-header" style="--card-color: var(--code-m)">Nacos · 1 条资产卡</div>
             <div class="cheat-card" id="asset-76" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">Nacos.Config.SnapshotFileStartupRecover.v1</div>
+              <div class="cheat-card-header">Nacos.Config.SnapshotFileStartupRecover</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 配置快照 · 本地持久化 · 启动恢复</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos Client 不仅内存缓存配置，还将配置持久化到本地快照文件，启动时优先从快照恢复再与服务端校验。这条切片回答：为什么配置要落盘快照？因为进程重启后内存缓存清空——快照作为最后已知良好配置的载体，让启动不依赖远程立即可用。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过客户端缓存；资产卡要切出的是跨进程存活：快照让配置在重启后仍可用，远程校验随后修正。</div>
@@ -1020,7 +1020,7 @@
           <div id="grp-storage-seata">
             <div class="cheat-card-header" style="--card-color: var(--code-m)">Seata · 1 条资产卡</div>
             <div class="cheat-card" id="asset-109" style="--card-color: var(--code-m)">
-              <div class="cheat-card-header">Seata.Storage.DbPersistTransactionLog.v1</div>
+              <div class="cheat-card-header">Seata.Storage.DbPersistTransactionLog</div>
               <div class="intro-line"><strong>决策场景标签</strong>：存储与索引 · 事务日志 · 数据库持久化 · 跨节点共享</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：生产环境 TC 的事务日志应持久化到数据库，而非 file 模式。这条切片回答：为什么生产必须数据库？因为 file 模式无法跨节点共享会话状态——TC 故障后全局事务状态不可恢复；数据库让多节点共享、故障可恢复。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 存储后端；资产卡要切出的是持久化要求：生产环境事务日志要可跨节点共享与恢复。</div>
@@ -1090,7 +1090,7 @@
           <div id="grp-consistency-rocketmq">
             <div class="cheat-card-header" style="--card-color: var(--code-c)">RocketMQ · 8 条资产卡</div>
             <div class="cheat-card" id="asset-17" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.Tx.MsgHalfStateMachine.v1</div>
+              <div class="cheat-card-header">RocketMQ.Tx.MsgHalfStateMachine</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 事务消息 · 半消息 · 回查状态机</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：事务消息不是同步 2PC，而是半消息先落盘（对消费者不可见）→ 执行本地事务 → 按结果确认或回滚 → 超时未确认由 Broker 回查生产者。这条切片回答：如何在分布式场景下做到本地事务与消息发送的最终一致？用状态机加回查替代阻塞式 2PC，代价是引入回查逻辑与幂等要求。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过事务消息用法；资产卡要切出的是用状态机换一致性的思路：半消息作为未决状态，回查作为超时补偿，本地事务主键作为可反查依据。</div>
@@ -1145,7 +1145,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-20" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.HA.ReplicationAckSemantics.v1</div>
+              <div class="cheat-card-header">RocketMQ.HA.ReplicationAckSemantics</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 主从复制 · 同步/异步复制 · 确认语义</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：同步复制要求 Master 等 Slave 写入成功才返回 ACK（强一致、延迟高）；异步复制 Master 写入即返回、后台同步。这条切片回答：消费端的可靠性假设依赖哪种复制语义？必须在接入契约中声明当前系统用的是哪一种，否则『消息会不会丢』无从回答。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过主从复制配置；资产卡要切出的是确认语义契约：复制模式决定了 ACK 的数据冗余保证，是可靠性假设的前提。</div>
@@ -1200,7 +1200,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-60" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.Tx.CheckLimitMaxTimeTopic.v1</div>
+              <div class="cheat-card-header">RocketMQ.Tx.CheckLimitMaxTimeTopic</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 事务消息 · 回查上限 · 防回查风暴</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：事务消息回查不是无限循环——默认最多检查 15 次，超过后消息移入 TRANS_CHECK_MAX_TIME_TOPIC，不再自动回查。这条切片回答：为什么回查要有上限？因为一个卡住的生产者会让回查线程被永久占用——硬边界防止回查风暴拖垮 Broker。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过事务消息回查；资产卡要切出的是硬边界：回查次数上限加隔离 Topic，防止无限重试。</div>
@@ -1255,7 +1255,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-62" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.HA.EpochSyncStateSet.v1</div>
+              <div class="cheat-card-header">RocketMQ.HA.EpochSyncStateSet</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 主从切换 · epoch · SyncStateSet</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：主从切换用 epoch 记录每次切换状态防止数据丢失或不一致，SyncStateSet 记录哪些 Slave 与 Master 保持同步作为切换候选集。这条切片回答：为什么切换不能只用一个布尔『谁是 Master』？因为切换过程中有中间状态——旧 Master 复活后可能双写，只有 epoch 能区分新旧世代。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过主从切换；资产卡要切出的是世代管理：epoch 标识切换代次，SyncStateSet 界定可安全晋升的节点。</div>
@@ -1310,7 +1310,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-63" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.HA.DLedgerMetadataSync.v1</div>
+              <div class="cheat-card-header">RocketMQ.HA.DLedgerMetadataSync</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · DLedger · 元数据同步 · 切换恢复</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：DLedger 模式下 Slave 不仅同步 CommitLog 消息数据，还同步 Topic 路由、消费进度、延迟队列处理队列、消费组订阅配置等元数据。这条切片回答：为什么切换要同步元数据而不只是消息？因为新 Master 接管后需要这些配置才能立即服务——只同步消息会让切换后有一段恢复期，可用性打折。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 DLedger；资产卡要切出的是切换完备性：数据加元数据一起同步，新主接管无需额外恢复。</div>
@@ -1365,7 +1365,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-95" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.HA.ControllerDeployModes.v1</div>
+              <div class="cheat-card-header">RocketMQ.HA.ControllerDeployModes</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Controller · 独立/嵌入式 · 容错取舍</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Controller 负责管理 Broker 主备关系，可独立部署也可嵌入 NameServer。这条切片回答：为什么部署形态可选？因为独立部署要自己解决容错，嵌入式复用 NameServer 部署但故障影响其切换能力——不同形态有不同取舍。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Controller；资产卡要切出的是部署形态取舍：独立控制的容错成本 vs 嵌入的耦合风险。</div>
@@ -1420,7 +1420,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-96" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.HA.ReconcilBeforeFailback.v1</div>
+              <div class="cheat-card-header">RocketMQ.HA.ReconcilBeforeFailback</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 故障恢复 · 对账回切 · 数据一致性</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：主实例恢复后不立即回切，而先完成消息水位与业务结果对账，确认数据一致后再按灰度策略回切。这条切片回答：为什么恢复不等于可回切？因为故障窗口内可能有未同步数据——直接回切会把这些不一致暴露给消费者。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过主从切换；资产卡要切出的是回切纪律：对账确认一致后再灰度回切，而非恢复即回切。</div>
@@ -1475,7 +1475,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-97" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">RocketMQ.Tx.CheckIntervalLockTail.v1</div>
+              <div class="cheat-card-header">RocketMQ.Tx.CheckIntervalLockTail</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 事务回查 · 间隔匹配 · 锁等待</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：事务消息回查的首次延迟和间隔需与本地事务的锁等待尾部匹配。这条切片回答：为什么回查时机有讲究？因为回查过早，本地事务还在锁等待中，会被误判为失败并回滚——拉长间隔让锁等待中的事务不被早期回查误杀。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过事务回查；资产卡要切出的是时机匹配：回查间隔要容忍本地事务的锁等待时长。</div>
@@ -1533,7 +1533,7 @@
           <div id="grp-consistency-nacos">
             <div class="cheat-card-header" style="--card-color: var(--code-c)">Nacos · 6 条资产卡</div>
             <div class="cheat-card" id="asset-31" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Nacos.Distro.WriteRoutingByHash.v1</div>
+              <div class="cheat-card-header">Nacos.Distro.WriteRoutingByHash</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Distro · 写路由 · 责任节点</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：服务实例的写请求按实例 IP:端口 加路由算法算出责任节点，属于自己则本地写，否则转发到责任节点，而不是随机写任意节点。这条切片回答：AP 集群如何避免写冲突？把每个数据的写固定路由到唯一责任节点，冲突就被消除在入口——这是 Distro 简化的关键。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Nacos 集群；资产卡要切出的是责任节点思想：用确定性路由把写收敛到单点，避免多节点并发写的冲突解决。</div>
@@ -1588,7 +1588,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-32" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Nacos.Distro.LocalReadAsyncBroadcast.v1</div>
+              <div class="cheat-card-header">Nacos.Distro.LocalReadAsyncBroadcast</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Distro · 本地读 · 异步广播</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：每个节点持有全量数据本地副本，读请求直接本地返回（无论是否最新），写请求本地成功后异步广播给其他节点。这条切片回答：为什么读不也走路由？因为读走路由会让可用性随节点故障下降——本地读让任意节点都能服务读，是 AP 可用性的来源。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Distro 写路由；资产卡要切出的是读写不对称：写收敛到责任节点保一致，读分散到本地副本保可用。</div>
@@ -1643,7 +1643,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-33" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Nacos.Distro.HeartbeatSyncCompensation.v1</div>
+              <div class="cheat-card-header">Nacos.Distro.HeartbeatSyncCompensation</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Distro · 心跳校验 · 同步补偿</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：节点间通过心跳感知存活，故障节点数据由其他节点接管；节点重启后重新拉取补齐数据。这条切片回答：异步广播失败后如何恢复一致？心跳发现故障、补偿任务补齐数据——没有补偿，网络分区后的差异会永久存在。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Distro 异步广播；资产卡要切出的是补偿必要性：广播是尽力而为，必须配心跳与补偿才能收敛。</div>
@@ -1698,7 +1698,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-34" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Nacos.JRaft.MajorityCommitWrite.v1</div>
+              <div class="cheat-card-header">Nacos.JRaft.MajorityCommitWrite</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · JRaft · 多数派确认 · 配置强一致</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：配置管理走 Raft，写请求必须多数派确认才算成功；Leader 挂了重新选举期间短暂不可写是正常行为。这条切片回答：为什么配置不能用 AP 的最终一致？因为配置是全局契约，部分客户端读到新值、部分读到旧值会造成行为分裂——配置必须强一致。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Raft 共识；资产卡要切出的是一致性选型：配置数据要求强一致，接受选举期短暂不可写的代价。</div>
@@ -1753,7 +1753,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-39" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Nacos.DualKernel.ApCpByDataType.v1</div>
+              <div class="cheat-card-header">Nacos.DualKernel.ApCpByDataType</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 双内核 · AP/CP 分流 · 按数据选型</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：服务发现走 AP（Distro），配置管理走 CP（Raft），两者在同一 Nacos 进程内按数据类型分流，而不是二选一。这条切片回答：一个系统能否同时用两种一致性？可以——按数据类型的性质分别选 AP 或 CP，让每类数据用最合适的策略。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Distro 与 Raft；资产卡要切出的是选型粒度：一致性策略按数据类型决定，而非整个系统一刀切。</div>
@@ -1808,7 +1808,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-75" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Nacos.Config.ApAvailabilityOverConsistency.v1</div>
+              <div class="cheat-card-header">Nacos.Config.ApAvailabilityOverConsistency</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 配置管理定位 · AP 定位 · 脑裂可用性</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 配置管理被明确定位为 AP 数据——脑裂时可用性优先于一致性。这条切片回答：为什么配置选 AP？因为配置短暂不一致比不可用更可接受——一个分区导致全站配置不可写，危害大于短暂的版本差异。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 CP/AP 分流；资产卡要切出的是一致性定位：配置作为非强一致数据，优先可用性。</div>
@@ -1866,7 +1866,7 @@
           <div id="grp-consistency-seata">
             <div class="cheat-card-header" style="--card-color: var(--code-c)">Seata · 18 条资产卡</div>
             <div class="cheat-card" id="asset-41" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.AT.PhaseOneUndoLogSameTx.v1</div>
+              <div class="cheat-card-header">Seata.AT.PhaseOneUndoLogSameTx</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Seata AT · undo_log · 同本地事务</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：AT 一阶段在同一本地事务中执行业务 SQL 并写 undo_log，随后立即释放本地锁与连接，不等待全局事务结束。这条切片回答：如何让分布式事务不长期占用本地资源？把业务数据与回滚日志绑在同一个本地事务原子提交，一阶段就释放资源——这是 AT 模式高吞吐的根基。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 AT 模式原理；资产卡要切出的是资源早释放：一阶段本地提交即释放锁与连接，全局事务的等待不占用业务资源。</div>
@@ -1921,7 +1921,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-42" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.AT.GlobalLockBeforeLocalCommit.v1</div>
+              <div class="cheat-card-header">Seata.AT.GlobalLockBeforeLocalCommit</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 全局锁 · 锁顺序 · 死锁规避</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：全局锁必须在本地事务提交之前获取，而不是提交后补拿。这条切片回答：为什么拿锁顺序是正确性而非优化？顺序颠倒会让两个全局事务同时改同一行后互相等待，死锁无法通过重试解开——锁顺序是隔离性的基础。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 AT 全局锁；资产卡要切出的是顺序约束：全局锁先于本地提交，才能保证写写隔离。</div>
@@ -1976,7 +1976,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-43" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.AT.LockRetryBoundedRollback.v1</div>
+              <div class="cheat-card-header">Seata.AT.LockRetryBoundedRollback</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 全局锁冲突 · 有界重试 · 超时回滚</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：拿不到全局锁时事务立即失败，而是按策略重试（默认 10ms、最多 30 次），超时后回滚本地事务并释放本地锁。这条切片回答：为什么锁冲突要有界重试？因为锁冲突常是短暂的，立即失败太脆弱；无限等待会耗尽连接池——有界重试在两者间取平衡。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过全局锁冲突；资产卡要切出的是冲突处理策略：短暂冲突重试、超时回滚，避免脆弱与耗尽两个极端。</div>
@@ -2031,7 +2031,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-44" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.AT.AsyncUndoLogDeleteOnCommit.v1</div>
+              <div class="cheat-card-header">Seata.AT.AsyncUndoLogDeleteOnCommit</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Seata AT · 二阶段提交 · 异步清理</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：全局提交时 TC 异步调度各 RM 删除 undo_log，不同步等待所有分支。这条切片回答：为什么提交阶段可以异步？因为提交不需要补偿动作，undo_log 已无用——异步删除让提交阶段对业务延迟几乎无影响。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 AT 二阶段；资产卡要切出的是提交轻量：提交阶段只需清理 undo_log，可异步，与 XA 的同步两阶段形成对比。</div>
@@ -2086,7 +2086,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-45" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.AT.UndoReverseSqlCompensation.v1</div>
+              <div class="cheat-card-header">Seata.AT.UndoReverseSqlCompensation</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Seata AT · undo_log · 反向 SQL 补偿</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：回滚不是恢复快照，而是根据 undo_log 的前后镜像生成反向 SQL 执行。这条切片回答：为什么回滚用反向 SQL 而非整行覆盖？因为并发场景下整行覆盖会把别人在事务之后的合法修改一起抹掉——字段级反向 SQL 才能只撤销自己的改动。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 AT 回滚；资产卡要切出的是补偿粒度：按前后镜像生成字段级反向 SQL，精确撤销自己的改动。</div>
@@ -2141,7 +2141,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-46" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TCC.TryConfirmCancelSeparateTx.v1</div>
+              <div class="cheat-card-header">Seata.TCC.TryConfirmCancelSeparateTx</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · TCC · 三阶段独立事务 · 资源预留</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TCC 每个阶段都是独立事务：Try 预留资源、Confirm 提交、Cancel 释放，不依赖全局锁。这条切片回答：为什么 TCC 要三个阶段各自独立事务？因为它是靠资源预留而非锁来实现隔离——Try 先把资源冻结，二阶段只做确定性的提交或释放。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 模式；资产卡要切出的是预留代替锁：Try 冻结资源，Confirm/Cancel 各管提交与释放，三事务独立。</div>
@@ -2196,7 +2196,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-47" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TCC.EmptyRollbackIdempotent.v1</div>
+              <div class="cheat-card-header">Seata.TCC.EmptyRollbackIdempotent</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · TCC · 空回滚 · 幂等</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Cancel 先于 Try 到达（Try 未执行或网络超时）时，Cancel 必须能识别没有可释放的资源并幂等返回成功，而不是报错。这条切片回答：为什么空回滚必须成功？因为在分布式时序里 Cancel 可能先到，若此时报错，全局事务会因一个本应成功的空操作卡死。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 二阶段；资产卡要切出的是时序容错：Cancel 早于 Try 是常态，必须识别并幂等成功。</div>
@@ -2251,7 +2251,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-48" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TCC.AntiSuspensionFence.v1</div>
+              <div class="cheat-card-header">Seata.TCC.AntiSuspensionFence</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · TCC · 防悬挂 · 事务控制表</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Cancel 已执行后，延迟到达的 Try 必须被拒绝（悬挂），否则资源预留后将永远无人 Confirm/Cancel。这条切片回答：为什么要防悬挂？因为迟到的 Try 会冻结资源却等不到二阶段驱动——资源永久泄露。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过空回滚；资产卡要切出的是防悬挂：用事务控制表记录二阶段状态，Try 执行前查询，已有 Cancel 则拒绝。</div>
@@ -2306,7 +2306,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-49" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TCC.PhaseTwoIdempotency.v1</div>
+              <div class="cheat-card-header">Seata.TCC.PhaseTwoIdempotency</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · TCC · 二阶段幂等 · 乐观锁状态机</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Confirm 和 Cancel 可能被 TC 重复调用，业务侧必须保证同一全局事务同一分支的 Confirm/Cancel 只生效一次。这条切片回答：为什么二阶段必须幂等？因为 TC 在不确定的调用结果下会重试——重复扣减或重复释放会导致数据错误。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 二阶段；资产卡要切出的是幂等控制：用唯一键加状态机让重复调用只生效一次。</div>
@@ -2361,7 +2361,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-77" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.Saga.ExplicitCompensationRoute.v1</div>
+              <div class="cheat-card-header">Seata.Saga.ExplicitCompensationRoute</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Saga · 状态机 · 显式补偿路由</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Saga 不是正向服务失败后隐式调用反向服务，而是用状态机定义显式补偿路由：每个正向状态有对应补偿状态，失败时状态机路由到补偿状态依次执行。这条切片回答：为什么补偿要显式定义？因为长流程的补偿顺序与重试语义复杂——用 try-catch 手工编排会散落在业务代码里，难以维护与推理。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Saga 模式；资产卡要切出的是显式路由：补偿是状态机配置的一部分，不是异常处理硬编码。</div>
@@ -2416,7 +2416,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-79" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TCC.MethodSignatureContract.v1</div>
+              <div class="cheat-card-header">Seata.TCC.MethodSignatureContract</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · TCC 方法签名 · 首参契约 · 代理前提</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TCC 参与者 prepare/commit/rollback 三方法有硬性签名契约：第一个参数必须是 BusinessActionContext，返回类型固定（通常 boolean）。这条切片回答：为什么签名要固定？因为动态代理依赖这个约定织入与透传——允许任意签名，代理就要为每种签名做适配，注解机制失效。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 方法；资产卡要切出的是签名契约：固定首参与返回类型，让代理能统一处理。</div>
@@ -2471,7 +2471,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-80" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TCC.ReadModifiedIsolation.v1</div>
+              <div class="cheat-card-header">Seata.TCC.ReadModifiedIsolation</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · TCC 隔离级别 · 读已修改 · 语义声明</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TCC 模式明确声明其隔离级别是读已修改，而非可重复读或串行化。这条切片回答：为什么要显式声明隔离级别？因为业务逻辑的读路径依赖隔离假设——若误以为 TCC 提供与 AT 相同的写隔离，读到的中间态数据会导致错误决策。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 与 AT 对比；资产卡要切出的是隔离语义：TCC 的读已修改是明确契约，业务必须按它设计。</div>
@@ -2526,7 +2526,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-83" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.Tx.RegisterBeforeExecute.v1</div>
+              <div class="cheat-card-header">Seata.Tx.RegisterBeforeExecute</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 分支注册 · 先注册后执行 · 悬挂防护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TCC 和 AT 中分支事务向 TC 注册时机在分支逻辑执行之前，而非之后。这条切片回答：为什么必须先注册？因为执行过程中 TC 宕机或网络中断，若还没注册，就留下一个已执行但 TC 不知情的悬挂分支——无法驱动二阶段。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过分支事务；资产卡要切出的是注册顺序：先注册保证 TC 知道分支存在，才能驱动回滚或重试。</div>
@@ -2581,7 +2581,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-104" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TC.LazyBranchLoad.v1</div>
+              <div class="cheat-card-header">Seata.TC.LazyBranchLoad</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 分支懒加载 · 内存优化 · 按需加载</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：分支事务按需懒加载，不是全局事务一创建就把所有分支加载到内存。这条切片回答：为什么分支要懒加载？因为多数场景无锁竞争——提前加载所有分支白占内存，按需加载省下这部分开销，是高并发下 TC 内存的优化杠杆。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 会话管理；资产卡要切出的是内存优化：分支按需加载，不为不发生的竞争预付内存。</div>
@@ -2636,7 +2636,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-105" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.TC.BranchAsyncQueue.v1</div>
+              <div class="cheat-card-header">Seata.TC.BranchAsyncQueue</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 分支异步队列 · 并发处理 · 队列大小取舍</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TC 的 server.session.branchAsyncQueueSize 允许分支处理异步化，不阻塞主协调路径。这条切片回答：为什么分支处理要异步？因为同步处理会让分支注册阻塞全局事务主路径——异步队列把耗时操作移出，队列大小是并发能力与内存的取舍。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 并发；资产卡要切出的是异步化解耦：分支处理入队，主协调路径不被阻塞。</div>
@@ -2691,7 +2691,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-106" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.HA.RaftSelfHighAvailability.v1</div>
+              <div class="cheat-card-header">Seata.HA.RaftSelfHighAvailability</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Raft 模式 · TC 高可用 · Leader 切换</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Raft 模式把多个 TC 的数据通过 Raft 同步，Leader 宕机后自动切换，保证 Seata Server 自身高可用。这条切片回答：为什么 TC 自身要高可用？因为 TC 是全局事务协调中枢——它挂了所有全局事务无法推进；File 做不到，Redis 有丢失风险，Raft 提供强一致的高可用。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 存储后端；资产卡要切出的是 TC 自身高可用：Raft 同步加自动切换，协调中枢不成为单点。</div>
@@ -2746,7 +2746,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-107" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.HA.RaftSingleClusterConstraint.v1</div>
+              <div class="cheat-card-header">Seata.HA.RaftSingleClusterConstraint</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Raft 约束 · 事务分组 · 一致性简化</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Raft 模式不支持与第三方注册中心搭配，全链路只允许一个 TC 集群，客户端事务分组对应的 TC 集群必须一致。这条切片回答：为什么 Raft 模式限制这么多？因为强一致要求单一权威——多集群或多注册中心会引入一致性边界，限制换来了数据一致性的简化。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Raft 模式；资产卡要切出的是约束换简化：限制部署灵活性，换取一致性模型简单。</div>
@@ -2801,7 +2801,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-110" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">Seata.Saga.SkipBranchRegisterOption.v1</div>
+              <div class="cheat-card-header">Seata.Saga.SkipBranchRegisterOption</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Saga · 分支注册 · 性能选项</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Saga 模式可选择不向 TC 注册分支以提升性能，但需自行考虑状态机可用性。这条切片回答：为什么能跳过分支注册？因为 Saga 的补偿由状态机驱动，不依赖 TC 逐分支管理——跳过省去注册开销，代价是状态机故障时的恢复要自己兜底。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Saga；资产卡要切出的是性能选项：用 TC 注册换来的可靠性与跳过换来的性能之间的取舍。</div>
@@ -2859,7 +2859,7 @@
           <div id="grp-consistency-sca">
             <div class="cheat-card-header" style="--card-color: var(--code-c)">SCA · 4 条资产卡</div>
             <div class="cheat-card" id="asset-114" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">SCA.Feign.SeataXidPropagation.v1</div>
+              <div class="cheat-card-header">SCA.Feign.SeataXidPropagation</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · OpenFeign · XID 传播 · 全局事务</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：OpenFeign 调用时 Seata 的 XID 通过请求头传播，下游服务自动加入全局事务。这条切片回答：为什么 XID 要靠拦截器传播？因为全局事务跨服务时上下文必须透传——Feign 拦截器自动完成，业务无需手动传 XID。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 XID 传播；资产卡要切出的是透传自动化：Feign 拦截器把 XID 注入请求头，下游自动加入事务。</div>
@@ -2914,7 +2914,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-118" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">SCA.Tx.RocketMqVsSeataBoundary.v1</div>
+              <div class="cheat-card-header">SCA.Tx.RocketMqVsSeataBoundary</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · 事务消息边界 · 最终一致 · 强一致</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：RocketMQ 事务消息用于本地事务加消息发送的最终一致，不是替代 Seata 的强一致分布式事务。这条切片回答：为什么两者不能混用？因为适用边界不同——跨服务强一致用 Seata，异步解耦用事务消息；误用会导致一致性级别与需求错配。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过事务消息与 Seata；资产卡要切出的是边界划分：强一致与最终一致各有适用场景。</div>
@@ -2969,7 +2969,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-121" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">SCA.Tx.AtLockFreeReadPath.v1</div>
+              <div class="cheat-card-header">SCA.Tx.AtLockFreeReadPath</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · AT 无锁读 · 读路径 · 性能优势</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：AT 模式的读操作不经过全局锁，直接读数据库。这条切片回答：为什么 AT 在只读场景有优势？因为全局锁只保护写路径——读不受分布式事务约束，并发性能与本地读无异；这是 AT 相对 TCC（读已修改）的关键差异。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 AT 与 TCC 隔离级别；资产卡要切出的是读写路径差异：AT 写受全局锁、读直连数据库，只读场景性能损。</div>
@@ -3024,7 +3024,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-125" style="--card-color: var(--code-c)">
-              <div class="cheat-card-header">SCA.Tx.FeignRetryVsGlobalTimeout.v1</div>
+              <div class="cheat-card-header">SCA.Tx.FeignRetryVsGlobalTimeout</div>
               <div class="intro-line"><strong>决策场景标签</strong>：一致性与事务 · Feign 重试 · 全局事务超时 · 防悬挂协同</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Feign 重试可能重复触发分支事务注册——若全局事务已超时回滚，重复的 Try 会变成悬挂分支。这条切片回答：为什么重试与全局超时要协同？因为重试制造延迟到达的 Try，而超时回滚后这些 Try 无人处理——必须防悬挂。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 防悬挂与 Feign 重试；资产卡要切出的是协同：重试产生的迟到分支要被 Seata 防悬挂机制拦住。</div>
@@ -3095,7 +3095,7 @@
           <div id="grp-discovery-dubbo">
             <div class="cheat-card-header" style="--card-color: var(--code-s)">Dubbo · 3 条资产卡</div>
             <div class="cheat-card" id="asset-5" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Dubbo.Export.ProxyInvokerExporter.v1</div>
+              <div class="cheat-card-header">Dubbo.Export.ProxyInvokerExporter</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · 服务暴露 · 三段式抽象 · 分层解耦</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：服务暴露不是把实现类直接注册到注册中心，而是代理 → Invoker → Exporter 的逐层抽象。这条切片回答：为什么不能直接把实现对象注册出去？三段式把『业务实现』『统一调用契约』『协议端口绑定』分开，让同一实现能以多种协议暴露，且每层都可独立替换。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过服务暴露流程；资产卡要切出的是逐层抽象的价值：Proxy 统一调用形态、Invoker 统一调用契约、Exporter 绑定具体协议与端口。</div>
@@ -3150,7 +3150,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-9" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Dubbo.Cluster.DirectorySourceReplaceable.v1</div>
+              <div class="cheat-card-header">Dubbo.Cluster.DirectorySourceReplaceable</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · Directory · 地址列表来源 · 抽象解耦</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Cluster 不关心 Invoker 列表从哪里来，只消费 Directory。这条切片回答：如何把『地址来源』做成可替换部件？Directory 抽象把静态直连与注册中心动态推送统一为同一个接口，Cluster 只管合并与容错，来源变化不影响容错逻辑。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Cluster 与注册中心；资产卡要切出的是来源可替换原则：地址列表的获取方式（静态/动态）与消费方式（合并/容错）解耦，各自独立演进。</div>
@@ -3205,7 +3205,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-57" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Dubbo.Arch.LogicalTopologyNodes.v1</div>
+              <div class="cheat-card-header">Dubbo.Arch.LogicalTopologyNodes</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · 逻辑拓扑节点 · Provider/Consumer · 对称抽象</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Dubbo 用 Provider/Consumer/Registry/Monitor 作为逻辑拓扑节点，而非用 Client/Server 做硬性进程角色划分。这条切片回答：为什么用逻辑角色而非 Client/Server？因为同一进程可以同时是 Provider 和 Consumer——逻辑角色描述功能，进程角色描述部署，两者不该混为一谈。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Dubbo 拓扑；资产卡要切出的是对称抽象：export 与 refer 是对称操作，Invoker 不绑定服务端或客户端。</div>
@@ -3263,7 +3263,7 @@
           <div id="grp-discovery-rocketmq">
             <div class="cheat-card-header" style="--card-color: var(--code-s)">RocketMQ · 3 条资产卡</div>
             <div class="cheat-card" id="asset-19" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">RocketMQ.Discovery.NameServerStatelessRouting.v1</div>
+              <div class="cheat-card-header">RocketMQ.Discovery.NameServerStatelessRouting</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · NameServer · 无状态 · 客户端轮询</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：NameServer 节点之间不通信、不同步，客户端轮询所有 NameServer 获取路由，单点故障不影响整体。这条切片回答：如何用一个极简设计获得高可用？让节点无状态、互不依赖，可用性就来自客户端的多点探测而非服务端共识——复杂度被转移到客户端。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 NameServer 角色；资产卡要切出的是无状态高可用的取舍：放弃节点间一致性，用客户端轮询与本地缓存换简单与容错。</div>
@@ -3318,7 +3318,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-134" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">RocketMQ.Conn.GracefulUnregisterFastPath.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.GracefulUnregisterFastPath</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · 优雅下线 · unregister 快速路径 · 超时剔除</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Broker 正常关闭时主动执行 unregisterBroker，NameServer 收到后立即移除路由并关闭连接，而非等待 120s 心跳超时。这条切片回答：为什么要区分优雅下线与故障剔除？因为正常关闭可主动通知——快速路径让路由即时更新，故障才走慢路径超时剔除。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳剔除；资产卡要切出的是快慢双路径：主动下线即时、故障剔除超时。</div>
@@ -3373,7 +3373,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-145" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">RocketMQ.Conn.DisconnectRouteRefresh.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.DisconnectRouteRefresh</div>
               <div class="intro-line"><strong>决策场景标签</strong>：故障自愈 · 服务发现与路由 · 路由刷新 · 连接事件联动</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：连接断开不只重建连接——客户端感知与 Broker 连接断开后会触发路由重新拉取，因为断开可能意味着 Broker 下线或主从切换，旧路由已失效。这条切片回答：为什么断开要联动路由？因为连接是路由的载体——连接断了，背后的 Broker 状态可能变了，必须重新确认路由。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过重连与路由；资产卡要切出的是联动：连接事件触发路由刷新，不用等定期更新。</div>
@@ -3431,7 +3431,7 @@
           <div id="grp-discovery-nacos">
             <div class="cheat-card-header" style="--card-color: var(--code-s)">Nacos · 4 条资产卡</div>
             <div class="cheat-card" id="asset-36" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Nacos.Discovery.EphemeralHeartbeatExpiry.v1</div>
+              <div class="cheat-card-header">Nacos.Discovery.EphemeralHeartbeatExpiry</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · 临时实例 · 心跳续约 · 自动摘除</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：临时实例不在服务端持久化，靠客户端每 5s 心跳保活；服务端 15s 未收到标记不健康，30s 未收到则删除实例。这条切片回答：为什么临时实例不持久化？因为实例会频繁上下线，服务端持久化会留下大量僵尸实例——心跳驱动让服务发现具备自愈能力。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过服务注册；资产卡要切出的是存活语义：临时实例的生命周期由心跳维系，故障实例自动摘除。</div>
@@ -3486,7 +3486,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-37" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Nacos.Discovery.PersistentInstanceServerProbe.v1</div>
+              <div class="cheat-card-header">Nacos.Discovery.PersistentInstanceServerProbe</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · 持久实例 · 服务端主动探测 · 被动组件健康</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：持久实例不依赖客户端心跳，由服务端主动探测（TCP/HTTP/MySQL 等），探测失败标记不健康但不会自动删除（需手动注销）。这条切片回答：为什么持久实例要服务端主动探测？因为数据库等被动组件不会主动上报心跳——只有服务端探测才能感知其健康。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过临时实例心跳；资产卡要切出的是探测责任反转：临时实例客户端上报，持久实例服务端探测，按组件能力选择。</div>
@@ -3541,7 +3541,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-72" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Nacos.Discovery.EphemeralConsistencySplit.v1</div>
+              <div class="cheat-card-header">Nacos.Discovery.EphemeralConsistencySplit</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · 注册分流 · ephemeral · 入口分流</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：注册请求进入 InstanceController 后按 ephemeral 参数在入口分流：true 走 Distro（AP），false 走 Raft（CP）。这条切片回答：为什么分流要在入口而非存储层？因为一致性协议是注册的全局决策——在存储层才判断会产生无意义的中间状态。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过双内核；资产卡要切出的是分流时机：在注册最前端按数据性质选一致性路径。</div>
@@ -3596,7 +3596,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-157" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Nacos.Discovery.TwoStageLivenessProbe.v1</div>
+              <div class="cheat-card-header">Nacos.Discovery.TwoStageLivenessProbe</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · 双阶段探活 · 15s 活跃检查 · 3s 响应等待</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 2.x 对 gRPC 长连接采用两阶段超时：15s 无活跃通信则发起探活，探活后等 3s 响应，超时则关闭。这条切片回答：为什么探活分两阶段？因为直接按单一超时判断太粗糙——先确认沉默再给响应机会，减少误判。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳与超时；资产卡要切出的是双阶段判定：沉默检查加响应等待，更稳健。</div>
@@ -3654,7 +3654,7 @@
           <div id="grp-discovery-seata">
             <div class="cheat-card-header" style="--card-color: var(--code-s)">Seata · 1 条资产卡</div>
             <div class="cheat-card" id="asset-108" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">Seata.Discovery.TcClusterRegistryAware.v1</div>
+              <div class="cheat-card-header">Seata.Discovery.TcClusterRegistryAware</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · TC 集群 · 注册中心感知 · 节点切换</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TC 集群化时用注册中心实时感知主节点上下线，客户端及时切换到可用节点。这条切片回答：为什么 TC 切换要注册中心感知？因为没有感知，客户端在切换窗口内会继续打旧节点——注册中心把节点变化实时推给客户端。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 集群；资产卡要切出的是切换感知：注册中心实时通知节点上下线，客户端快速切换。</div>
@@ -3712,7 +3712,7 @@
           <div id="grp-discovery-sca">
             <div class="cheat-card-header" style="--card-color: var(--code-s)">SCA · 2 条资产卡</div>
             <div class="cheat-card" id="asset-113" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">SCA.Gateway.NacosHeartbeatRouteFreshness.v1</div>
+              <div class="cheat-card-header">SCA.Gateway.NacosHeartbeatRouteFreshness</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · Gateway 路由 · 心跳阶段 · 路由新鲜度</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Gateway 从 Nacos 获取路由实例列表，临时实例的 5s/15s/30s 心跳阶段决定了 Gateway 路由表的新鲜度。这条切片回答：为什么 Gateway 路由不是即时的？因为实例健康由心跳判定——故障后路由不会立即摘除，存在与心跳阶段匹配的残留窗口。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过临时实例心跳与 Gateway；资产卡要切出的是路由新鲜度边界：路由表受心跳阶段约束，故障摘除有窗口。</div>
@@ -3767,7 +3767,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-117" style="--card-color: var(--code-s)">
-              <div class="cheat-card-header">SCA.Discovery.SeataTcNacosAware.v1</div>
+              <div class="cheat-card-header">SCA.Discovery.SeataTcNacosAware</div>
               <div class="intro-line"><strong>决策场景标签</strong>：服务发现与路由 · Seata TC 集群 · Nacos 注册 · 切换无感</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Seata TC 集群通过 Nacos 注册中心暴露，客户端从 Nacos 感知 TC 节点上下线。这条切片回答：为什么 TC 要注册到 Nacos？因为客户端需要动态发现可用 TC——TC 切换时无需重启或手动改配置。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 集群感知；资产卡要切出的是发现自动化：TC 注册 Nacos，客户端订阅感知切换。</div>
@@ -3840,7 +3840,7 @@
           <div id="grp-communication-dubbo">
             <div class="cheat-card-header" style="--card-color: var(--code-e)">Dubbo · 13 条资产卡</div>
             <div class="cheat-card" id="asset-8" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Invoker.InjvmSharedContract.v1</div>
+              <div class="cheat-card-header">Dubbo.Invoker.InjvmSharedContract</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 本地调用 · InjvmProtocol · 契约一致性</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：同一服务接口在本地引用与远程引用切换时，调用方代码不需要感知。这条切片回答：如何让本地调用与远程调用共享一套 Filter/Cluster 策略？关键是让 InjvmInvoker 与远程 Invoker 实现同一 Invoker 接口——本地只是另一种协议实现，不是另一条调用路径。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Injvm 本地调用；资产卡要切出的是作用域切换无感这一契约：本地/远程只是 URL 上的一个 scope 差异，调用语义与治理策略必须一致。</div>
@@ -3895,7 +3895,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-56" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Async.ReturnFutureVsOneway.v1</div>
+              <div class="cheat-card-header">Dubbo.Async.ReturnFutureVsOneway</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 异步调用 · 有返回值/无返回值 · 资源管理</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Dubbo 异步分有返回值（通过 RpcContext 的 Future 取结果）与无返回值（只管调用不关心结果）。这条切片回答：为什么要区分两种异步？因为它们的资源管理与异常传播不同——需要结果的要保留 Future 通道，纯通知的不该浪费 Future 资源。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过异步调用；资产卡要切出的是语义分界：有返回值异步保留结果通道，无返回值异步走轻量通知路径。</div>
@@ -3950,7 +3950,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-84" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Thread.ConsumerDeserializePool.v1</div>
+              <div class="cheat-card-header">Dubbo.Thread.ConsumerDeserializePool</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 反序列化线程池 · I/O 线程保护 · 结果置回</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Provider 返回的响应到达后不在 I/O 线程反序列化，而交给 Consumer 端独立线程池处理，future.set 在业务线程池中完成。这条切片回答：为什么反序列化要切出 I/O 线程？因为慢反序列化会阻塞 I/O 线程——而 I/O 线程负责所有连接收发，被阻塞就拖垮整个客户端。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Dubbo 线程模型；资产卡要切出的是响应侧线程切分：反序列化与结果置回离开 I/O 线程。</div>
@@ -4005,7 +4005,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-86" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Conn.HeartbeatTripleTimeout.v1</div>
+              <div class="cheat-card-header">Dubbo.Conn.HeartbeatTripleTimeout</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 应用层心跳 · 三倍超时 · 重连风暴防护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：心跳间隔默认 60s，heartbeatTimeout 默认为心跳的 3 倍。这条切片回答：为什么超时要三倍而非一次？因为网络抖动是常态——一次心跳超时就重连会引发重连风暴；至少三次未响应才判定断开，容忍抖动。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳机制；资产卡要切出的是容错阈值：多倍超时避免误判抖动为重连。</div>
@@ -4060,7 +4060,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-87" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Conn.HeartbeatBelowNatTimeout.v1</div>
+              <div class="cheat-card-header">Dubbo.Conn.HeartbeatBelowNatTimeout</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 心跳间隔 · NAT 超时 · 死连接防护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：心跳间隔不能任意拉长，必须小于中间 NAT 设备的连接超时（通常 300s），推荐 60s。这条切片回答：为什么心跳间隔有上限？因为 NAT 表项会过期——间隔超过 NAT 超时，表项被静默丢弃，应用层感知不到，形成死连接。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳；资产卡要切出的是基础设施约束：心跳间隔受 NAT 超时限制，不是纯应用层参数。</div>
@@ -4115,7 +4115,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-88" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Conn.MultilevelRecovery.v1</div>
+              <div class="cheat-card-header">Dubbo.Conn.MultilevelRecovery</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 连接恢复 · 多级联动 · 故障覆盖</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：连接恢复不是单一机制——应用层心跳感知、Netty 底层连接状态、重连策略是联动的。这条切片回答：为什么单一机制不够？因为不同网络故障模式下各机制有盲区——只靠心跳或只靠 Netty 事件都会漏判。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳与重连；资产卡要切出的是多级联动：多个信号源互补覆盖故障模式。</div>
@@ -4170,7 +4170,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-89" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Ser.KryoVsHessianBoundary.v1</div>
+              <div class="cheat-card-header">Dubbo.Ser.KryoVsHessianBoundary</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 序列化 · Kryo · 收益边界</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Kryo 序列化比 Hessian2 快约 40%，但不是无条件替换——Kryo 需注册类才能发挥全部性能，未注册类走反射会抵消部分收益。这条切片回答：为什么性能提升有边界？因为收益依赖注册成本——高频接口值得注册，低频接口注册维护成本超过收益。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过序列化选型；资产卡要切出的是收益边界：性能提升依赖前置注册，需按调用频率取舍。</div>
@@ -4225,7 +4225,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-90" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Conn.PoolPreheatReuse.v1</div>
+              <div class="cheat-card-header">Dubbo.Conn.PoolPreheatReuse</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 连接池 · 预热 · 首请求延迟</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：连接池的价值不只是复用，还包括预热——启动时建立好连接，避免首请求的建连延迟。这条切片回答：为什么预热重要？因为首请求建连包含 TCP 握手与认证开销——冷启动的第一个请求延迟远高于后续，预热把这个成本移到启动期。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接池；资产卡要切出的是预热价值：连接不只是复用，更要提前建好消除冷启动延迟。</div>
@@ -4280,7 +4280,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-91" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Async.FutureSetPath.v1</div>
+              <div class="cheat-card-header">Dubbo.Async.FutureSetPath</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 响应式调用 · future.set · 线程选择</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：异步调用的结果不是回调直接执行业务逻辑，而是反序列化后 future.set，业务线程在拿 Future 时直接返回。这条切片回答：为什么结果置回用 future.set 而非回调业务？因为线程选择决定业务是阻塞等待还是非阻塞获取——置回路径是异步性能的关键控制点。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过异步调用；资产卡要切出的是结果置回路径：future.set 让业务线程自主决定何时取结果。</div>
@@ -4335,7 +4335,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-149" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Proto.SingleLongConnNio.v1</div>
+              <div class="cheat-card-header">Dubbo.Proto.SingleLongConnNio</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 单长连接 · NIO 异步 · 缺省协议</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Dubbo 缺省协议为每个消费者与提供者之间维护单一 TCP 长连接，所有调用复用，配合 NIO 异步，适配消费者机器数远大于提供者的场景。这条切片回答：为什么单长连接？因为消费者多提供者少——单连接复用避免连接数爆炸，NIO 让少量连接承载高并发。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Dubbo 协议；资产卡要切出的是连接模型：单长连接加 NIO 复用，适配 Consumer 远多于 Provider 的拓扑。</div>
@@ -4390,7 +4390,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-150" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Conn.AsymmetricIdleConfig.v1</div>
+              <div class="cheat-card-header">Dubbo.Conn.AsymmetricIdleConfig</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 空闲检测 · 非对称配置 · 读写空闲</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Dubbo 心跳检测两端非对称配置：客户端 IdleStateHandler(read=60s) 只检测读超时，服务端 (write/read=200s) 检测读写超时。这条切片回答：为什么两端不同？因为角色不同——客户端主要等响应（读），服务端既读请求又要写响应，检测维度自然不同。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳超时；资产卡要切出的是非对称配置：按角色的等待模式配检测维度与阈值。</div>
@@ -4445,7 +4445,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-151" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Conn.HeartbeatFailureCount.v1</div>
+              <div class="cheat-card-header">Dubbo.Conn.HeartbeatFailureCount</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 心跳失败计数 · 阈值重连 · 抖动容错</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：客户端发心跳后不是一次失败就重连——失败计数递增，达到 maxHeartBeatFailedTimes 阈值才触发 reconnect()，成功则清零。这条切片回答：为什么失败要计数？因为单次心跳失败可能只是抖动——计数阈值过滤偶发失败，避免不必要重连。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过重连；资产卡要切出的是计数阈值：连续失败达阈值才重连，成功清零。</div>
@@ -4500,7 +4500,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-152" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Dubbo.Conn.IdleStateHandlerHeartbeat.v1</div>
+              <div class="cheat-card-header">Dubbo.Conn.IdleStateHandlerHeartbeat</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · IdleStateHandler · 心跳调度 · 复用 EventLoop</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Dubbo 心跳借助 Netty pipeline 的 IdleStateHandler，空闲事件触发后发心跳，而非应用层独立 Timer 轮询。这条切片回答：为什么复用 IdleStateHandler？因为它内部用 eventLoop.schedule()，天然复用 EventLoop 线程——避免额外线程与线程安全问题。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳；资产卡要切出的是调度复用：借 IO 线程的调度能力，不引入独立心跳线程。</div>
@@ -4558,7 +4558,7 @@
           <div id="grp-communication-nacos">
             <div class="cheat-card-header" style="--card-color: var(--code-e)">Nacos · 5 条资产卡</div>
             <div class="cheat-card" id="asset-40" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Nacos.Conn.GrpcLongConnMigration.v1</div>
+              <div class="cheat-card-header">Nacos.Conn.GrpcLongConnMigration</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · gRPC 长连接 · 连接即状态 · 连接模型迁移</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 2.x 用 gRPC 长连接替代 1.x 的 HTTP 短连接，连接本身成为客户端状态载体（连接断开即触发实例摘除的快速路径），减少心跳报文量。这条切片回答：为什么连接模型要迁移？因为短连接加心跳在大规模实例下产生连接风暴与推送延迟——长连接把状态绑定到连接，故障感知更快。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Nacos 版本演进；资产卡要切出的是连接即状态：长连接让存活检测从心跳轮询变成连接事件，更快更省。</div>
@@ -4613,7 +4613,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-73" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Nacos.Proto.ServiceNameDoubleAtSeparator.v1</div>
+              <div class="cheat-card-header">Nacos.Proto.ServiceNameDoubleAtSeparator</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 服务名分隔 · @@ 分隔符 · 字符集</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 用 @@ 分隔 Group 和 Service Name，而不是 / 或 :。这条切片回答：为什么选 @@ 这种分隔符？因为服务名合法字符集受限——用 / 会和路径语义冲突，用 : 会收窄可用字符，@@ 减少冲突且简化编码。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过分组与服务名；资产卡要切出的是分隔符选择：分隔符决定合法字符集与编码复杂度。</div>
@@ -4668,7 +4668,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-155" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Nacos.Conn.ConfigMultiConnRegistrySingle.v1</div>
+              <div class="cheat-card-header">Nacos.Conn.ConfigMultiConnRegistrySingle</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 连接隔离 · taskId 分组 · 全局单连接</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 2.x 对配置中心按 taskId 分组、每组独享 gRPC 连接实现业务隔离；注册中心用全局单连接复用所有注册/订阅/心跳/查询。这条切片回答：为什么两者连接模型不同？因为隔离需求不同——配置监听要业务隔离，注册操作要省资源。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Nacos 2.x 长连接；资产卡要切出的是差异化连接模型：按隔离需求选择多连接或单连接。</div>
@@ -4723,7 +4723,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-156" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Nacos.Conn.ThreeLayerReuse.v1</div>
+              <div class="cheat-card-header">Nacos.Conn.ThreeLayerReuse</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 三层复用 · 连接管理 · 资源优化</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 客户端在三层做连接复用：RpcClient 实例层、GrpcClient 连接层、TCP 通道层，避免频繁创建销毁连接。这条切片回答：为什么复用要分层？因为不同层次有不同的共享边界——实例层共享客户端、连接层共享通道、TCP 层共享物理连接。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接复用；资产卡要切出的是分层复用：每层有自己的复用边界，减少创建销毁。</div>
@@ -4778,7 +4778,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-158" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Nacos.Conn.ThreeDestroyStrategies.v1</div>
+              <div class="cheat-card-header">Nacos.Conn.ThreeDestroyStrategies</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 连接销毁 · 三种策略 · 场景适配</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 服务端 ConnectionManager 以 connectionId 统一管理连接，销毁不是单一超时，而是三类：被动断连清理、定时过期剔除、过载主动踢出，适配日常、故障、负载均衡场景。这条切片回答：为什么销毁要分三类？因为原因不同——客户端主动断、连接过期、服务端过载，各有处理路径。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接回收；资产卡要切出的是分类销毁：按原因走不同策略，适配不同场景。</div>
@@ -4836,7 +4836,7 @@
           <div id="grp-communication-sentinel">
             <div class="cheat-card-header" style="--card-color: var(--code-e)">Sentinel · 2 条资产卡</div>
             <div class="cheat-card" id="asset-98" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Sentinel.Conn.AsyncContextLongPolling.v1</div>
+              <div class="cheat-card-header">Sentinel.Conn.AsyncContextLongPolling</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 长轮询 · AsyncContext · 非阻塞</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：规则推送长轮询使用 Servlet 3.0 AsyncContext，请求处理从主线程分离，大量长轮询请求不阻塞服务器线程池。这条切片回答：为什么长轮询必须异步化？因为每个长轮询会挂起数十秒——用同步 servlet 会占满线程池，几十个请求就耗尽服务器。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过长轮询；资产卡要切出的是异步支撑：长轮询挂起请求必须用 AsyncContext 脱离主线程。</div>
@@ -4891,7 +4891,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-153" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Sentinel.Conn.BidirectionalHeartbeat.v1</div>
+              <div class="cheat-card-header">Sentinel.Conn.BidirectionalHeartbeat</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 双向心跳 · Netty 长连接 · 规则下发</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 客户端与控制台通过 Netty 长连接加自定义协议维持双向心跳——客户端定期上报机器信息与统计数据，控制台通过同一连接下发规则变更。这条切片回答：为什么用双向连接？因为两端都要主动——客户端上报状态，控制台下发规则，一条连接承载两个方向。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Sentinel 控制台；资产卡要切出的是双向通道：一条长连接同时支持上报与下发。</div>
@@ -4949,7 +4949,7 @@
           <div id="grp-communication-sca">
             <div class="cheat-card-header" style="--card-color: var(--code-e)">SCA · 2 条资产卡</div>
             <div class="cheat-card" id="asset-120" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">SCA.Conn.NacosGrpcTransparentUpgrade.v1</div>
+              <div class="cheat-card-header">SCA.Conn.NacosGrpcTransparentUpgrade</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · Nacos 2.x · gRPC 长连接 · 透明升级</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Spring Cloud Alibaba 新版 starter 默认使用 Nacos 2.x gRPC 长连接，连接复用和推送延迟优于 1.x HTTP 短连接。这条切片回答：为什么升级对业务透明？因为连接模型封装在 starter 内——业务代码不变，但需 Server 版本匹配。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Nacos 2.x 长连接；资产卡要切出的是透明升级：客户端连接模型升级不改业务，但需版本配套。</div>
@@ -5004,7 +5004,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-122" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">SCA.Gateway.SentinelAsyncAdapt.v1</div>
+              <div class="cheat-card-header">SCA.Gateway.SentinelAsyncAdapt</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · Gateway · 响应式适配 · 异步非阻塞</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Spring Cloud Gateway 基于 Reactor 响应式模型，Sentinel 在 Gateway 中的适配需要异步非阻塞的 Slot 执行，不能用阻塞式统计。这条切片回答：为什么不能用常规 Sentinel 适配？因为 Gateway 的 EventLoop 线程极少——阻塞式统计会卡住 EventLoop，整个网关停摆。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Gateway 与 Sentinel；资产卡要切出的是响应式适配：Slot 执行必须异步非阻塞，匹配 EventLoop 模型。</div>
@@ -5062,7 +5062,7 @@
           <div id="grp-communication-rocketmq">
             <div class="cheat-card-header" style="--card-color: var(--code-e)">RocketMQ · 13 条资产卡</div>
             <div class="cheat-card" id="asset-131" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.AppHeartbeatOverTcpKeepalive.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.AppHeartbeatOverTcpKeepalive</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 应用层心跳 · 禁用 TCP KeepAlive · 存活判据</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：RocketMQ 显式禁用 TCP 层 SO_KEEPALIVE，改用应用层心跳作连接存活判据。这条切片回答：为什么不用系统自带的 KeepAlive？因为它的默认周期太长（小时级），无法及时发现死连接——应用层心跳周期可控、还能承载业务语义。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过应用层心跳；资产卡要切出的是判据选择：主动禁用 TCP KeepAlive，用可控的应用心跳判定存活。</div>
@@ -5117,7 +5117,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-132" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.LayeredHeartbeatThresholds.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.LayeredHeartbeatThresholds</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 心跳周期 · 失效阈值 · 分层缓冲</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：心跳周期和失效判定不是同一参数而是分层的：Broker 心跳 30s、NameServer 扫描 10s、失效阈值 120s。这条切片回答：为什么要分三层？因为一次心跳丢失可能只是抖动——心跳周期小于扫描周期小于失效阈值，给了抖动明确缓冲窗口，而非一次丢失就摘除。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳超时；资产卡要切出的是分层设计：心跳、扫描、失效三级参数形成缓冲。</div>
@@ -5172,7 +5172,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-133" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.HeartbeatCarriesMetadata.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.HeartbeatCarriesMetadata</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 心跳包 · 元数据 · 路由更新</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：RocketMQ 的心跳包不是空包——Broker 向 NameServer 的 registerBrokerAll 心跳同时承载 Topic 路由信息（读写队列数、权限等），NameServer 更新时间戳的同时更新路由表。这条切片回答：为什么心跳要带数据？因为一次心跳同时完成存活判定与路由注册——复用通道，减少额外交互。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过心跳与路由；资产卡要切出的是心跳复用：保活与元数据更新合二为一。</div>
@@ -5227,7 +5227,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-135" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.RouteConnectionAtomicity.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.RouteConnectionAtomicity</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 路由状态 · 连接状态 · 原子协同</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：NameServer 剔除 Broker 时路由删除与连接关闭是协同的——不是路由先删连接后关，也不是连接先关路由残留。这条切片回答：为什么两状态要原子？因为不一致会产生矛盾视图——路由还在但连接已断，或连接还在但路由已删。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过路由清理；资产卡要切出的是状态协同：连接失效触发路由清理，路由清理同步关连接。</div>
@@ -5282,7 +5282,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-137" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Thread.SelectEpollMultiplex.v1</div>
+              <div class="cheat-card-header">RocketMQ.Thread.SelectEpollMultiplex</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · Reactor 线程 · Select/Epoll · 海量连接</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Reactor 线程池中每个线程管理 N 个 Socket 连接，基于 Select/Epoll 事件驱动，而非一连接一线程。这条切片回答：为什么能支撑海量长连接？因为连接数不对应线程数——一个线程用 IO 多路复用管理大量连接，线程数恒定。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 IO 多路复用；资产卡要切出的是结构性前提：一线程多连接让连接数与线程数解耦，支撑海量连接。</div>
@@ -5337,7 +5337,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-139" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.ClientPoolReuse.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.ClientPoolReuse</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 连接池 · 长连接复用 · 缓存查找</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：RocketMQ 客户端不为每次消息请求新建连接，而是初始化固定数量长连接维护在池中，后续复用。这条切片回答：为什么复用而不每请求新建？因为建连有 TCP 握手成本——高频请求下反复建连会淹没在握手开销里，复用让请求走已有连接。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接池；资产卡要切出的是复用机制：先查缓存再新建，连接长期维护。</div>
@@ -5392,7 +5392,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-140" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.ClientIdIsolationDimension.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.ClientIdIsolationDimension</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · clientId · 连接复用粒度 · 隔离维度</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：连接复用粒度由 clientId 决定——相同 clientId 的 Producer/Consumer 复用同一 ClientInstance 和连接，不同 clientId 新建。这条切片回答：为什么复用要有粒度？因为无边界共享会串扰——clientId 定义了显式的隔离边界，谁和谁共享连接。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接复用；资产卡要切出的是复用粒度：clientId 作为隔离维度，决定共享边界。</div>
@@ -5447,7 +5447,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-141" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.IdleTimeoutRecycle.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.IdleTimeoutRecycle</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 空闲回收 · 连接复用 · 资源管理</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：连接池中的长连接不是永久保留——空闲超时后自动关闭，避免无效连接长期占用文件描述符和内存。这条切片回答：为什么复用还要回收？因为复用解决建连开销，但空闲连接占用 FD 和内存——回收让资源与实际需求匹配。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接复用；资产卡要切出的是复用与回收平衡：复用降开销，回收防资源闲置。</div>
@@ -5502,7 +5502,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-142" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.CheckBeforeUse.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.CheckBeforeUse</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 连接校验 · 先检后用 · 失效重建</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：从连接池取出的 Channel 使用前必须校验 isActive()，不可用连接被移除并触发重建，而不是取出直接写入。这条切片回答：为什么缓存的连接不能直接用？因为连接可能已失效——服务端关闭、网络中断都会让缓存里的 Channel 变成死连接。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接复用；资产卡要切出的是使用前校验：缓存不等于可用，用前 check active 是正确性防线。</div>
@@ -5557,7 +5557,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-143" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.ExponentialBackoffReconnect.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.ExponentialBackoffReconnect</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 故障自愈 · 指数退避 · 重连风暴防护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：连接断开后重连采用指数退避而非固定间隔反复重试。这条切片回答：为什么重连要退避？因为服务端恢复时若大量客户端高频重连，会把刚恢复的服务再次压垮——指数退避拉开了重连节奏。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过重连；资产卡要切出的是退避策略：间隔递增加钳位上限，避免重连风暴。</div>
@@ -5612,7 +5612,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-144" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Conn.GoawayGracefulClose.v1</div>
+              <div class="cheat-card-header">RocketMQ.Conn.GoawayGracefulClose</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · GOAWAY · 优雅关闭 · 重连协同</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：服务端主动关闭连接时发 GOAWAY 信号，客户端收到后不再在该连接发起新请求，等待已有请求完成后优雅关闭，再触发重连，而非直接 RST 断连。这条切片回答：为什么关闭要优雅？因为直接断连会让在途请求失败——GOAWAY 给客户端一个缓冲，把关闭与在途请求协调起来。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过重连；资产卡要切出的是优雅关闭：GOAWAY 信号让关闭可预期，在途请求不受损。</div>
@@ -5667,7 +5667,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-146" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Proto.CustomBinaryRpc.v1</div>
+              <div class="cheat-card-header">RocketMQ.Proto.CustomBinaryRpc</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 协议治理 · 自定义二进制协议 · 轻量高效</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：RocketMQ 不自研 HTTP 或通用 RPC，而是用轻量二进制协议统一封装请求头、体、序列号、超时、节点标识等字段，体积更小、解析更快。这条切片回答：为什么自定义协议？因为消息队列的调用模式固定——通用协议的通用性在这里是负担，定制协议针对高频消息路径优化。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 RemotingCommand；资产卡要切出的是协议选型：固定调用模式下定制协议换性能。</div>
@@ -5722,7 +5722,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-148" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">RocketMQ.Proto.IdleDetectionComplement.v1</div>
+              <div class="cheat-card-header">RocketMQ.Proto.IdleDetectionComplement</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 空闲检测 · 心跳补充 · 分工</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：除业务定时心跳外，Netty pipeline 的 IdleStateHandler 提供连接级空闲读写检测作补充。两者不是替代——业务心跳保证路由同步，Idle 检测保证连接资源回收。这条切片回答：为什么两种检测都要？因为它们目的不同——心跳维护业务状态，Idle 回收空闲资源。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过应用心跳与空闲回收；资产卡要切出的是分工：业务心跳管状态，Idle 管资源，各司其职。</div>
@@ -5780,7 +5780,7 @@
           <div id="grp-communication-seata">
             <div class="cheat-card-header" style="--card-color: var(--code-e)">Seata · 3 条资产卡</div>
             <div class="cheat-card" id="asset-161" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Seata.Conn.ClientBatchMergeSend.v1</div>
+              <div class="cheat-card-header">Seata.Conn.ClientBatchMergeSend</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 批量合并发送 · RPC 优化 · 异步线程</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：enableClientBatchSendRequest 开启时消息不立即发送，而存入 basketMap，由 MergedSendRunnable 异步合并批量发送，减少 RPC 次数。这条切片回答：为什么批量发送？因为每条消息一次 RPC 开销大——合并把多条打成一批，摊薄单次成本。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 RPC 优化；资产卡要切出的是批量合并：暂存加异步批量发送，减少调用次数。</div>
@@ -5835,7 +5835,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-162" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Seata.Conn.ExpiredFutureCleanup.v1</div>
+              <div class="cheat-card-header">Seata.Conn.ExpiredFutureCleanup</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · MessageFuture · 定时清理 · 内存泄漏防护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Seata RPC 同步调用通过 MessageFuture 阻塞获取结果，同时启动定时线程池清理过期未响应的 Future，防止内存泄漏。这条切片回答：为什么要清理 Future？因为超时未响应的调用会留下永远不完成的 Future——堆积就是泄漏，定时清理兜底。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 RPC 同步调用；资产卡要切出的是泄漏防护：定时清理过期 Future，避免堆积。</div>
@@ -5890,7 +5890,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-163" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Seata.Conn.TcClusterChannelBuild.v1</div>
+              <div class="cheat-card-header">Seata.Conn.TcClusterChannelBuild</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · TC 集群 · channel 构建 · 客户端负载均衡</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TC 高可用部署时，TM 和 RM 与 TC 集群每个节点都建 channel，后续通过负载均衡（默认线性轮询）选节点，channel 失效则剔除重建。这条切片回答：为什么客户端要连所有 TC 节点？因为切换要即时——已有到所有节点的 channel，故障切换不用临时建连。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 高可用；资产卡要切出的是全连接策略：客户端预建到所有 TC 节点的 channel，切换无延迟。</div>
@@ -5948,7 +5948,7 @@
           <div id="grp-communication-druid">
             <div class="cheat-card-header" style="--card-color: var(--code-e)">Druid · 2 条资产卡</div>
             <div class="cheat-card" id="asset-164" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Druid.Conn.KeepAliveViaShrink.v1</div>
+              <div class="cheat-card-header">Druid.Conn.KeepAliveViaShrink</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · Druid · keepAlive · 复用收缩循环</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Druid 保活不启独立心跳线程，而复用 destroyConnectionThread 的 shrink 循环——每次 shrink 检查 idleMillis，超过 keepAliveBetweenTimeMillis（默认 2 分钟）才探活。这条切片回答：为什么复用 shrink？因为 shrink 本就检查连接空闲——顺带做保活，省一个线程。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接池保活；资产卡要切出的是循环复用：保活搭 shrink 便车，不引入独立线程。</div>
@@ -6003,7 +6003,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-165" style="--card-color: var(--code-e)">
-              <div class="cheat-card-header">Druid.Conn.DetectTimingChoice.v1</div>
+              <div class="cheat-card-header">Druid.Conn.DetectTimingChoice</div>
               <div class="intro-line"><strong>决策场景标签</strong>：通信与连接 · 检测时机 · 获取释放 vs 固定间隔 · 数据库负载</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Druid 提供两种心跳检测时机，推荐关闭获取/释放时检测——每次数据库操作额外发两条心跳指令会增加负载；固定间隔检测（timeBetweenEvictionRunsMillis）更优。这条切片回答：为什么时机选择重要？因为检测本身有成本——高频的检测时机把成本摊到每次操作上。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接检测；资产卡要切出的是时机取舍：按成本选择检测时机，推荐固定间隔。</div>
@@ -6075,7 +6075,7 @@
           <div id="grp-traffic-sentinel">
             <div class="cheat-card-header" style="--card-color: var(--code-l)">Sentinel · 14 条资产卡</div>
             <div class="cheat-card" id="asset-21" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Stat.LeapArrayCasBucket.v1</div>
+              <div class="cheat-card-header">Sentinel.Stat.LeapArrayCasBucket</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · LeapArray · 滑动窗口 · CAS 无锁统计</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：秒级统计用 LeapArray，窗口按时间戳分桶，每桶一个 MetricBucket，更新用 CAS 而非锁。这条切片回答：限流器的统计如何扛住高并发且不成为瓶颈？把时间切片成可复用的桶、用无锁更新代替互斥，是高频读写入口能保持低开销的关键。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过滑动窗口限流原理；资产卡要切出的是统计基础设施的无锁设计：分桶让旧桶可安全重置，CAS 让多并发更新不互斥。</div>
@@ -6130,7 +6130,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-22" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Stat.DualGranularityWindow.v1</div>
+              <div class="cheat-card-header">Sentinel.Stat.DualGranularityWindow</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · StatisticNode · 双时间粒度 · 限流与熔断分工</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：StatisticNode 同时持有秒级窗口（sampleCount 个桶）和分钟级窗口（60 个 1s 桶），分别服务实时限流和趋势熔断。这条切片回答：为什么一个统计节点要维护两套时间粒度？因为限流要秒级灵敏、熔断要看分钟趋势——两种决策的时间尺度不同，共用一套窗口必然顾此失彼。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过滑动窗口统计；资产卡要切出的是粒度分工：实时限流与趋势熔断是两类不同时间尺度的决策，分别配窗口。</div>
@@ -6185,7 +6185,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-23" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Slot.SlotChainOrdering.v1</div>
+              <div class="cheat-card-header">Sentinel.Slot.SlotChainOrdering</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · SlotChain · 责任链顺序 · 依赖前置</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Slot 按固定顺序串联，StatisticSlot 必须位于 FlowSlot/DegradeSlot 之前，因为规则判断依赖统计数据。这条切片回答：责任链的顺序为什么是语义而非实现细节？顺序错了，规则读到空统计就静默失效——这类错误不抛异常，只在流量下来时才暴露。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Sentinel 的 Slot 机制；资产卡要切出的是顺序即正确性：链的组装顺序必须反映 Slot 间的数据依赖。</div>
@@ -6240,7 +6240,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-24" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Stat.RecordBeforeJudge.v1</div>
+              <div class="cheat-card-header">Sentinel.Stat.RecordBeforeJudge</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · StatisticSlot · 先统计后判断 · 拒绝数</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：每个请求先经 StatisticSlot 记录（通过/拒绝/异常/RT），再由后续 Slot 做规则判断。这条切片回答：为什么统计要在判断之前？因为被拒绝的请求也是重要的统计信号——先判断再统计会丢掉拒绝数，动态调整就失去依据。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过统计 Slot；资产卡要切出的是统计完备性：拒绝、异常、耗时都要被记录，规则才有全局视图，自适应调整才有输入。</div>
@@ -6295,7 +6295,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-25" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Degrade.ThreeStateCircuitBreaker.v1</div>
+              <div class="cheat-card-header">Sentinel.Degrade.ThreeStateCircuitBreaker</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 熔断器 · 三态状态机 · Half-Open 探测</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：熔断状态是显式有限状态机：Closed 正常放行 → 达阈值转 Open（全部拒绝）→ 经过熔断时长转 Half-Open（放行探测流量）→ 探测成功回 Closed，失败回 Open。这条切片回答：如何让服务在故障时快速失败又能自动恢复？用三态状态机把熔断、冷却、探测变成可推理的状态流转。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过熔断降级；资产卡要切出的是状态机的恢复语义：Half-Open 是受控探测，不是放开全部流量——这是自动恢复不冲垮服务的关键。</div>
@@ -6350,7 +6350,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-26" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Degrade.SlowRatioTrigger.v1</div>
+              <div class="cheat-card-header">Sentinel.Degrade.SlowRatioTrigger</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 熔断触发 · 慢调用比例 · 延迟退化感知</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 推荐的熔断起点是慢调用比例，而不是错误数——因为后端雪崩更常见的导火索是延迟上升，而不是显式异常。这条切片回答：为什么按延迟而非错误来触发熔断？因为服务退化往往先表现为变慢，等到抛异常时已经晚了。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过熔断策略；资产卡要切出的是触发信号的选取：慢调用比例能比错误率更早捕捉退化，是更灵敏的健康信号。</div>
@@ -6405,7 +6405,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-27" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Flow.ThreadVsQps.v1</div>
+              <div class="cheat-card-header">Sentinel.Flow.ThreadVsQps</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 并发线程数 · QPS 控制 · 双维度限流</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 同时控制并发线程数和 QPS，两者是独立维度：线程数控制保护下游资源池，QPS 控制保护入口流量。这条切片回答：为什么限流要两个维度？因为保护对象不同——慢调用堆积线程会耗尽资源池（即使 QPS 不高），突发快请求会冲垮入口（即使线程不多）。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 QPS 限流；资产卡要切出的是双维度保护：线程数与 QPS 针对不同失效模式，缺一则有盲区。</div>
@@ -6460,7 +6460,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-28" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Tree.EntrypathNodeSelector.v1</div>
+              <div class="cheat-card-header">Sentinel.Tree.EntrypathNodeSelector</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 资源路径树 · 调用链限流 · 上游隔离</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：NodeSelectorSlot 按调用路径构建树状节点，使限流可按『入口 A 调用资源 R』和『入口 B 调用资源 R』分别配置，而不是只看资源 R 的总量。这条切片回答：为什么限流要按调用路径而非资源总量？因为不同上游对同一资源的压力与重要性不同，混在一起统计无法隔离。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过资源限流；资产卡要切出的是调用链维度：同一资源在不同入口下是不同的限流单元，路径树让隔离成为可能。</div>
@@ -6515,7 +6515,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-29" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Flow.BlockExceptionDowngrade.v1</div>
+              <div class="cheat-card-header">Sentinel.Flow.BlockExceptionDowngrade</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · BlockException · 降级出口 · 异常隔离</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：被限流/熔断的请求通过 BlockException 统一出口，业务侧可在 SphU.entry 的 catch 块或 @SentinelResource 的 blockHandler 做降级，而不是让异常穿透业务逻辑。这条切片回答：如何把治理拒绝与业务异常分开？用专门的异常类型作为降级出口，让降级逻辑有明确的挂载点。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过限流降级；资产卡要切出的是出口设计：治理性拒绝用独立异常类型承载，与业务异常语义分离。</div>
@@ -6570,7 +6570,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-67" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.System.BbrHeuristicAdaptive.v1</div>
+              <div class="cheat-card-header">Sentinel.System.BbrHeuristicAdaptive</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 系统自适应 · BBR 启发式 · load1+并发</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：系统自适应限流不是 load 超阈值就限流，而是用 load1 作启发指标、用当前并发线程数是否超过估算系统容量作触发条件。这条切片回答：为什么单看一个指标不够？因为 load1 看趋势但不知并发压力，并发数看压力但不知系统负载——两者结合才准确。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过系统保护规则；资产卡要切出的是启发式判断：load1 作为负载趋势，并发数与估算容量比较作为触发。</div>
@@ -6625,7 +6625,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-68" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Flow.HotspotParamDimension.v1</div>
+              <div class="cheat-card-header">Sentinel.Flow.HotspotParamDimension</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 热点参数限流 · 参数维度 · Top-K</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：热点参数限流不是按资源总量限流，而是把每个参数值当独立统计维度，对高频参数值单独限流。这条切片回答：为什么总量限流不够？因为热点问题往往是某个参数值被反复请求——总量没超但单个商品 ID 被打爆，需要按参数值维度识别。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过热点限流；资产卡要切出的是统计维度下沉：从资源总量到参数值级别，精确识别热点。</div>
@@ -6680,7 +6680,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-69" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Auth.AuthoritySlotBeforeFlow.v1</div>
+              <div class="cheat-card-header">Sentinel.Auth.AuthoritySlotBeforeFlow</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 授权规则 · SlotChain 位置 · 统计污染防护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：授权规则是 SlotChain 中独立 Slot，在流量规则之前执行——先判断调用方是否有权访问，再判断是否超流量阈值。这条切片回答：为什么授权要独立且前置？因为被拒绝的调用方不该计入流量统计——塞进 FlowSlot 会污染限流窗口。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 SlotChain；资产卡要切出的是前置隔离：授权在统计之前拒绝非法调用，避免污染限流数据。</div>
@@ -6735,7 +6735,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-70" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Cluster.TokenServerClientSplit.v1</div>
+              <div class="cheat-card-header">Sentinel.Cluster.TokenServerClientSplit</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 集群限流 · Token Server · 配额集中</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：集群限流不是每个实例各自限流再汇总，而是 Token Server 集中管理配额、Token Client 申请 token。这条切片回答：为什么实例各自限流不行？因为集群总 QPS 会随实例数线性膨胀——N 个实例各限 100，总限流就是 100×N，形同虚设。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过集群限流；资产卡要切出的是配额集中：总配额由 Server 统一管理，Client 申请，实例数不影响总量。</div>
@@ -6790,7 +6790,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-154" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Sentinel.Flow.FallbackToLocalWhenFail.v1</div>
+              <div class="cheat-card-header">Sentinel.Flow.FallbackToLocalWhenFail</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · Token Server · 降级 · 本地限流</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Token Client 连接或通信失败时不拒绝所有请求，而通过 fallbackToLocalWhenFail 退化为本地限流。这条切片回答：为什么集中限流故障要降级？因为 Token Server 故障不该让所有请求被拒——退化到本地限流虽不完美，但保护仍在。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过集群限流；资产卡要切出的是故障降级：Server 不可用时退回本地限流，可用性优先。</div>
@@ -6848,7 +6848,7 @@
           <div id="grp-traffic-nacos">
             <div class="cheat-card-header" style="--card-color: var(--code-l)">Nacos · 2 条资产卡</div>
             <div class="cheat-card" id="asset-38" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Nacos.Client.LocalCacheDegradeRoute.v1</div>
+              <div class="cheat-card-header">Nacos.Client.LocalCacheDegradeRoute</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 本地缓存 · 故障降级 · 客户端自愈</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：客户端在内存缓存服务实例列表和配置，Nacos 服务端不可达时继续用本地缓存工作。这条切片回答：为什么注册中心故障不能变成业务故障？因为调用可以基于上次已知的实例列表继续——本地缓存把控制面故障与数据面隔离。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过配置本地缓存；资产卡要切出的是降级路由：本地缓存是服务端故障时的兜底，让数据面不依赖控制面实时可用。</div>
@@ -6903,7 +6903,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-159" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Nacos.Conn.ConnectionAdmissionControl.v1</div>
+              <div class="cheat-card-header">Nacos.Conn.ConnectionAdmissionControl</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 连接准入 · control 插件 · 事前拦截</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 服务端通过 control 插件提供长连接/长轮询准入控制，含最大总连接数、per-IP 限制、TPS 检查，在连接注册阶段拦截而非事后处理。这条切片回答：为什么准入要前置？因为连接建立后才拒绝已经浪费了资源——在注册阶段拦截，从源头控制负载。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过连接管理；资产卡要切出的是准入前置：注册阶段拦截，保护服务端不被连接洪峰压垮。</div>
@@ -6961,7 +6961,7 @@
           <div id="grp-traffic-dubbo">
             <div class="cheat-card-header" style="--card-color: var(--code-l)">Dubbo · 8 条资产卡</div>
             <div class="cheat-card" id="asset-51" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Thread.DispatcherThreadPoolOrthogonal.v1</div>
+              <div class="cheat-card-header">Dubbo.Thread.DispatcherThreadPoolOrthogonal</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · Dispatcher · ThreadPool · 正交维度</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Dispatcher 决定哪些消息进入线程池（出不出 I/O 线程），ThreadPool 决定出了之后用什么池（fixed/cached/limited/eager）。这条切片回答：为什么派发与池类型是正交的两个配置？因为一个管『要不要切线程』，一个管『切过去用什么池』——混成一个参数必然顾此失彼。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Dubbo 线程模型；资产卡要切出的是正交分解：派发策略与池类型各自独立配置，组合出不同线程模型。</div>
@@ -7016,7 +7016,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-52" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Thread.ServiceLevelPoolIsolation.v1</div>
+              <div class="cheat-card-header">Dubbo.Thread.ServiceLevelPoolIsolation</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 线程池隔离 · ExecutorRepository · 故障隔离</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Provider 端可为不同服务分配独立线程池，而非所有服务共享一个池。这条切片回答：为什么服务级要线程池隔离？因为共享池下一个慢服务会耗尽线程，拖垮同 Provider 的所有服务——隔离把故障限制在单个服务内。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过线程池隔离；资产卡要切出的是隔离粒度：按服务分池，让一个服务的慢调用不影响其他服务。</div>
@@ -7071,7 +7071,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-53" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Cluster.PluggableFaultTolerance.v1</div>
+              <div class="cheat-card-header">Dubbo.Cluster.PluggableFaultTolerance</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 集群容错 · 可插拔策略 · 策略契约</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：容错策略是 Cluster 层可插拔扩展，默认 Failover 但可按服务覆盖。这条切片回答：为什么容错要可插拔？因为不同业务对失败的容忍不同——有的要重试、有的要快速失败、有的要并行取最快——硬编码一种无法差异化满足。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过容错策略；资产卡要切出的是策略可插拔：把容错做成扩展点，按服务选择，各策略行为是显式契约。</div>
@@ -7126,7 +7126,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-54" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Cluster.SelectRecheckReselect.v1</div>
+              <div class="cheat-card-header">Dubbo.Cluster.SelectRecheckReselect</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 负载均衡 · 选后重选 · 可用性闭环</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：doSelect 选出 Invoker 后，若其不稳定或不可用，触发 reselect 重新选择；reselect 先查可用集合再负载均衡重选。这条切片回答：为什么选中之后还要重选？因为负载均衡的视角与运行时可用性不同——选出的节点可能刚好故障，需要选-检-重选闭环。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过负载均衡；资产卡要切出的是可用性闭环：选择不是一次性的，而是选后检查、有问题重选。</div>
@@ -7181,7 +7181,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-55" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Cluster.MockAtClusterLayer.v1</div>
+              <div class="cheat-card-header">Dubbo.Cluster.MockAtClusterLayer</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 服务降级 · Mock · Cluster 层</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Mock 降级是集群调用失败后的兜底行为，不是协议层的错误处理。这条切片回答：为什么降级挂在 Cluster 层而非 Protocol 层？因为降级是集群调用失败后的整体兜底——放协议层会被单个 Invoker 失败绕过集群容错，语义混乱。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过服务降级；资产卡要切出的是降级位置：Mock 是集群级兜底，与重试/切换同层，语义清晰。</div>
@@ -7236,7 +7236,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-85" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Thread.LimitedPoolGrowOnly.v1</div>
+              <div class="cheat-card-header">Dubbo.Thread.LimitedPoolGrowOnly</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · limited 线程池 · 只增不缩 · 延迟尖刺防护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：limited 线程池只增长不收缩，目的是避免收缩后突然来流量时重新创建线程的开销与延迟尖刺。这条切片回答：为什么线程池不收缩？因为创建线程有成本——收缩后再扩容时，首波请求要等建线程，产生延迟尖刺；不收缩用空闲资源换稳定延迟。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过线程池类型；资产卡要切出的是只增不缩的取舍：用空闲线程占用换延迟稳定。</div>
@@ -7291,7 +7291,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-92" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Failover.CalledListCarry.v1</div>
+              <div class="cheat-card-header">Dubbo.Failover.CalledListCarry</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · Failover · 已调用列表 · 重试去重</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Failover 重试时上一次已调用的 Invoker 列表随重试传递，避免重复选中同一已失败的提供者。这条切片回答：为什么要传已调用列表？因为随机或负载均衡重试可能反复选中同一个坏节点——没有列表，重试退化为无意义的重复。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Failover；资产卡要切出的是重试去重：已调用列表让每次重试选新的提供者。</div>
@@ -7346,7 +7346,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-93" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Dubbo.Failfast.SingleCallSemantics.v1</div>
+              <div class="cheat-card-header">Dubbo.Failfast.SingleCallSemantics</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · Failfast · 只调一次 · 幂等保护</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Failfast 不是快速失败的口号，而是一次调用失败立即抛出、不做任何重试。这条切片回答：为什么非幂等写要用 Failfast？因为重试会造成重复写入——Failfast 用可用性换取正确性。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过容错策略；资产卡要切出的是策略语义：Failfast 的『不重试』是保护非幂等操作的正确性契约。</div>
@@ -7404,7 +7404,7 @@
           <div id="grp-traffic-sca">
             <div class="cheat-card-header" style="--card-color: var(--code-l)">SCA · 5 条资产卡</div>
             <div class="cheat-card" id="asset-111" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">SCA.Feign.SentinelCircuitBreakIntegration.v1</div>
+              <div class="cheat-card-header">SCA.Feign.SentinelCircuitBreakIntegration</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · OpenFeign · 熔断降级集成 · 无侵入埋点</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：OpenFeign 客户端调用经过 Sentinel 的 SlotChain，熔断降级规则在 Feign 调用层生效，不需业务代码手动埋点。这条切片回答：为什么熔断集成要在调用层？因为服务调用的防护应自动生效——SCA 把 Sentinel 嵌入 Feign 路径，业务无需感知。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Sentinel 与 Feign；资产卡要切出的是防护内置：熔断在 Feign 调用层自动生效，无业务埋点。</div>
@@ -7459,7 +7459,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-112" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">SCA.Gateway.EntryRateLimitPoint.v1</div>
+              <div class="cheat-card-header">SCA.Gateway.EntryRateLimitPoint</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · Gateway · 入口限流 · 统一位置</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：入口流量限流放在 Gateway 层而非每个微服务各自限流。这条切片回答：为什么限流要在入口？因为 Gateway 是唯一入口——在这里限流能避免流量先打到业务服务再被拒绝，节省业务资源。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过网关限流；资产卡要切出的是限流位置：入口统一限流，保护后端服务不被无效流量消耗。</div>
@@ -7514,7 +7514,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-115" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">SCA.Fallback.NacosCacheLoadBalancer.v1</div>
+              <div class="cheat-card-header">SCA.Fallback.NacosCacheLoadBalancer</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · Nacos 本地缓存 · LoadBalancer 降级 · 故障隔离</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 不可达时客户端本地缓存继续提供实例列表，Spring Cloud LoadBalancer 用缓存列表做负载均衡。这条切片回答：为什么注册中心故障不变成调用故障？因为本地缓存让负载均衡继续工作——控制面故障与数据面调用隔离。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Nacos 本地缓存；资产卡要切出的是降级链路：缓存提供实例，LoadBalancer 据此继续选路。</div>
@@ -7569,7 +7569,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-123" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">SCA.Flow.FeignTimeoutCircuitCoordination.v1</div>
+              <div class="cheat-card-header">SCA.Flow.FeignTimeoutCircuitCoordination</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · Feign 超时 · 熔断协同 · 阈值顺序</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Feign 超时设置必须小于 Sentinel 熔断的慢调用阈值，否则熔断器看到的永远是成功但慢的调用，无法在超时发生时及时打开。这条切片回答：为什么两层超时有顺序要求？因为熔断靠慢调用比例判断——若 Feign 先超时返回失败，慢调用统计就失真，熔断器失去判据。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Feign 超时与熔断；资产卡要切出的是阈值协同：Feign 超时与熔断慢阈值的大小关系决定熔断有效性。</div>
@@ -7624,7 +7624,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-126" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">SCA.Flow.SystemRuleCgroupAdapt.v1</div>
+              <div class="cheat-card-header">SCA.Flow.SystemRuleCgroupAdapt</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 系统规则 · 容器环境 · cgroup 指标</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 系统自适应保护依赖 load1，但容器中 load 是宿主机指标而非容器自身 CPU 压力。这条切片回答：为什么容器里系统规则会失准？因为 load1 反映宿主机——同一宿主机上其他容器负载高会误触发本容器限流，必须适配 cgroup 指标。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过系统自适应 BBR；资产卡要切出的是环境适配：容器下 load1 不代表容器压力，需 cgroup 指标。</div>
@@ -7682,7 +7682,7 @@
           <div id="grp-traffic-rocketmq">
             <div class="cheat-card-header" style="--card-color: var(--code-l)">RocketMQ · 3 条资产卡</div>
             <div class="cheat-card" id="asset-136" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">RocketMQ.Thread.ThreeLayerIsolation.v1</div>
+              <div class="cheat-card-header">RocketMQ.Thread.ThreeLayerIsolation</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 三层线程模型 · Reactor · IO 业务解耦</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：RocketMQ 的 Netty 线程模型分三层：Reactor 主线程 accept 连接、Reactor 线程池监听 IO 事件、Worker 线程池做编解码预处理，最后提交业务线程池。这条切片回答：为什么不是一个 EventLoop 管所有？因为慢业务会阻塞 IO——分层让网络 IO 与业务逻辑彻底解耦。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Reactor 模型；资产卡要切出的是分层隔离：accept/IO/预处理/业务各司其职，IO 不被慢业务阻塞。</div>
@@ -7737,7 +7737,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-138" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">RocketMQ.Thread.BusinessPoolByRequestType.v1</div>
+              <div class="cheat-card-header">RocketMQ.Thread.BusinessPoolByRequestType</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 业务线程池 · 按请求类型隔离 · 故障隔离</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：业务线程池不是全局共享一个，而是按请求类型隔离：发消息走 SendMessageExecutor、拉消息走 PullMessageExecutor、心跳走快速路径。这条切片回答：为什么业务池也要隔离？因为一类请求积压会拖垮全局——按类型分池让故障限制在单类请求。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过线程隔离；资产卡要切出的是隔离粒度：按请求类型分业务池，一类积压不影响其他类。</div>
@@ -7792,7 +7792,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-147" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">RocketMQ.Proto.SemaphoreFlowControl.v1</div>
+              <div class="cheat-card-header">RocketMQ.Proto.SemaphoreFlowControl</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · 信号量流控 · 有界在途 · 拒绝而非排队</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：异步与单向请求的并发控制靠 Semaphore 而非无界队列——semaphoreAsync/semaphoreOneway 限制在途请求数，超出直接拒绝或阻塞，不让队列无限增长。这条切片回答：为什么不用无界队列缓冲？因为无界队列在持续高压下会内存溢出——信号量把并发数设为硬边界。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过流量整形；资产卡要切出的是有界流控：信号量限制在途数，保护系统不被压垮。</div>
@@ -7850,7 +7850,7 @@
           <div id="grp-traffic-seata">
             <div class="cheat-card-header" style="--card-color: var(--code-l)">Seata · 1 条资产卡</div>
             <div class="cheat-card" id="asset-160" style="--card-color: var(--code-l)">
-              <div class="cheat-card-header">Seata.Conn.RmTmSeparatePools.v1</div>
+              <div class="cheat-card-header">Seata.Conn.RmTmSeparatePools</div>
               <div class="intro-line"><strong>决策场景标签</strong>：流量治理与隔离 · RM/TM 分离 · 独立线程池 · 资源隔离</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Seata 客户端中 RM 与 TM 不共享通信资源——RmNettyRemotingClient 与 TmNettyRemotingClient 各自创建 Bootstrap，各有独立 I/O 线程池和业务线程池。这条切片回答：为什么 RM/TM 要分 pool？因为职责不同——RM 处理分支注册与二阶段，TM 处理全局事务开启提交，隔离防止互相拖累。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 RM/TM 角色；资产卡要切出的是资源隔离：两种角色各有通信资源，故障不互相传播。</div>
@@ -7922,7 +7922,7 @@
           <div id="grp-extension-dubbo">
             <div class="cheat-card-header" style="--card-color: var(--code-a)">Dubbo · 7 条资产卡</div>
             <div class="cheat-card" id="asset-1" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Dubbo.Extension.WrapperByCtorShape.v1</div>
+              <div class="cheat-card-header">Dubbo.Extension.WrapperByCtorShape</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · SPI 包装器 · 零配置约定 · 装饰者自动织入</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：一条看似『魔法』的装配规则——不需要任何注解或配置，Dubbo 就能识别一个类是某 SPI 的包装器并自动织入扩展链。价值不在『Dubbo 怎么识别 Wrapper』，而在回答：设计一个插件体系时，用什么零配置约定识别装饰者，能既省配置又不易被误伤？构造器形状是隐式约定，收益是零配置，代价是脆弱——靠形状匹配而非显式声明，重构时会静默断裂。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内 C11 讲过 ExtensionLoader 的加载流程（组件怎么工作）；资产卡回答的是『从这套约定里能切出什么可迁移的设计约束』——把『Wrapper 靠构造器形状识别』从一条源码事实，升级为『隐式约定的收益/代价/验证』三段资产。</div>
@@ -7977,7 +7977,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-2" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Dubbo.Filter.ActivateTripleFilter.v1</div>
+              <div class="cheat-card-header">Dubbo.Filter.ActivateTripleFilter</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · Filter 链组装 · @Activate · group/value/order 三元筛选</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Filter/Listener 链不是按类名一股脑加载，而由 group（provider/consumer）、URL 参数是否出现指定 key（value）、order 排序三者共同决定。这条切片的价值在于回答：一个插件体系如何让『哪些扩展生效、以什么顺序生效』由运行时上下文（角色+参数）动态决定，而不是写死在代码里？</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内 C11 讲过 @Activate 注解怎么用；资产卡要把三元筛选从使用说明升级为『运行时上下文决定扩展生效集』这一可迁移的组织原则。</div>
@@ -8032,7 +8032,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-3" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Dubbo.Extension.AdaptiveProxyGen.v1</div>
+              <div class="cheat-card-header">Dubbo.Extension.AdaptiveProxyGen</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · 自适应扩展 · 运行时路由 · 代理字节码生成</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：对一个有多个实现的扩展接口，Dubbo 在运行时动态生成 Adaptive 代理，按 URL 协议参数在调用时选实现，而不是启动时固定。这条切片回答：如何在编译期无法预知用哪个实现时，把选择推迟到调用时，同时让调用方无感？代价是引入一段运行时生成的字节码，调试与排障成本上升。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内 C11 讲过 Adaptive 扩展的用法；资产卡要切出的是『把实现选择从启动期推迟到调用期』这一决策——它决定了同一接口能否在不同 URL 下走不同协议。</div>
@@ -8087,7 +8087,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-4" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Dubbo.Cluster.InvokerMergeDisguise.v1</div>
+              <div class="cheat-card-header">Dubbo.Cluster.InvokerMergeDisguise</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · Cluster 层 · Invoker 合并 · 抽象边界</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Protocol 层只产出单个 Invoker（对应一个 provider 地址），Cluster 层负责把多个 Invoker 伪装成一个。这条切片回答：如何把『多点』复杂性收敛在一层，让上层只面对一个调用对象？价值在于划清『单点协议』与『多点容错』的职责边界——边界一破，容错逻辑就会渗进协议层。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Cluster 的容错策略；资产卡要切出的是单点与多点分层的边界原则：Protocol 只管一个地址的调用，Cluster 才管多地址的合并与容错。</div>
@@ -8142,7 +8142,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-6" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Dubbo.Arch.LayeredUnidirectionalDeps.v1</div>
+              <div class="cheat-card-header">Dubbo.Arch.LayeredUnidirectionalDeps</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · 分层架构 · 单向依赖 · SPI 扩展点</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：从 config → proxy → registry → cluster → monitor → protocol → exchange → transport → serialize 逐层单向依赖，除 Service/Config 外几乎都是 SPI 扩展点。这条切片回答：如何用依赖方向约束一个庞大框架的复杂度？单向依赖让每层可独立测试与替换，一旦出现反向依赖，可测试性与扩展性同时坍塌。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Dubbo 分层；资产卡要切出的是依赖方向作为架构约束：层间只能向下依赖，且大部分层是扩展点——这两点共同保证可替换性。</div>
@@ -8197,7 +8197,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-7" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Dubbo.Invoker.FilterInterceptPoint.v1</div>
+              <div class="cheat-card-header">Dubbo.Invoker.FilterInterceptPoint</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · Filter 链 · 拦截点 · 横切关注点</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Filter 链挂在 Invoker 的调用主过程上，而不是散落在 Protocol、Cluster 或 Proxy 层。这条切片回答：横切关注点（日志、限流、鉴权）应该在哪里织入？统一挂在调用主过程上，能保证无论本地还是远程、无论哪种容错策略，治理逻辑都一致生效。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Filter 的用法；资产卡要切出的是拦截点选址原则：把横切逻辑挂在唯一调用主过程上，而不是分散到各层——选址决定了一致性。</div>
@@ -8252,7 +8252,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-10" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Dubbo.URL.GovernanceParamsFirstClass.v1</div>
+              <div class="cheat-card-header">Dubbo.URL.GovernanceParamsFirstClass</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · URL 参数 · 服务治理 · 细粒度控制</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：超时、重试、负载均衡策略、权重等治理参数附着在 URL 上随 Invoker 传递，而不是散落在全局配置中。这条切片回答：如何实现同一服务不同方法不同超时这类细粒度治理？把参数挂在调用上下文载体（URL）上，治理粒度就能细到方法级、调用级，而非全局一刀切。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 URL 作为配置载体；资产卡要切出的是治理参数一等公民原则：参数随调用单元传递，粒度由载体决定——挂全局只能全局生效，挂 URL 才能细粒度。</div>
@@ -8310,7 +8310,7 @@
           <div id="grp-extension-seata">
             <div class="cheat-card-header" style="--card-color: var(--code-a)">Seata · 3 条资产卡</div>
             <div class="cheat-card" id="asset-78" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Seata.TCC.ProxyContextParamBranch.v1</div>
+              <div class="cheat-card-header">Seata.TCC.ProxyContextParamBranch</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · TCC 动态代理 · 上下文透传 · 分支注册</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TCC 参与者不是手动在 Try 方法里注册分支，而由动态代理在调用前自动完成三件事：生成 BusinessActionContext（含 xid/branchId）、从注解透传业务参数、向 TC 注册分支。这条切片回答：为什么用代理？因为手工做这三件事会让 Try 方法高度侵入且参数透传易遗漏——代理把横切逻辑集中化。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 参与者；资产卡要切出的是代理自动化：上下文生成、参数透传、分支注册由代理统一完成。</div>
@@ -8365,7 +8365,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-81" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Seata.Ext.RemotingParserSpi.v1</div>
+              <div class="cheat-card-header">Seata.Ext.RemotingParserSpi</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · RemotingParser · SPI 扩展点 · RPC 框架适配</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Seata 对哪些 Bean 是远程调用参与者的识别是 SPI 可扩展的：DefaultRemotingParser 通过 EnhancedServiceLoader.loadAll 动态加载 Dubbo、LocalTCC、SofaRpc 等解析器。这条切片回答：如何让事务框架支持多种 RPC 而不改核心？把框架识别做成扩展点，新增 RPC 只需实现解析器并注册。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TCC 参与者识别；资产卡要切出的是识别能力可插拔：RPC 框架是易变维度，做成 SPI 让核心稳定。</div>
@@ -8420,7 +8420,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-82" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Seata.Ext.SessionStorePluggable.v1</div>
+              <div class="cheat-card-header">Seata.Ext.SessionStorePluggable</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · 会话存储后端 · 可插拔 · 部署取舍</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TC 维护全局事务会话（GlobalSession/BranchSession）的存储后端可插拔：file 适合单机测试、redis 高性能但有丢失风险、raft 是生产强一致选择。这条切片回答：为什么存储后端要可插拔？因为可靠性与性能是部署层取舍——不同环境需要不同后端，硬编码一种无法适配。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 TC 会话；资产卡要切出的是后端可插拔：存储是部署决策，与协调逻辑解耦。</div>
@@ -8478,7 +8478,7 @@
           <div id="grp-extension-sentinel">
             <div class="cheat-card-header" style="--card-color: var(--code-a)">Sentinel · 1 条资产卡</div>
             <div class="cheat-card" id="asset-99" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Sentinel.Ext.ProcessorSlotSpi.v1</div>
+              <div class="cheat-card-header">Sentinel.Ext.ProcessorSlotSpi</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · ProcessorSlot · SPI 扩展点 · Slot 编排</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：SlotChain 中的 Slot 是 SPI 可扩展的，用户可自定义 Slot 并编排顺序，不需修改 Sentinel 核心。这条切片回答：为什么治理链要可扩展？因为不同系统需要不同的治理能力——热点参数限流本身就是通过插入 ParamFlowSlot 实现的，扩展是内置能力。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 SlotChain；资产卡要切出的是治理链可插拔：新治理能力通过加 Slot 实现，核心不变。</div>
@@ -8536,7 +8536,7 @@
           <div id="grp-extension-nacos">
             <div class="cheat-card-header" style="--card-color: var(--code-a)">Nacos · 3 条资产卡</div>
             <div class="cheat-card" id="asset-101" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Nacos.Ext.SpiPluginDecoupling.v1</div>
+              <div class="cheat-card-header">Nacos.Ext.SpiPluginDecoupling</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · SPI 插件化 · 横切能力解耦 · 可替换能力</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 用 SPI 插件机制把鉴权、数据库方言、加解密、链路追踪、流量控制等可替换能力从核心拆出，插件在 META-INF/services 声明即可加载。这条切片回答：如何让核心稳定又能替换横切能力？把易变的能力做成 SPI 插件——核心只定义边界，实现外置按需加载。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Nacos 核心能力；资产卡要切出的是横切解耦：可替换能力不进核心，通过插件声明加载。</div>
@@ -8591,7 +8591,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-102" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Nacos.Ext.SpiBoundaryDiscipline.v1</div>
+              <div class="cheat-card-header">Nacos.Ext.SpiBoundaryDiscipline</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · SPI 边界 · 稳定契约 · 版本解耦</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：插件开发只依赖明确的 SPI 接口，不依赖 Nacos 内部非公开类作长期契约。这条切片回答：为什么插件不能碰内部类？因为内部类不是稳定 API——依赖它会把插件与特定版本绑定，核心一升级插件就崩。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 SPI 插件；资产卡要切出的是边界纪律：插件只依赖公开 SPI，避开内部类以保证版本兼容。</div>
@@ -8646,7 +8646,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-103" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Nacos.Ext.PluginUnifiedManagement.v1</div>
+              <div class="cheat-card-header">Nacos.Ext.PluginUnifiedManagement</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · 插件管理 · 统一治理 · 边界约束</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：服务端插件不是各自为政的 jar，而接入统一插件管理体系，有清单、状态、配置和诊断能力。这条切片回答：为什么插件要统一管理？因为散落的插件无法观测与治理——统一管理让插件可列举、可配置、可诊断，同时不绕过核心模型。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过插件化；资产卡要切出的是插件可治理：清单/状态/配置/诊断让插件纳入运维视野。</div>
@@ -8704,7 +8704,7 @@
           <div id="grp-extension-sca">
             <div class="cheat-card-header" style="--card-color: var(--code-a)">SCA · 5 条资产卡</div>
             <div class="cheat-card" id="asset-119" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">SCA.Boot.StarterAutoConfig.v1</div>
+              <div class="cheat-card-header">SCA.Boot.StarterAutoConfig</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · Starter 自动装配 · 配置收敛 · 低侵入接入</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos/Dubbo/Sentinel/RocketMQ/Seata 的接入收敛为 starter 依赖加少量配置，自动装配处理客户端初始化、连接建立、默认值填充。这条切片回答：为什么用 starter？因为中间件接入有大量样板配置——自动装配把它收敛成依赖加配置，减少配置错误与初始化延迟。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过各中间件接入；资产卡要切出的是接入收敛：starter 把初始化样板自动化，业务零感知底层细节。</div>
@@ -8759,7 +8759,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-127" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">SCA.Boot.DefaultsImplicitContract.v1</div>
+              <div class="cheat-card-header">SCA.Boot.DefaultsImplicitContract</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · Starter 默认值 · 隐式契约 · 配置联动</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：SCA starter 的默认配置是隐式契约——默认端口、命名空间、超时、重试次数。这条切片回答：为什么覆盖默认值要小心？因为默认项之间有关联——改了 Nacos 命名空间没改 group，就进入半接管状态，部分配置生效部分不生效。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 starter 自动装配；资产卡要切出的是默认值的契约性：默认值成组工作，覆盖需同步关联项。</div>
@@ -8814,7 +8814,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-128" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">SCA.Boot.VgroupTcClusterMapping.v1</div>
+              <div class="cheat-card-header">SCA.Boot.VgroupTcClusterMapping</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · 事务分组 · TC 集群映射 · 部署扩展点</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：service.vgroupMapping 将事务分组映射到 TC 集群，是部署层面的可扩展点。这条切片回答：为什么要有事务分组映射？因为不同业务的事务可按流量特征分配到不同 TC 集群——映射把逻辑分组与物理集群解耦。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过事务分组；资产卡要切出的是映射解耦：逻辑分组到物理 TC 集群的映射可配置，按资源分配。</div>
@@ -8869,7 +8869,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-129" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">SCA.Ext.SentinelDatasourceMultiBackend.v1</div>
+              <div class="cheat-card-header">SCA.Ext.SentinelDatasourceMultiBackend</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · Sentinel 数据源 · 多后端 · SPI 适配</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 规则数据源支持 Nacos、ZooKeeper、Apollo、Redis 等多种后端，通过 DataSource SPI 适配。这条切片回答：为什么数据源要 SPI 化？因为配置中心选型因组织而异——SPI 让切换后端不改限流核心逻辑。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Sentinel 数据源；资产卡要切出的是后端可替换：DataSource SPI 隔离配置中心差异。</div>
@@ -8924,7 +8924,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-130" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">SCA.Ext.DiscoveryLoadBalancerDecoupled.v1</div>
+              <div class="cheat-card-header">SCA.Ext.DiscoveryLoadBalancerDecoupled</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · 负载均衡 · 服务发现解耦 · 策略可替换</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：SCA 中 Nacos 提供实例列表，负载均衡策略由 Spring Cloud LoadBalancer 决定，可轮询、随机或自定义。这条切片回答：为什么服务发现与负载均衡要解耦？因为职责不同——发现回答有哪些实例，负载均衡选哪个；分开让策略可独立替换。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Nacos 与 LoadBalancer；资产卡要切出的是职责解耦：发现提供列表，LB 决定选择，互不绑定。</div>
@@ -8982,7 +8982,7 @@
           <div id="grp-extension-druid">
             <div class="cheat-card-header" style="--card-color: var(--code-a)">Druid · 2 条资产卡</div>
             <div class="cheat-card" id="asset-166" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Druid.Ext.JdbcDynamicProxyFilter.v1</div>
+              <div class="cheat-card-header">Druid.Ext.JdbcDynamicProxyFilter</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · JDBC 动态代理 · Filter 链 · 方法级拦截</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Druid 对 Connection/Statement/ResultSet 等 JDBC 核心对象全做动态代理，在方法调用前后插入 Filter 链（StatFilter/WallFilter/LogFilter 等），而非在 DataSource 入口一次性拦截。这条切片回答：为什么代理到 JDBC 对象级？因为要拦截的是方法调用——入口拦截看不到每条 SQL 与结果处理。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Druid Filter；资产卡要切出的是拦截粒度：代理到核心对象，Filter 在方法级织入。</div>
@@ -9037,7 +9037,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-167" style="--card-color: var(--code-a)">
-              <div class="cheat-card-header">Druid.Ext.RecursiveFilterProxy.v1</div>
+              <div class="cheat-card-header">Druid.Ext.RecursiveFilterProxy</div>
               <div class="intro-line"><strong>决策场景标签</strong>：扩展与装配 · 递归代理 · Filter 链 · 层次约束</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Druid 的 Filter 链是递归代理结构——ConnectionProxyImpl 被 Filter 层层包装，最内层才是物理连接，每个 Filter 只关心自己关注的 JDBC 节点。这条切片回答：为什么递归包装？因为每个 Filter 是独立的一层——层层代理让 Filter 只看自己关心的对象，职责单一。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Filter 链；资产卡要切出的是递归结构：层层包装，最内层物理连接，Filter 各司其职。</div>
@@ -9107,7 +9107,7 @@
           <div id="grp-ops-sentinel">
             <div class="cheat-card-header" style="--card-color: var(--code-g_k)">Sentinel · 4 条资产卡</div>
             <div class="cheat-card" id="asset-30" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Sentinel.Rule.LocalMemoryEventuallyConsistent.v1</div>
+              <div class="cheat-card-header">Sentinel.Rule.LocalMemoryEventuallyConsistent</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 规则动态加载 · 本地内存 · 最终一致</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：规则从 Dashboard/配置中心推送到客户端后写入本地内存 RuleManager，规则判断读本地内存而非每次远程查询。这条切片回答：为什么规则判断不能实时查配置中心？因为限流在每次调用路径上，远程查询会把网络延迟叠加到每个请求——本地内存是低延迟判断的前提。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过规则推送；资产卡要切出的是读写分离：规则更新走推送写本地，规则判断只读本地，更新与判断解耦。</div>
@@ -9162,7 +9162,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-65" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Sentinel.Rule.PullVsPushDatasource.v1</div>
+              <div class="cheat-card-header">Sentinel.Rule.PullVsPushDatasource</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 规则数据源 · Pull/Push · 职责边界</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 规则数据源分 Pull（客户端定时拉取）与 Push（配置中心主动推送）两种模式。这条切片回答：为什么推送动作不该由数据源发起？因为数据源的职责是接收推送并更新本地——若让数据源反向调用配置中心，耦合方向就倒置了。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过规则数据源；资产卡要切出的是职责边界：数据源只负责读与更新本地，推送由配置中心完成。</div>
@@ -9217,7 +9217,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-66" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Sentinel.Dashboard.ConfigCenterWriteback.v1</div>
+              <div class="cheat-card-header">Sentinel.Dashboard.ConfigCenterWriteback</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · Dashboard · 双向同步 · 架构扩展点</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：默认情况下 Sentinel Dashboard 修改规则只推送到客户端内存，不写回 Nacos。这条切片回答：为什么 Dashboard 改动不持久化？因为默认设计里 Dashboard 只做内存推送——要实现 Dashboard→Nacos 回写需改 Dashboard 源码，这是架构扩展点而非配置项。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Dashboard 规则管理；资产卡要切出的是持久化边界：内存推送与配置中心回写是两件事，回写需扩展。</div>
@@ -9272,7 +9272,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-71" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Sentinel.Rule.AtomicReplaceLoad.v1</div>
+              <div class="cheat-card-header">Sentinel.Rule.AtomicReplaceLoad</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 规则加载 · 整体替换 · 原子性</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：loadRules 更新规则时先用新列表整体替换旧列表再通知监听器，而不是逐条增删。这条切片回答：为什么规则必须整体替换？因为逐条更新过程中规则判断会看到新旧混合的中间状态——整体替换保证判断看到的是一致的一套规则。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过规则加载；资产卡要切出的是原子性：规则作为整体快照切换，判断不看中间态。</div>
@@ -9330,7 +9330,7 @@
           <div id="grp-ops-nacos">
             <div class="cheat-card-header" style="--card-color: var(--code-g_k)">Nacos · 3 条资产卡</div>
             <div class="cheat-card" id="asset-35" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Nacos.Config.LongPollingNotWebsocket.v1</div>
+              <div class="cheat-card-header">Nacos.Config.LongPollingNotWebsocket</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 配置推送 · 长轮询 · 连接成本</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：客户端发起长轮询请求，服务端 hold 住请求（默认 30s），配置变化时立即返回，否则超时后客户端重新发起。这条切片回答：为什么用长轮询而非 WebSocket？因为长轮询复用 HTTP，网关兼容性与 SDK 复杂度都更低——用可接受的延迟换部署简单。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过配置推送；资产卡要切出的是推送通道选型：长轮询在兼容性与实时性之间取平衡，避免 WebSocket 的运维成本。</div>
@@ -9385,7 +9385,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-74" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Nacos.Config.Md5ChangeDetect.v1</div>
+              <div class="cheat-card-header">Nacos.Config.Md5ChangeDetect</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 配置变更检测 · MD5 比较 · 带宽优化</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：客户端长轮询检查配置是否变更时比较服务端与本地缓存的 MD5，而非逐字节比内容。这条切片回答：为什么用 MD5 而非内容比较？因为每次响应携带完整配置做比较，带宽和解析开销不可接受——MD5 用极小数据量判断是否变化。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过长轮询；资产卡要切出的是变更检测优化：用摘要比较代替全量内容传输。</div>
@@ -9440,7 +9440,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-100" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Nacos.Config.LongPoll29_5sBoundary.v1</div>
+              <div class="cheat-card-header">Nacos.Config.LongPoll29_5sBoundary</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 长轮询 · 29.5s 边界 · 及时性取舍</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：长轮询超时默认 30s，但服务端保证在 29.5s 内发生的数据变化能及时通知客户端。这条切片回答：为什么留 0.5s 边界？因为超时边界处返回不可靠——留一点余量让变更通知在超时前完成，避免刚好卡在超时点导致延迟到下一轮。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过长轮询超时；资产卡要切出的是边界工程：29.5s 及时通知与 30s 超时之间留余量。</div>
@@ -9498,7 +9498,7 @@
           <div id="grp-ops-seata">
             <div class="cheat-card-header" style="--card-color: var(--code-g_k)">Seata · 1 条资产卡</div>
             <div class="cheat-card" id="asset-50" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">Seata.TC.IndependentClusterHighAvailability.v1</div>
+              <div class="cheat-card-header">Seata.TC.IndependentClusterHighAvailability</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · TC · 独立部署 · 集群高可用</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：TC 是独立部署的 Seata Server，不嵌入业务应用；全局事务状态由 TC 维护，TC 集群化保证高可用。这条切片回答：为什么协调者要独立部署？因为全局事务需要一个统一的协调视图——嵌入每个应用会让视图分裂，二阶段驱动无法统一。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Seata 角色；资产卡要切出的是协调者独立性：状态集中由 TC 维护，集群化保证可用。</div>
@@ -9556,7 +9556,7 @@
           <div id="grp-ops-sca">
             <div class="cheat-card-header" style="--card-color: var(--code-g_k)">SCA · 2 条资产卡</div>
             <div class="cheat-card" id="asset-116" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">SCA.Ops.SentinelRulePersistToNacos.v1</div>
+              <div class="cheat-card-header">SCA.Ops.SentinelRulePersistToNacos</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 规则持久化 · Nacos · 故障恢复</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Sentinel 规则持久化到 Nacos 后，应用重启从 Nacos 拉取规则，不依赖 Dashboard 内存。这条切片回答：为什么规则要持久化？因为 Dashboard 内存规则重启即失——持久化到 Nacos 让规则跨重启存活，Dashboard 不写回就丢失。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 Dashboard 不回写；资产卡要切出的是持久化方案：规则存 Nacos，重启拉取恢复。</div>
@@ -9611,7 +9611,7 @@
               </div>
             </div>
             <div class="cheat-card" id="asset-124" style="--card-color: var(--code-g_k)">
-              <div class="cheat-card-header">SCA.Ops.ConfigMd5RefreshScope.v1</div>
+              <div class="cheat-card-header">SCA.Ops.ConfigMd5RefreshScope</div>
               <div class="intro-line"><strong>决策场景标签</strong>：运维与可观测 · 配置变更 · MD5 校验 · Bean 刷新</div>
               <div class="cheat-bullet"><strong>本质问题</strong>：Nacos 配置变更通过 MD5 比较触发，Spring Cloud 的 @RefreshScope 在变更通知后刷新 Bean。这条切片回答：为什么要有 MD5 层？因为没有它，每次长轮询返回都可能触发不必要的 Bean 刷新——MD5 把真正变化筛出来。</div>
               <div class="cheat-bullet"><strong>演进脉络</strong>：库内讲过 MD5 变更检测；资产卡要切出的是刷新链路：MD5 判断变化才通知，RefreshScope 据此刷新 Bean。</div>

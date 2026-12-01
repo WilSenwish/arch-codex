@@ -766,6 +766,7 @@
             <div class="cheat-bullet"><strong>持续重构</strong>：红-绿-重构循环；坏味道是触发器而非罪行</div>
             <div class="cheat-bullet"><strong>整洁/六边形/洋葱</strong>：依赖一律向内，端口+适配器隔离框架</div>
             <div class="cheat-bullet"><strong>适用边界</strong>：领域分层只对复杂业务值得，CRUD 不过度分层</div>
+            <div class="cheat-bullet"><strong>业务语义控制面</strong>：ACL 把中间件挡在边界外，策略控制面把业务意图编译成中间件策略；三模式＝策略编译下发 / 外围门禁拦截 / 结构性无法下沉</div>
           </div>
 
           <div class="cheat-card" id="card-m05" style="--card-color: var(--code-m)">
@@ -2359,6 +2360,7 @@
             <div class="cheat-bullet"><strong>热点账户</strong>：只写流水表，100ms 窗口聚合净额后批量 UPDATE 余额，队列化保序</div>
             <div class="cheat-bullet"><strong>渠道路由</strong>：成功率/成本双目标动态权重；单渠道故障熔断切换，对账任务兜底资金安全</div>
             <div class="cheat-bullet"><strong>跨境支付</strong>：多币种记账+汇率快照，原路原币退款，汇兑损益独立科目，牌照与监管报送先行</div>
+            <div class="cheat-bullet"><strong>账期控制面</strong>：0 点只是日切候选信号；账期 <code>CLOSED</code> + 消息水位到齐才放行对账，重放带账期与审批标识</div>
           </div>
 
           <div class="cheat-card" id="card-d02" style="--card-color: var(--code-d)">

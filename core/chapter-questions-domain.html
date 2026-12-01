@@ -247,6 +247,10 @@
             <li>
               <a href="#D01.06"><span class="toc-number">D01.06</span>跨境支付多币种</a>
             </li>
+
+            <li>
+              <a href="#D01.07"><span class="toc-number">D01.07</span>MQ 账期的业务语义控制面：日切屏障、状态机与消费门禁</a>
+            </li>
           </ol>
         </div>
 
@@ -581,17 +585,17 @@
           <h1 class="chapter-title">垂直领域架构范式与场景实战</h1>
           <p class="chapter-subtitle">
             基于最新工程能力要求 ·
-            <span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P443">90</span>
+            <span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P443">91</span>
             道覆盖金融、电商、SaaS、本地生活、物联网、内容社区、物流、广告、游戏与强合规、政企交付的领域范式与端到端场景设计题
           </p>
           <p class="meth-frame">领域题把 <a href="chapter-questions-scenario.html">S 篇技术范式</a>装进行业骨架；框在 <a href="chapter-core-methodology.html#prologue">方法论挂网</a>。</p>
           <p class="chapter-subtitle chapter-reading-note">阅读口径：本篇场景里的交易规模、时延与成功率等数字是题设给定的设计约束，用来推导架构选择，不是生产实测统计；卡内的硬指标与观察口径须按本业务重新标定，具体阈值不可照搬。领域模型的验收信号写在各自卡内，共性观察方法不逐卡重复。</p>
           <div class="chapter-meta">
-            <span>卡片合计：<span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P564">90</span></span>
+            <span>卡片合计：<span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P564">91</span></span>
             <span class="meta-divider">|</span>
             <span>专家 ×<span class="kb-count" data-kb-count="struct.chap.idx.special.domain.expert" data-kb-pos="P567">12</span></span>
             <span class="meta-divider">|</span>
-            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.special.domain.architect" data-kb-pos="P566">39</span></span>
+            <span>架构 ×<span class="kb-count" data-kb-count="struct.chap.idx.special.domain.architect" data-kb-pos="P566">40</span></span>
             <span class="meta-divider">|</span>
             <span>高级 ×<span class="kb-count" data-kb-count="struct.chap.idx.special.domain.senior" data-kb-pos="P565">39</span></span>
             <span class="meta-divider">|</span>
@@ -604,7 +608,7 @@
           <div class="guide-body">
             <p>
               本页
-              <span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P444">90</span>
+              <span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P444">91</span>
               道领域题，与 S 篇按技术域分组不同，这里按<strong>垂直行业</strong>重组：先建立领域概念与模型，再谈架构取舍。破解路径是「<strong>复述业务闭环 → 立领域模型 → 讲关键范式 → 端到端场景 + 合规兜底</strong>」：<span class="guide-tag g-dao">道</span><span class="guide-tag g-fa">法</span><span class="guide-tag g-shu">术</span><span class="guide-tag g-trick">劝说</span>
             </p>
             <p><span class="guide-tag g-dao">道 · 先懂业务再谈架构</span>——领域题的第一失分点不是技术，是<strong>说错业务语言</strong>：把「清结算」答成转账、把「复式记账」答成记流水。每张卡的「场景背景」都给了硬指标（TPS、成功率、时效、资损红线），先复述并量化，再指出该领域的核心不变量——支付是幂等与对账、账务是借贷平衡、库存是三态守恒、券是库存与限领。</p>
@@ -623,7 +627,7 @@
           <h2 class="group-title">
             <span class="group-number">一</span>
             <a class="group-title-link" href="#group-1">金融 · 支付与清结算</a>
-            <span class="group-count"><span class="kb-count" data-kb-count="struct.domain.group_1" data-kb-pos="P445">6</span> 题</span>
+            <span class="group-count"><span class="kb-count" data-kb-count="struct.domain.group_1" data-kb-pos="P445">7</span> 题</span>
           </h2>
           <div class="group-lead">
             <div class="group-lead-block">
@@ -635,6 +639,7 @@
                   <li><strong>账务</strong>：复式记账，有借必有贷借贷必相等，分录不可变、余额可重算。</li>
                   <li><strong>清结算</strong>：日切定界 → 三方对账 → 差异挂账 → T+1 清分结算。</li>
                   <li><strong>账户与渠道</strong>：热点扣款防超扣、渠道路由成功率成本双目标、跨境多币种。</li>
+                  <li><strong>账期控制面</strong>：日切屏障 + 账期状态机 + 消息水位 + 消费门禁；0 点只是候选信号，账期 <code>CLOSED</code> 才放行对账。</li>
                 </ol>
               </div>
             </div>
@@ -1709,6 +1714,164 @@ BigDecimal pl = bal.origAmt().<span class="fn">multiply</span>(revalRate).<span 
                 <p><strong>多币种记账模型</strong>：内部统一用 <strong>USD 等值记账</strong>（所有币种按当日汇率折算）+ 保留原币种金额（原币种汇率日终快照）。汇率来源：路透/彭博 API，每 5 分钟拉一次存入 Redis</p>
                 <p><strong>汇兑合规要求</strong>：中国跨境支付必须通过外汇局（SAFE）系统上报——单笔超过 5000 美元需人工审核，超过 5w 美元需外汇局审批。系统实现：自动识别跨境交易 → 超过阈值 → 进人工审核队列 → 审核通过才能继续清分</p>
                 <p><strong>跨境清分完整链路</strong>：商户发起跨境 → 支付成功 → 汇兑（原币种→目标币种）→ 通过境外收单机构（PayPal/Stripe）→ 目标币种结算到境外商户账户 → 汇率锁定（T+0 锁汇，对冲汇率波动风险）</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- D01.07 账期业务语义控制面 -->
+          <div class="content-card" id="D01.07" data-difficulty="architect" data-priority="p1">
+            <div class="content-header">
+              <div class="content-badge code-d">D01.07</div>
+              <div class="content-question">MQ 账期的业务语义控制面：日切屏障、状态机与消费门禁<span class="difficulty difficulty-architect">架构</span><span class="priority priority-p1">P1</span></div>
+            </div>
+            <div class="scenario-tags">
+              <span class="scenario-tag tag-arch">架构</span>
+              <span class="scenario-tag tag-domain">控制面</span>
+              <span class="scenario-tag">账期状态机</span>
+              <span class="scenario-tag">消息水位</span>
+              <span class="scenario-tag">消费门禁</span>
+            </div>
+            <div class="content-layer" data-layer="scenario">
+              <div class="content-layer-title">场景背景</div>
+              <div class="content-layer-body">
+                <p>清结算系统每天 0 点触发对账任务，某次大促后次日对账发现长短款差异：23:59:59 发生的支付消息因消费积压到 0 点后才落库，对账任务已经跑完；同时外部渠道对账单尚未到达。根因是把「过了 0 点」与「账期完整可对账」画了等号——<strong>MQ 只负责消息投递，不能承担业务账期语义</strong>。</p>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="challenge">
+              <div class="content-layer-title">核心挑战</div>
+              <div class="content-layer-body">
+                <p>① 临界消息因重试、网络抖动、消费积压延迟到达；② 延迟/定时消息的投递时间不等于业务发生时间；③ MQ 的 offset、broker 时间、消费时间都不能代表账期已完整；④ 跨系统对账依赖外部文件、银行回单、渠道对账单；⑤ 同一笔业务可能跨账期、需双账期并行；⑥ 大促、节假日、临时切日让固定 0 点失效。</p>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="principle">
+              <div class="content-layer-title">分析框架</div>
+              <div class="content-layer-body">
+                <p>0 点只是触发日切流程的<strong>候选信号</strong>。对账可执行的条件是「账期已关闭且前置水位到齐」；复核可执行的条件是「对账已产出差异且差异进入待复核状态」。控制面必须把时间点升级为<strong>业务日历 + 账期状态机 + 数据水位 + 门禁条件</strong>。</p>
+                <p>主链路：<strong>业务日历定义账期 → 日切屏障确认边界 → 消息按业务账期打标与路由 → 消费门禁控制准入 → 水位/未决事务判断完整性 → 账期关闭事件触发对账 → 差异状态机触发复核 → 策略控制面下发限流/重试/死信/重放 → 可观测与审计回流校准</strong>。这与 <a href="chapter-core-methodology.html#M04.04">M04.04</a> 的「外围门禁拦截型」一一对应。</p>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="domain">
+              <div class="content-layer-title">领域模型</div>
+              <div class="content-layer-body">
+                <p><strong>账期状态机</strong>：<code>OPEN</code>（正常受理）→ <code>CLOSING</code>（日切中，停新业务）→ <code>CLOSED</code>（允许对账）→ <code>RECONCILING</code> → <code>DIFF_PENDING_REVIEW</code> → <code>REVIEWING</code> → <code>SETTLED/LOCKED</code>（禁止随意重放）。</p>
+                <p><strong>聚合根</strong>：账期（AccountingPeriod）。<strong>实体</strong>：对账批次、差异单、复核任务。<strong>值对象</strong>：消息业务标签（账期/业务类型/幂等键/顺序键/SLA/可重放标记）、水位快照、审批标识。<strong>不变量</strong>：账期未 <code>CLOSED</code> 不得启动对账消费；差异未进入 <code>DIFF_PENDING_REVIEW</code> 不得复核；重放必须带账期与审批标识；<code>LOCKED</code> 后禁止无边界重放。</p>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="practice">
+              <div class="content-layer-title">解决方案</div>
+              <div class="content-layer-body">
+                <p><strong>1. 业务日历与账期状态机</strong>：账期不是日期字段而是带状态的对象；提供节假日规则、切日时间、双账期并行、租户/业务线差异化日历、人工冻结/延长/回滚。</p>
+                <p><strong>2. 日切屏障与消息水位</strong>：0 点触发 <code>CLOSING</code> 而非对账；屏障确认最后一条业务消息的时间边界、各 Topic/分区积压阈值、未决事务清零或挂起清单、延迟/重试消息归属、下游消费水位、外部对账文件到达、人工豁免；全部满足才转 <code>CLOSED</code> 并发布「账期关闭事件」。</p>
+                <p><strong>3. 消息业务标签与路由</strong>：消息带会计日期、业务类型（支付/退款/冲正/调账/差异/复核结论）、幂等键（业务单号+账期+动作）、顺序键、优先级/SLA、可重放/可延迟/可降级标记、来源版本、状态机状态；控制面据此做路由、隔离、限流、死信分类。</p>
+                <p><strong>4. 消费准入与业务门禁</strong>：账期未关闭时对账类消费者不得启动；复核类消费者只在差异进入待复核后放行；前置依赖未完成时消息进等待区而非直接失败；大额/跨账期差异需人工闸门；租户灰度、只读、冻结、应急暂停都由控制面开关。</p>
+                <p><strong>5. 策略编译与下发</strong>：核心支付链路高优先级、有限重试、快速失败、独立线程池；对账批处理低优先级、可延迟、允许积压；复核任务人工触发优先、低并发、强审计；非核心通知可降级可丢弃、死信后离线补偿；重试预算按业务类型配置、死信按业务语义分类、重放带账期与审批。</p>
+                <p><strong>6. 对账复核状态机</strong>：触发条件为账期 <code>CLOSED</code> + 水位到齐 + 外部文件到达 + 无未决事务；差异分类为金额/状态/单边账/跨账期/重复消息；复核准入含阈值、权限、双人复核；结论回写调账/挂账/冲正/豁免/转人工。</p>
+                <p><strong>7. 可观测与审计</strong>：按账期看生产/消费水位、按业务类型看未决事务、按租户看限流命中、按策略版本看重试/死信/降级效果，并记录「谁在哪个账期改了日历/门禁/重放策略」。</p>
+                <p><strong>8. 变更与应急刹车</strong>：暂停某账期对账、冻结某业务线消费、切只读、延迟日切、带审批重放指定账期、回滚策略版本、人工豁免清单。</p>
+                <div class="mermaid-container">
+                  <!-- prettier-ignore -->
+                  <div class="mermaid">
+flowchart TB
+    A[业务日历定义账期] --> B[0点触发日切屏障 CLOSING]
+    B --> C{水位与未决事务与外部文件齐备}
+    C -->|否| D[等待区 不启动对账]
+    C -->|是| E[账期 CLOSED 发布关闭事件]
+    E --> F[对账服务启动 RECONCILING]
+    F --> G{产出差异}
+    G -->|是| H[DIFF_PENDING_REVIEW]
+    H --> I[复核门禁 双人审批]
+    I --> J[SETTLED 或 LOCKED]
+    E --> K[策略控制面下发限流 重试 死信 重放]
+    K --> L[可观测与审计回流校准]
+                  </div>
+                  <div class="chart-caption">账期控制面：0 点只是屏障触发信号，对账由账期关闭事件驱动</div>
+                </div>
+                <table class="compare-table">
+                  <thead>
+                    <tr>
+                      <th>判定方式</th>
+                      <th>触发条件</th>
+                      <th>失败模式</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>0 点 + 消息到达</td>
+                      <td>定时任务扫表</td>
+                      <td>临界消息迟到、外部文件未到即跑批，差异事后才发现</td>
+                    </tr>
+                    <tr>
+                      <td>账期状态机 + 水位门禁</td>
+                      <td><code>CLOSED</code> 事件 + 前置水位到齐</td>
+                      <td>状态与水位可审计、可回滚；代价是控制面本身要建与运维</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="practice">
+              <div class="content-layer-title">关键代码</div>
+              <div class="content-layer-body">
+                <div class="code-block">
+                  <pre><code><span class="com">// 账期状态：0 点只触发 CLOSING，不触发 RECONCILING</span>
+<span class="kw">public enum</span> <span class="type">PeriodState</span> { OPEN, CLOSING, CLOSED,
+    RECONCILING, DIFF_PENDING_REVIEW, REVIEWING, SETTLED, LOCKED }
+
+<span class="com">// 消费准入：账期未关闭时，对账类消息进等待区而非直接消费</span>
+<span class="kw">public</span> ConsumeDecision <span class="fn">admit</span>(Message msg) {
+    <span class="kw">if</span> (msg.type() == RECONCILE &amp;&amp; period(msg.accountingDate()).state() != CLOSED)
+        <span class="kw">return</span> ConsumeDecision.<span class="fn">WAIT</span>(msg.accountingDate());
+    <span class="kw">if</span> (msg.type() == REVIEW &amp;&amp; diff(msg.id()).state() != DIFF_PENDING_REVIEW)
+        <span class="kw">return</span> ConsumeDecision.<span class="fn">WAIT</span>(msg.id());
+    <span class="kw">return</span> ConsumeDecision.<span class="fn">ALLOW</span>();
+}
+
+<span class="com">// 日切屏障：水位、未决事务、外部文件三者齐备才 CLOSED</span>
+<span class="kw">if</span> (lag &lt;= threshold &amp;&amp; pendingTx == 0 &amp;&amp; externalFileArrived)
+    period.<span class="fn">transitionTo</span>(CLOSED);  <span class="com">// 发布账期关闭事件</span></code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="deep">
+              <div class="content-layer-title">深度追问</div>
+              <div class="content-layer-body">
+                <ul class="followup-list">
+                  <li>
+                    <div class="followup-q">延迟消息能否直接按投递时间入账期？</div>
+                    <div class="followup-a">不能。投递时间是调度语义，业务账期取消息体里的会计日期；控制面按会计日期打标与路由，投递时间只决定何时可见。</div>
+                  </li>
+                  <li>
+                    <div class="followup-q">双账期并行怎么隔离？</div>
+                    <div class="followup-a">账期作为幂等键与顺序键的一部分（业务单号+账期+动作），两个账期的消息互不覆盖；消费门禁按账期状态分别判定，允许 T 日 <code>CLOSING</code> 时 T+1 已 <code>OPEN</code>。</div>
+                  </li>
+                  <li>
+                    <div class="followup-q">重放如何不制造重复资金动作？</div>
+                    <div class="followup-a">重放必须携带账期与审批标识，消费端按幂等键去重；<code>LOCKED</code> 账期默认拒绝重放，例外需人工豁免并留审计。</div>
+                  </li>
+                  <li>
+                    <div class="followup-q">与 D01.03 清结算对账如何分工？</div>
+                    <div class="followup-a">D01.03 讲业务模型（日切/三方对账/长短款），本卡讲控制面（账期状态机/水位/门禁/策略下发/应急刹车）；前者是「算什么」，后者是「什么时候允许算、按什么策略算、出问题怎么刹车」。</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="pitfall">
+              <div class="content-layer-title">常见陷阱</div>
+              <div class="content-layer-body">
+                <ul class="pitfall-list">
+                  <li><strong>0 点即跑批</strong>：把时间临界点当数据完整性证明，临界消息迟到直接产出错误差异。</li>
+                  <li><strong>用 offset 判定账期完整</strong>：消费进度不等于业务时间边界，积压清零也不代表外部文件到齐。</li>
+                  <li><strong>死信只按异常类型分类</strong>：支付失败与对账差异死信共用一条重放策略，前者被自动重放造成资损。</li>
+                  <li><strong>无边界重放</strong>：不带账期与审批标识，<code>LOCKED</code> 账期被重放，破坏已锁定账务。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="insight">
+              <div class="content-layer-title">破题点拨</div>
+              <div class="content-layer-body">
+                <div class="insight-method"><strong>一眼定位：</strong>账期控制面 = 业务日历 + 状态机 + 水位 + 门禁 + 策略下发 + 审计刹车，六件套答全即架构线。</div>
+                <div class="insight-method"><strong>破题主线：</strong>0 点触发日切屏障 → 水位/未决事务/外部文件齐备 → <code>CLOSED</code> 事件 → 对账 → 差异状态机 → 复核门禁 → 策略下发与审计。</div>
+                <div class="insight-method"><strong>易错点：</strong>0 点即跑批；offset 当完整性；死信不分类；无边界重放。</div>
               </div>
             </div>
           </div>

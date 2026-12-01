@@ -299,6 +299,10 @@
             <li>
               <a href="#M04.03"><span class="toc-number">M04.03</span>整洁架构/六边形/洋葱架构</a>
             </li>
+
+            <li>
+              <a href="#M04.04"><span class="toc-number">M04.04</span>业务语义控制面：ACL 防腐层与反向驱动中间件</a>
+            </li>
           </ol>
         </div>
         <div class="toc-group">
@@ -755,13 +759,13 @@
         <div class="chapter-header">
           <div class="chapter-number">CORE METHODOLOGY / 核心方法论</div>
           <h1 class="chapter-title">核心方法论</h1>
-          <p class="chapter-subtitle"><span class="kb-count" data-kb-count="methodology_m" data-kb-pos="P06">168</span> 张方法论卡片，用「道—法—术—器—势—纪」把 <em>Java 专家 · 架构师 · 高级开发 工程能力知识库</em> 织成一张网：M 篇立道·法·术·势·纪（器为无卡概念段），G/K 是器与反器，C/E/S/A/D 是领域落点，势横贯时机与规模，纪沉淀研发前段流程与软技能。 从技术栈 Q&amp;A 篇章 C <span class="kb-count" data-kb-count="chapters_core" data-kb-pos="P60">341</span> 道（另含 AI 工程纵深 A <span class="kb-count" data-kb-count="ai_engineering_deep" data-kb-pos="P561">115</span>）提炼可迁移骨架。</p>
+          <p class="chapter-subtitle"><span class="kb-count" data-kb-count="methodology_m" data-kb-pos="P06">169</span> 张方法论卡片，用「道—法—术—器—势—纪」把 <em>Java 专家 · 架构师 · 高级开发 工程能力知识库</em> 织成一张网：M 篇立道·法·术·势·纪（器为无卡概念段），G/K 是器与反器，C/E/S/A/D 是领域落点，势横贯时机与规模，纪沉淀研发前段流程与软技能。 从技术栈 Q&amp;A 篇章 C <span class="kb-count" data-kb-count="chapters_core" data-kb-pos="P60">341</span> 道（另含 AI 工程纵深 A <span class="kb-count" data-kb-count="ai_engineering_deep" data-kb-pos="P561">115</span>）提炼可迁移骨架。</p>
           <div class="chapter-meta">
-            <span>卡片合计：<span class="kb-count" data-kb-count="methodology_m" data-kb-pos="P84">168</span></span>
+            <span>卡片合计：<span class="kb-count" data-kb-count="methodology_m" data-kb-pos="P84">169</span></span>
             <span class="meta-divider">|</span>
             <span>道 ×<span class="kb-count" data-kb-count="struct.meth.meta_1" data-kb-pos="P293">29</span></span>
             <span class="meta-divider">|</span>
-            <span>法 ×<span class="kb-count" data-kb-count="struct.meth.theme_1" data-kb-pos="P294">50</span></span>
+            <span>法 ×<span class="kb-count" data-kb-count="struct.meth.theme_1" data-kb-pos="P294">51</span></span>
             <span class="meta-divider">|</span>
             <span>术 ×<span class="kb-count" data-kb-count="struct.meth.appendix_1" data-kb-pos="P295">58</span></span>
             <span class="meta-divider">|</span>
@@ -779,7 +783,7 @@
           <p class="prologue-quote">以道定方向，以法立骨架，以术落地，以器固化，因势而变，以纪沉淀。吞吐与可用的哲学投影仍是——找出竞争与故障域，再拆成「可并行资源 + 小故障域」，且拆分必须挂在闭环与稳态上，而不是堆中间件。</p>
           <p class="mod-rel">六层是<strong>因果链</strong>而非并列标签：道定取舍边界 → 法落成骨架与责任表 → 术打招式并暴露调参 → 器把门禁/组件固化可替换 → 势判断时机与量级 → 纪把研发前段流程与软技能沉淀为可复用资产。读任一 M 卡都要能挂回这条链。枢纽卡：<a href="#M05.01">M05.01 事前-事中-事后</a>（法骨架）、错误预算三角（<a href="#M05.10">M05.10</a>→<a href="#M09.12">M09.12</a>→<a href="#M11.01">M11.01</a>）、发布三角（<a href="#M05.11">M05.11</a>/<a href="#M06.06">M06.06</a>/<a href="#M09.05">M09.05</a>）。道、法、术、势、纪各层卡数见上表（器为无卡概念段，不占卡数）。</p>
           <p>本库不是 <span class="kb-count" data-kb-count="chapters_pages" data-kb-pos="P434">27</span> 篇平行说明书。篇章（C）与 AI 工程纵深（A）、核心原理（E）、场景（S）、垂直领域（D）是<strong>器与术的领域切片</strong>——A/D 为独立专篇轴，计数并入题目总量；工程化（G）是门禁化的器；踩坑（K）是器失效的反例；方法论（M）提供可挂载的道/法/术/势/纪（器为无卡概念段）。读一篇 C/A/D 而不回 M，知识是点；只背 G 清单而无 M05.01，是以器代术、以术代法。设计阶段先取法卡立 ADR，实现阶段只带已引用的术/器卡号。</p>
-          <p>来源对照：技术栈 Q&amp;A 篇章 C <span class="kb-count" data-kb-count="chapters_core" data-kb-pos="P28">341</span> + AI 工程纵深 A <span class="kb-count" data-kb-count="ai_engineering_deep" data-kb-pos="P558">115</span> + 原理速查 E <span class="kb-count" data-kb-count="basics" data-kb-pos="P30">77</span> + 真实场景 S <span class="kb-count" data-kb-count="scenarios" data-kb-pos="P29">77</span> + 垂直领域 D <span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P559">90</span> = 题目总量 <span class="kb-count" data-kb-count="total" data-kb-pos="P560">700</span>；其中篇章+A 合计 <span class="kb-count" data-kb-count="chapters" data-kb-pos="P61">456</span>。</p>
+          <p>来源对照：技术栈 Q&amp;A 篇章 C <span class="kb-count" data-kb-count="chapters_core" data-kb-pos="P28">341</span> + AI 工程纵深 A <span class="kb-count" data-kb-count="ai_engineering_deep" data-kb-pos="P558">115</span> + 原理速查 E <span class="kb-count" data-kb-count="basics" data-kb-pos="P30">77</span> + 真实场景 S <span class="kb-count" data-kb-count="scenarios" data-kb-pos="P29">77</span> + 垂直领域 D <span class="kb-count" data-kb-count="domain_questions" data-kb-pos="P559">91</span> = 题目总量 <span class="kb-count" data-kb-count="total" data-kb-pos="P560">701</span>；其中篇章+A 合计 <span class="kb-count" data-kb-count="chapters" data-kb-pos="P61">456</span>。</p>
           <div class="compare-table">
             <table>
               <thead>
@@ -800,7 +804,7 @@
                 <tr>
                   <td><strong>法</strong></td>
                   <td>按什么骨架做</td>
-                  <td>M03–M07（<span class="kb-count" data-kb-count="struct.meth.theme_2" data-kb-pos="P298">50</span>；R2 另含 M12）</td>
+                  <td>M03–M07（<span class="kb-count" data-kb-count="struct.meth.theme_2" data-kb-pos="P298">51</span>；R2 另含 M12）</td>
                   <td>能画阶段/责任表</td>
                 </tr>
                 <tr>
@@ -831,7 +835,7 @@
               <tfoot>
                 <tr>
                   <td colspan="2"><strong>合计 M</strong></td>
-                  <td colspan="2"><span class="kb-count" data-kb-count="methodology_m" data-kb-pos="P85">168</span> = 道 <span class="kb-count" data-kb-count="struct.meth.meta_3" data-kb-pos="P312">29</span> + 法 <span class="kb-count" data-kb-count="struct.meth.theme_3" data-kb-pos="P313">50</span> + 术 <span class="kb-count" data-kb-count="struct.meth.appendix_3" data-kb-pos="P314">58</span> + 势 <span class="kb-count" data-kb-count="struct.meth.shi_3" data-kb-pos="P405">11</span> + 纪 <span class="kb-count" data-kb-count="struct.meth.ji_3" data-kb-pos="P972">20</span></td>
+                  <td colspan="2"><span class="kb-count" data-kb-count="methodology_m" data-kb-pos="P85">169</span> = 道 <span class="kb-count" data-kb-count="struct.meth.meta_3" data-kb-pos="P312">29</span> + 法 <span class="kb-count" data-kb-count="struct.meth.theme_3" data-kb-pos="P313">51</span> + 术 <span class="kb-count" data-kb-count="struct.meth.appendix_3" data-kb-pos="P314">58</span> + 势 <span class="kb-count" data-kb-count="struct.meth.shi_3" data-kb-pos="P405">11</span> + 纪 <span class="kb-count" data-kb-count="struct.meth.ji_3" data-kb-pos="P972">20</span></td>
                 </tr>
               </tfoot>
             </table>
@@ -868,7 +872,7 @@
                 </tr>
                 <tr>
                   <td>M04 领域风格</td>
-                  <td><span class="kb-count" data-kb-count="struct.meth.table_4" data-kb-pos="P303">3</span></td>
+                  <td><span class="kb-count" data-kb-count="struct.meth.table_4" data-kb-pos="P303">4</span></td>
                   <td>M12 Java 生态</td>
                   <td><span class="kb-count" data-kb-count="struct.meth.table_12" data-kb-pos="P311">6</span></td>
                 </tr>
@@ -926,7 +930,7 @@ flowchart TB
             </div>
             <div class="chart-caption">图 0a 全库六层（道·法·术·器·势·纪）：M 篇立道法术势纪，器由 G/K/C/E/S/A/D 承载；势横贯时机与规模（定律收口于 M15），纪沉淀研发前段流程与软技能（M16）。因果链 道→法→术→器→势→纪，器固化后由纪收口。M05.01 是法侧骨架卡，挂在 M05 组内，本图不抬成一层。</div>
           </div>
-          <p class="chart-caption" style="margin-top:0.35rem">节点计数：道 <span class="kb-count" data-kb-count="struct.meth.meta_4" data-kb-pos="P315">29</span> · 法 <span class="kb-count" data-kb-count="struct.meth.theme_4" data-kb-pos="P316">50</span> · 术 <span class="kb-count" data-kb-count="struct.meth.appendix_4" data-kb-pos="P317">58</span> · 势 11 · 纪 <span class="kb-count" data-kb-count="struct.meth.ji_4" data-kb-pos="P973">20</span>；器为无卡概念段，不计卡数。</p>
+          <p class="chart-caption" style="margin-top:0.35rem">节点计数：道 <span class="kb-count" data-kb-count="struct.meth.meta_4" data-kb-pos="P315">29</span> · 法 <span class="kb-count" data-kb-count="struct.meth.theme_4" data-kb-pos="P316">51</span> · 术 <span class="kb-count" data-kb-count="struct.meth.appendix_4" data-kb-pos="P317">58</span> · 势 11 · 纪 <span class="kb-count" data-kb-count="struct.meth.ji_4" data-kb-pos="P973">20</span>；器为无卡概念段，不计卡数。</p>
 
           <p>贯穿全库的心法可凝成八字——<strong>抽象、边界、权衡、演进</strong>。它们是递进元动作，不是并列技巧：<strong>抽象</strong>剥噪声、留决策模型；<strong>边界</strong>定职责与依赖方向；<strong>权衡</strong>在约束下写明放弃项与回退；<strong>演进</strong>在量级失配时再开循环，并把技术债记入 <a href="#M05.05">M05.05</a>。映射到主题：吞吐抽象瓶颈再拆分，可用划故障域，性能在层次链上权衡，安全与排障在演进中守底座。M05 决策、M06 运行时、M11 变更闸门、L 专篇（AI/Agent 应用开发方法论）把证据、回滚、幂等、对账、评测收成可引用条目，避免口径散落在篇章。</p>
           <p>八字与五维架构思维——<strong>全局、分类、分层、抽象、变化</strong>——同构：抽象≈全局+抽象，边界≈分类+分层，权衡≈约束下取舍，演进≈变化。读法固定为<strong>道→法→术→器，势横贯，纪收口</strong>：道给世界观，法给骨架与责任表，术给招式与调参，器给可安装门禁；势回答「现在能不能做」，纪把研发前段流程与软技能沉淀为可复用资产。高级到架构的跃迁，是能从术回溯到法与道，而不是多背几张组件图。</p>
@@ -2036,9 +2040,9 @@ flowchart TB
         <section id="m-group-04" class="dimension-section theme-fa">
           <div class="dimension-title">
             <span class="dim-number code-m">M04</span>领域与架构风格
-            <span class="dim-subtitle">法 · 工程方法 · <span class="kb-count" data-kb-count="struct.meth.group_4" data-kb-pos="P321">3</span></span>
+            <span class="dim-subtitle">法 · 工程方法 · <span class="kb-count" data-kb-count="struct.meth.group_4" data-kb-pos="P321">4</span></span>
           </div>
-          <p class="mod-lead">领域与风格仅 <span class="kb-count" data-kb-count="struct.meth.group_4" data-kb-pos="P1055">3</span> 卡，刻意不堆招式：DDD 对齐问题空间与统一语言；模式给可共享词汇；整洁/六边形/洋葱约束依赖方向。织网：落 C05/C09/C10；招式仍回各术组。</p>
+          <p class="mod-lead">领域与风格仅 <span class="kb-count" data-kb-count="struct.meth.group_4" data-kb-pos="P1055">4</span> 卡，刻意不堆招式：DDD 对齐问题空间与统一语言；模式给可共享词汇；整洁/六边形/洋葱约束依赖方向。织网：落 C05/C09/C10；招式仍回各术组。M04.04 补上业务语义控制面：ACL 把中间件挡在边界外、策略控制面把业务意图编译成中间件策略，三种模式按「能否编译/能否下沉」分类。</p>
           <p class="mod-rel">DDD 划问题空间、模式给词汇、整洁/六边形/洋葱约束依赖方向——三者共同把 M03 原则变成可落地的模块边界。落点是 C05 Spring、C10 微服务；与 M12 Java 生态心智、M02.02 边界思维构成「边界三连」。架构风格选择本质是 M01.04 取舍：在耦合/复用/演化成本间定权重。</p>
 
           <div class="content-card" id="M04.01">
@@ -2113,6 +2117,34 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"业务代码为什么要分层 / 要不要用整洁架构"，回答核心思想 + 适用前提：复杂业务值得，简单 CRUD 属于过度设计。落地口径：先写业务用例接口，再补外部适配器，依赖方向一律向内。重点讲"为什么"而非"怎么搭"。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="content-card" id="M04.04">
+            <div class="content-header">
+              <div class="content-badge code-m">M04.04</div>
+              <div class="content-question">业务语义控制面：ACL 防腐层与反向驱动中间件</div>
+            </div>
+            <div class="content-layer" data-layer="insight">
+              <div class="content-layer-title">核心洞察</div>
+              <div class="content-layer-body">
+                <p>中间件治理工具（限流、熔断、重试、事务协调、序列化）的设计出发点是<strong>通用性</strong>，接口必然抽象中立；业务语义从不中立——「转账」与「库存扣减」在技术上都表现为一次远程调用，但<strong>失败意味着什么、什么条件下可以重试、什么状态是终态</strong>截然不同。把通用治理语义直接暴露给核心业务，等于让业务去适配中间件的抽象，技术关注点渗入核心域，<strong>设计主权</strong>被外部依赖侵蚀。</p>
+                <p>应对之道是两件事，方向相反却同属一层治理外围：<strong>ACL 防腐层把中间件挡在业务边界之外</strong>（防污染），<strong>策略控制面把业务治理意图翻译成中间件可执行策略</strong>（反驱动）。前者守边界，后者握方向盘；两者合起来才是「技术归中间件、语义归业务、治理归外围」的完整形态。这不是可选优化，而是复杂系统的必要架构纪律。</p>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="principle">
+              <div class="content-layer-title">原理映射</div>
+              <div class="content-layer-body">
+                <p><strong>为什么越复杂越必要</strong>：① 变化速率差异被累积——中间件因安全补丁/集群迁移升级，业务规则因市场策略调整，耦合则任一变化触发连锁修改；② 语义污染具扩散性——外部模型调整会迫使调用链上所有业务代码同步改，跨团队跨限界上下文尤其致命；③ 治理逻辑集中管控成为刚需——重试策略、监控埋点、降级逻辑散落各处就无法审计与统一修正。ACL 不消灭复杂度，而是把复杂度<strong>约束在可管理的边界内</strong>。</p>
+                <p><strong>三层职责</strong>（与 <a href="#M04.03">M04.03</a> 依赖倒置同源）：<strong>数据面</strong>拦截调用，做语义翻译、异常转换、幂等封装、降级兜底；<strong>控制面</strong>把业务标签、优先级、租户、SLA 编译为中间件配置或策略 API；<strong>反馈面</strong>采集指标判断策略是否生效，支持灰度与回滚。业务反向驱动的是<strong>外围的策略接口</strong>，不是中间件的裸治理 API。</p>
+              </div>
+            </div>
+            <div class="content-layer" data-layer="application">
+              <div class="content-layer-title">工程表达</div>
+              <div class="content-layer-body">
+                <p><strong>三种落地模式</strong>（逐类对照见 <a href="nav-business-semantic-control-plane.html">业务语义控制面速查表</a>）：<strong>策略编译下发型</strong>——业务声明租户等级/优先级/幂等语义，控制面编译为路由规则、retry 策略、限流阈值、分片参数、授权策略，动态下发可灰度可回滚（RPC、流量治理、网关、网格、SSO、调度、DB 中间件）；<strong>外围门禁拦截型</strong>——中间件只负责投递/执行，账期状态机决定是否放行、重放审批决定死信可否重放、补偿审批决定 Cancel 是否自动执行（MQ、事务补偿、缓存降级、对账触发），这类语义不能下沉到中间件内部；<strong>结构性无法下沉型</strong>——链路追踪只能驱动采样资源分配，Nginx/Tomcat 只能作执行点，业务行为层反向控制面本就不存在，强塞只会制造策略孤岛。</p>
+                <p><strong>边界提醒</strong>：仅当外部系统与核心域存在语义差异、且其变化可能侵蚀设计时引入 ACL；若中间件接口与业务语义天然对齐且稳定性可控，强加一层翻译只会制造冗余。落地样例见 <a href="chapter-questions-domain.html#D01.07">D01.07 MQ 账期控制面</a>；成熟度梯度与逐类边界见速查表横向总结。</p>
               </div>
             </div>
           </div>
