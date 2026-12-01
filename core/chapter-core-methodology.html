@@ -1381,6 +1381,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「如何设计高可用」时，不止答冗余与熔断，要补「让系统从故障中变强」：定期混沌演练、blameless 复盘、用错误预算当可靠性闸门。避免把系统养成「从未出过事所以脆弱」的温室——零事故可能只是没被检验。</p>
+                <p><strong>可量化判据：</strong>把「越挫越强」落成可验收的机制——每次事故必须产出至少一条能阻断同类故障的自动化门禁或演练用例，而非仅填坑。 <strong>反例：</strong>把「零事故」当健康指标的系统往往最脆弱——从未被检验的冗余在真实故障时才暴露失效，反脆弱要求主动、小剂量、可控地暴露于波动。</p>
               </div>
             </div>
           </div>
@@ -1406,6 +1407,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「加机器为啥没线性提速」时，用阿姆达尔回「有串行临界区/锁」；被问「CPU 才 70% 就开始排队」时，用 Kingman 回「利用率高+请求方差大→等待非线性上升，需限流/降方差/留余量」。把定律当解释框架而非背公式。</p>
+                <p><strong>可量化判据：</strong>优化前先测串行比例与请求方差——阿姆达尔回答「加速上限在哪」，Kingman 回答「为何 CPU 未满就已排队」，据实测选择降串行、扩规模或控利用率。 <strong>反例：</strong>不看串行比例就加机器，或不控方差就上调限流阈值；前者撞上阿姆达尔上限，后者在 ρ→1 时让等待时间非线性爆炸。</p>
               </div>
             </div>
           </div>
@@ -1431,6 +1433,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「框架怎么设计才灵活」时，答「机制下沉、策略上浮」：稳定能力做内核，变化规则走插件/配置/DSL。被问「告警这么多还漏事」时，答「多样性不足，单维监控压不住系统复杂性，需多信号交叉(指标/日志/链路)」。</p>
+                <p><strong>可量化判据：</strong>控制系统的响应手段数须覆盖被控系统的失效模式数——多信号交叉（指标 / 日志 / 链路）能识别单一维度看不到的故障，机制层提供足够原语让策略自组合。 <strong>反例：</strong>用一条统一网关规则压住千面流量，或框架只给死配置不给 SPI——前者多样性不足必漏判，后者策略变动就要改内核。</p>
               </div>
             </div>
           </div>
@@ -1456,6 +1459,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「怎么优化性能」时，先讲局部性而非直接甩缓存：把热点数据放回上层(缓存/内存/本地)，把相邻访问批量(预读/批处理)，避免跨层抖动。挂术层 M10.04 讲具体实现，道层只立「近则快」这一不变量。</p>
+                <p><strong>可量化判据：</strong>性能优化先画存储层级图，标注热点数据与相邻访问的位置，把热点往 CPU 缓存 / 内存推、把随机访问改顺序批量，再谈具体中间件。 <strong>反例：</strong>不分析访问模式就上缓存，热点没命中却付出一致性代价；或跨层反复抖动（本地→Redis→DB 来回），违背「近则快」这一不变量。</p>
               </div>
             </div>
           </div>
@@ -1481,6 +1485,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「上 X 框架是不是更简单了」时，答「只是把复杂度从你的代码移到框架与运维」，再估转移后的总账(学习成本、调试黑盒、升级负担)。架构评审时问「这个复杂度被消灭了，还是被藏到哪了、谁在付」。</p>
+                <p><strong>可量化判据：</strong>任何「简化」方案评审时回答三问——复杂度从哪移走、移到哪、谁付账（学习成本 / 调试黑盒 / 运维负担）；总账为负才叫真简化。 <strong>反例：</strong>为「简化」引入框架却没算转移后的总账，结果代码变短、排障变难、升级被绑定——复杂度只是从明处搬到暗处。</p>
               </div>
             </div>
           </div>
@@ -1506,6 +1511,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「为什么老系统越来越难改」时，答「熵增，没人持续付治理能量」；被问「怎么防止」时，答「把熵减做成常态：每迭代留 10–20% 还债配额、CI 卡复杂度/覆盖率、定期架构审视」。治理是持续能量注入，不是一次性大重构。</p>
+                <p><strong>可量化判据：</strong>把熵减做成常态——每个迭代预留 10–20% 还债配额，CI 卡复杂度与测试覆盖率，定期删除死代码；治理是持续能量注入而非一次性大重构。 <strong>反例：</strong>长期只加不改、告警被习惯性忽略、临时分支久不合并——有序度持续下降，最终退化成无人敢动的大泥球。</p>
               </div>
             </div>
           </div>
@@ -1747,6 +1753,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"新人什么都敢改 / 估算过度自信"——用评审门禁、灰度发布、快速回滚兜住；自己也要定期请人挑战方案、做 retrospective。警惕拿"感觉能行"替代证据；认知谦逊是架构师可持续决策的地基。</p>
+                <p><strong>可量化判据：</strong>用评审门禁、自动化测试、灰度发布与快速回滚兜住个体认知偏差；重大决策主动请人挑战，并记录「哪些假设未被验证」。 <strong>反例：</strong>用「感觉能行」替代证据、资深者陷入熟练盲区忽略边界条件——自信与正确率脱钩，越有经验越可能跳过验证。</p>
               </div>
             </div>
           </div>
@@ -1772,6 +1779,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>面对故障 / 烂代码，先问"当时为什么这样写"（约束 / 历史 / 认知负荷），而非归咎个人。减少内耗、提升团队可持续性；复盘产出"防再发的机制"而非"背锅名单"。</p>
+                <p><strong>可量化判据：</strong>故障复盘先问「当时为什么这样写」（约束 / 历史 / 认知负荷），产出必须是防再发的机制而非背锅名单；恶意归因须有证据。 <strong>反例：</strong>默认恶意、追责优先——信息迅速消失，系统问题永远修不到，团队下次更倾向于隐瞒。</p>
               </div>
             </div>
           </div>
@@ -1797,6 +1805,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问排期——给区间而非死日期，预留缓冲，用燃尽图 / 里程碑滚动修正；承诺前先拆最小可交付（MVP），让"未知"尽早暴露而不是堆到末尾。</p>
+                <p><strong>可量化判据：</strong>排期给区间而非死日期，用历史 lead time 分位数校准，先拆最小可交付让未知尽早暴露，滚动修正缓冲。 <strong>反例：</strong>为对抗乐观而拍更长的死日期——膨胀的工作会填满可用时间（帕金森），未知仍在末尾集中爆发。</p>
               </div>
             </div>
           </div>
@@ -1822,6 +1831,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"为啥迭代老延期"——用时间盒 + WIP 上限 + 小批交付；把"打磨完美"换成"先跑通再迭代"；节奏比一次性完美更重要，延期项目靠加人只会更延（见 <a href="#M02.08">M02.08 规模律</a>）。</p>
+                <p><strong>可量化判据：</strong>用时间盒 + WIP 上限 + 小批交付制造节奏，明确定义「够用」的验收线，避免边角打磨吞噬核心交付。 <strong>反例：</strong>排期过松、无 WIP 限制，让工作膨胀填满时间；延期项目继续加人只会更延（见 M02.08 规模律）。</p>
               </div>
             </div>
           </div>
@@ -1847,6 +1857,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>code review 与方案讨论中对事不对人，用"建议 / 质疑"而非"你错了"；文化问题早建护栏（评审礼仪、冲突升级路径），它决定团队能走多远。</p>
+                <p><strong>可量化判据：</strong>评审礼仪与冲突升级路径要显式成文——意见用「建议 / 质疑」而非「你错了」，冲突有一级级升级到裁决人的明确通道。 <strong>反例：</strong>把压力转成羞辱、在公开评审里人身化批评——短期似乎推进了改动，长期摧毁协作，再好的架构也会被内耗拖垮。</p>
               </div>
             </div>
           </div>
@@ -1906,6 +1917,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"你写代码最重要的原则"，第一句回答"简单清晰优先，单一职责，高内聚低耦合，防御式编程，考虑异常与失败，便于测试和维护"。追问时用两个自检：改动是否只影响一处、新人能否秒懂。答案朴素但几乎覆盖所有代码质量的根因。</p>
+                <p><strong>可量化判据：</strong>改动后自检两问——是否只影响一处、新人能否秒懂；DRY 只在合并真正相同的知识时使用，不同业务概念即使代码相似也不合并。 <strong>反例：</strong>强行合并不相关业务变成大泥球，或为假想未来提前实现大量抽象（YAGNI 违反）——过度精巧的实现是线上 bug 的高发区。</p>
               </div>
             </div>
           </div>
@@ -1932,6 +1944,7 @@ flowchart TB
               <div class="content-layer-body">
                 <p>被问"怎么提高可维护性"，先答"高内聚低耦合 + 关注点分离"，举例：支付与日志胶水分开、校验与业务分开、状态与数据层分开。追问时用"变更影响面"自检是否达标——改一处是否牵一发动全身。</p>
                 <p>道层信念见 <a href="#M02.02">M02.02 边界思维（高内聚低耦合）</a>——同一件事的跨层参见，不重复展开。</p>
+                <p><strong>可量化判据：</strong>用「变更影响面」自检——改一处是否牵一发动全身；业务、缓存、消息、存储、校验应能各自独立变更而不互相牵连。 <strong>反例：</strong>改 A 必动 B/C/D 的脆弱系统，或依赖成环——关注点混杂，任何局部改动都变成全局回归测试。</p>
               </div>
             </div>
           </div>
@@ -1957,6 +1970,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>API 入参严格校验、出错明确拒绝（4xx）；出参严格符合契约。现代实践更强调"明确拒绝非法输入"而非无脑宽容——非法输入进监控告警而非静默吞掉；宽容只到"能容错但不纵容"为止。</p>
+                <p><strong>可量化判据：</strong>入参严格校验、非法输入明确 4xx 拒绝并进监控，出参严格符合契约；宽容解析仅到「能容错但不纵容」，且必须可观测。 <strong>反例：</strong>无脑宽容静默吞错——发送方的错误被掩盖，问题在下游以更隐蔽的形式爆发，排障成本外溢。</p>
               </div>
             </div>
           </div>
@@ -1982,6 +1996,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被要求删 / 改一段陌生代码——先追 commit / 文档 / 原作者问"为什么存在"；用特性开关或绞杀者模式渐进替换，而非大刀阔斧一次性重写；改动前写清动机与回滚方案。</p>
+                <p><strong>可量化判据：</strong>删除陌生代码前先追 commit / 文档 / 问原作者弄清「为何存在」，用特性开关或绞杀者模式渐进替换，并写回滚方案。 <strong>反例：</strong>把看似多余的校验 / 兼容分支当垃圾顺手清理——它往往是事故或合规买来的约束，盲目清理把旧伤变成新故障。</p>
               </div>
             </div>
           </div>
@@ -2007,6 +2022,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>做优化必配监控 + 回归测试兜住隐性退化；用 A/B 或影子流量验证收益真实；拒绝单点指标美化（指标成目标即失效，见 <a href="#M01.10">M01.10 度量异化</a>）。</p>
+                <p><strong>可量化判据：</strong>每项优化配监控 + 回归测试，用 A/B 或影子流量验证真实收益；评审必问「恶化转移到哪一层、谁付账」。 <strong>反例：</strong>只看单点指标美化——缓存换延迟却抬一致性风险、抽象降样板却抬认知负担，指标成目标即失效（M01.10 度量异化）。</p>
               </div>
             </div>
           </div>
@@ -2091,6 +2107,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"讲一个你用过的设计模式"，不要只报名字，给"遇到什么问题→为什么选它→代价是什么"三段式。追问重构经验，强调"小步 + 测试保护 + 每次只改一处并提交"。能讲清模式的代价，说明你真的用过而非背题。</p>
+                <p><strong>可量化判据：</strong>讲模式要给「遇到什么问题→为什么选它→代价是什么」三段式；重构坚持小步 + 测试保护 + 每次只改一处并提交。 <strong>反例：</strong>只报模式名字、说不出代价，是背书而非用过；大爆炸式重构无测试护网，改完即回归。</p>
               </div>
             </div>
           </div>
@@ -2224,6 +2241,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"你如何做架构决策 / 怎么积累架构经验"，用 ADR 范式作答：每个选型写一张决策卡，记录备选方案、取舍与结果复盘。追问时给一张卡片示例。这体现你决策有纪律、经验可沉淀，而不是凭感觉拍板。</p>
+                <p><strong>可量化判据：</strong>一张 ADR 写清背景、决策、取舍、结果四段，并记录至少一个被否决的备选方案及否决原因；半年后能回答「为何这样设计、什么条件下重开」。 <strong>反例：</strong>决策只留在会议纪要或个人记忆里，后人看到的是既定事实而非可回溯的判断依据，重复踩同一个已被否决的坑。</p>
               </div>
             </div>
           </div>
@@ -2249,6 +2267,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"如何保证质量"，回答测试分层（单测/集成/契约/E2E）+ CI 门禁 + 小步提交 + 代码评审。追问时说明"可测性差通常反映依赖设计差"，可用来反驳"没空写测试"。别把 TDD 说成宗教，说成工程纪律。</p>
+                <p><strong>可量化判据：</strong>测试分层比例（多单元 / 精集成 / 少 E2E）写进方案，可测性差时先改依赖设计而非补更多断言；质量门禁跑在 CI 而非靠人记。 <strong>反例：</strong>把 TDD 当宗教、为覆盖率写无断言的测试，或拿「没空写测试」当借口——可测性差通常正是依赖设计差的信号。</p>
               </div>
             </div>
           </div>
@@ -2361,6 +2380,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"这个变更要不要评审"，先判可逆性：不可逆→设计回滚预案 + 双人评审；可逆→自动化流水线 + 快速试错。实例：可逆化优先用特性开关/双写；DDL 用在线变更降低锁定风险，但删列/改类型等仍属 Type1，须可回退脚本与兼容窗，不能假定「在线」即「可逆」。</p>
+                <p><strong>可量化判据：</strong>变更评审先判可逆性——不可逆（删库 / 破坏性契约）必须双人评审 + 回滚预案 + 兼容窗；可逆（开关 / 灰度 / 双写）走自动化快速试错。 <strong>反例：</strong>把所有变更都当 Type1 拖慢节奏，或把 DDL 当成「在线所以可逆」——删列 / 改类型仍不可逆，缺回退脚本就是埋雷。</p>
               </div>
             </div>
           </div>
@@ -2386,6 +2406,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"线上事故怎么处理"，按 接警→IC 指挥→止损→无责复盘→改进闭环 作答；强调改进项要能复验（压测 / 演练），忌写"加强监控"这类虚项。</p>
+                <p><strong>可量化判据：</strong>每条改进项写成「检测信号 + 阻断动作 + 验收方式」三元组，带 owner 与期限，下次同类演练时复验机制是否真的生效。 <strong>反例：</strong>复盘只写「加强监控」「提高意识」——没有可验证手段，改进项无法闭环，同类事故必然复发。</p>
               </div>
             </div>
           </div>
@@ -2411,6 +2432,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「SLO 怎么真正用起来」：定 SLO → 算预算 → 发布节奏跟预算 → 耗尽止损；闸门执行挂 <a href="#M11.01">M11.01</a>，度量细节挂 <a href="#M09.12">M09.12</a>。没有政策的 SLO 只是看板装饰。</p>
+                <p><strong>可量化判据：</strong>错误预算耗尽触发明确的组织动作——冻结功能发布、转投可靠性，谁能烧预算、耗尽停什么写进政策而非口头追责。 <strong>反例：</strong>SLO 只做看板装饰，反复踩线却只口头说「小心点」——预算没有政策约束力，可靠性投入永远让位给功能进度。</p>
               </div>
             </div>
           </div>
@@ -2568,6 +2590,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「怎么排期」，按 分层→打分→MVP 切片→增量验证 作答；展示一张含非功能的评分表，而不是只排功能列表。</p>
+                <p><strong>可量化判据：</strong>需求排序用同一公式说话（如 RICE = Reach×Impact×Confidence÷Effort），质量属性需求以「不做时的事故成本」进入 Impact，避免只算业务故事点。 <strong>反例：</strong>凭「我觉得重要」排期，把可靠性与演进成本排除在分母外——短期交付好看，长期被技术债与事故反噬。</p>
               </div>
             </div>
           </div>
@@ -2593,6 +2616,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「怎么设计测试」，按 分层比例→契约边界→数据策略→性能预算→门禁时长 作答；强调 E2E 失败要能归因到层，而不是「再跑一遍绿了」。</p>
+                <p><strong>可量化判据：</strong>测试形状写明分层比例、契约边界、数据隔离策略与 PR 门禁时长；E2E 失败要能归因到具体层，而不是「再跑一遍绿了」。 <strong>反例：</strong>堆数量而非分层，E2E 又多又慢又脆，失败无法定位——反馈延迟拖垮迭代节奏，团队开始绕过门禁。</p>
               </div>
             </div>
           </div>
@@ -2618,6 +2642,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「成本怎么控」，给出单位经济公式示例（如 每千次 API 成本=（计算+存储+出口）/调用量），再谈闲置识别；优化项进迭代看板，有 owner 与验收指标。</p>
+                <p><strong>可量化判据：</strong>用单位经济公式找闲置（如每千次 API 成本 =（计算 + 存储 + 出口）÷ 调用量），归因到服务与团队，优化项进迭代看板带 owner 与验收指标。 <strong>反例：</strong>只看月度账单不分摊，或只喊「节省成本」砍错骨头——为 SLA 常开两倍机器、弹性伸缩从不进复盘，成本结构始终不透明。</p>
               </div>
             </div>
           </div>
@@ -2643,6 +2668,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「团队怎么切」，按业务流选流对齐，把构建/观测/发布收成平台产品；复杂算法/支付内核可进子系统队。平台 KPI 是「自助成功率与等待时间」，不是「工单关闭数」。</p>
+                <p><strong>可量化判据：</strong>平台 KPI 取「自助成功率与等待时间」，而非工单关闭数；每个公共能力有版本承诺与 SLA，否则不算平台产品。 <strong>反例：</strong>没有版本承诺的「公共库」让各团队被迫等待升级，平台反而变成新的瓶颈墙——拓扑选错，流对齐的收益被抵消。</p>
               </div>
             </div>
           </div>
@@ -2669,6 +2695,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「架构怎么评」，按 质量场景表→权衡/敏感点→风险主题→ADR 作答；当场写一条带数字的场景，拒绝「系统要高可用」式空话。</p>
+                <p><strong>可量化判据：</strong>质量场景写成「刺激→环境→响应→度量」四段并带数字（如机房断电 / 双活 / 5 分钟切流 / RTO≤5min 且零丢失），敏感点收进 ADR。 <strong>反例：</strong>评审只说「系统要高可用」——没有数字的场景无法暴露权衡点，评估会开完无落痕，取舍隐身。</p>
               </div>
             </div>
           </div>
@@ -2694,6 +2721,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「老系统怎么换」，按 facade→逐能力切流→数据四步→下线 作答；强调「禁止绕过 facade 的暗链」与每能力独立回退开关。</p>
+                <p><strong>可量化判据：</strong>迁移按 facade 引流→按能力切片→数据四步→旧模块退役推进，每能力独立回退开关，双写窗口靠对账数据验证。 <strong>反例：</strong>大爆炸重写、隐藏调用绕过 facade、双写不一致靠「感觉」判断——风险在切换当天集中爆发且无法逐步回退。</p>
               </div>
             </div>
           </div>
@@ -2719,6 +2747,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「怎么演进不伤客户」，按 兼容承诺→semver→弃用公告与双轨→契约测门禁→关旧 作答；PATCH/MINOR 不得破坏已发布契约。</p>
+                <p><strong>可量化判据：</strong>API / 事件 / 数据 / 配置四处都有兼容承诺，破坏性变更走 MAJOR + 弃用窗口（至少一个发布周期，按消费者数加长）+ 消费者契约测试。 <strong>反例：</strong>PATCH / MINOR 偷改已发布契约，或强推升级日不给双轨窗口——被依赖的行为即契约（Hyrum），破坏即伤客户。</p>
               </div>
             </div>
           </div>
@@ -2744,6 +2773,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「怎么提升交付」，按 流水线→部署/发布解耦→DORA 度量→错误预算联动 作答；避免把「站会」当成 DevOps 全部。</p>
+                <p><strong>可量化判据：</strong>用 DORA 四指标（前置时间、部署频率、变更失败率、恢复时间）度量效能，并与错误预算联动决定可靠性投入；部署与发布必须解耦。 <strong>反例：</strong>把「开站会」当 DevOps 全部，部署即发布无开关兜底——变更失败率与恢复时间失控，快反而变成不稳。</p>
               </div>
             </div>
           </div>
@@ -2769,6 +2799,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问「质量怎么保障」，按 左移三线→PR 门禁清单→与 ATAM 质量属性对照 作答；门禁失败必须可归因到文件/用例，而不是红一片。</p>
+                <p><strong>可量化判据：</strong>PR 门禁分三线（静态与单测 / 依赖与密钥扫描 / 关键路径契约与冒烟），快且可行动，失败可归因到具体文件与用例。 <strong>反例：</strong>门禁超时、抖动失败逼人绕过，或失败「红一片」无法归因——速度是质量策略的一部分，慢门禁等于没有门禁。</p>
               </div>
             </div>
           </div>
@@ -2794,6 +2825,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"技术怎么治理"，按 标准规范→架构评审(ADR)→度量看板→平台固化 作答；强调委员会审"大决策"而非 micromanage。</p>
+                <p><strong>可量化判据：</strong>治理四步——标准规范→ADR 评审→度量看板→平台固化；规范沉淀进平台成为「默认正确」，委员会只审大决策不 micromanage。 <strong>反例：</strong>靠英雄主义与口头约定维持规模，规范散落在个人经验里——人一流动，治理就归零，好实践无法复制。</p>
               </div>
             </div>
           </div>
@@ -2880,6 +2912,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"怎么防一个服务拖垮其他服务"，答线程池/信号量隔离 + 限流熔断 + 依赖超时。追问时给实例：某下游变慢导致上游线程池耗尽、请求全排队——用独立线程池与熔断把影响圈在局部。能画出"隔离边界"就是答案。</p>
+                <p><strong>可量化判据：</strong>隔离设计要能画出爆炸边界：哪些线程池 / 信号量 / 容器是独立资源池，限流熔断作用在哪一层，故障时被限制在多大范围。 <strong>反例：</strong>无界队列与共享线程池是隔离天敌——一个下游变慢耗尽上游线程池，请求全排队，雪崩扩散到无关业务。</p>
               </div>
             </div>
           </div>
@@ -2905,6 +2938,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"水平扩容为什么难"，大多结于"有状态"：Web 层 session 存本地就无法多实例。答"无状态优先 + 状态外置"给出解法；追问时点明缓存与 DB 才是状态真正的归属地。这是高并发扩容题的标准开篇。</p>
+                <p><strong>可量化判据：</strong>扩容前先问「有状态还是无状态」：Session 外置 Redis、配置外置、不可变对象优先，实例可任意加减且重启无副作用。 <strong>反例：</strong>Web 层 session 存本地就无法多实例，重启丢状态——水平扩容的困难几乎都结在可变状态上。</p>
               </div>
             </div>
           </div>
@@ -2930,6 +2964,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"如何划分服务依赖 / 要不要拆库"，以数据归属与访问边界作答：先画数据流与数据模型再谈接口。追问时给反例："两个服务共享同一张表是典型坏味道"。数据优先是区分"架构师思路"与"堆接口"的分水岭。</p>
+                <p><strong>可量化判据：</strong>服务边界以数据归属划分：谁的数据谁写，先画数据流与数据模型再写接口，跨服务只经 API 或事件协作。 <strong>反例：</strong>两个服务共享同一张表是典型坏味道——故障、升级、扩容全部耦合，数据模型一乱接口再多是堆砌。</p>
               </div>
             </div>
           </div>
@@ -3078,6 +3113,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"安全怎么落地"，按 STRIDE 建模→左移门禁(SAST/DAST/依赖)→SBOM + 漏洞 SLA→与安全总则(M06.10) 对照 作答；强调威胁建模在 design 阶段做，不是 code 完成后补。</p>
+                <p><strong>可量化判据：</strong>威胁建模在 design 阶段用 STRIDE 枚举，左移门禁（SAST / DAST / 依赖扫描）在 PR 拦截，SBOM 让依赖风险可见并按 SLA 分级修复。 <strong>反例：</strong>上线前才扫一遍安全、code 完成后补威胁建模——结构性信任问题已无法靠扫描发现，修复成本陡增。</p>
               </div>
             </div>
           </div>
@@ -3290,6 +3326,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"如何扩容"时，先问"有状态还是无状态"——无状态直接加机器+负载均衡，有状态先拆状态（Session 外置到 Redis）再扩容。这个反问本身就是架构思维的体现。</p>
+                <p><strong>可量化判据：</strong>扩容先判有状态 / 无状态：无状态直接加机器 + 负载均衡；有状态先拆状态（Session 外置）再扩容，配合读写分离 / 分库分表。 <strong>反例：</strong>以为「加副本」能解决数据库写入瓶颈——数据层不能简单加副本，写入竞争仍在，瓶颈从应用层转移到数据层。</p>
               </div>
             </div>
           </div>
@@ -3337,6 +3374,7 @@ flowchart TB
                 <p>被问"线程池满了怎么办"时，回答"拒绝策略是背压设计，不是异常。CallerRunsPolicy 让调用者线程执行，自然降低上游投递速率；AbortPolicy 快速失败，让上游感知过载。关键是不要用无界队列——那是把雪崩从下游转移到上游内存"。</p>
 
                 <p>响应式背压契约（prefetch / onBackpressure* / 半响应式零容忍）见 <a href="#M08.07">M08.07</a>；本卡管线程池拒绝与有界队列的工程背压。</p>
+                <p><strong>可量化判据：</strong>背压要有界：线程池用有界队列 + 明确拒绝策略（AbortPolicy 快速失败 / CallerRunsPolicy 降上游速率），响应式用 credit-based prefetch。 <strong>反例：</strong>用无界队列「缓一缓」——那不是缓解而是把延迟失败与 OOM 从下游搬到上游内存，最终全局雪崩。</p>
               </div>
             </div>
           </div>
@@ -3929,6 +3967,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"缓存和 DB 不一致怎么办"时，回答"这是最终一致性的工程实现——先更新 DB 再删缓存，配合延迟双删解决主从延迟。如果需要强一致则用 Write-Through 模式，但写入延迟会增加 2-3 倍"。</p>
+                <p><strong>可量化判据：</strong>最终一致性要写清收敛手段与窗口：读修复 / 反熵 / 向量时钟 / CRDT，缓存一致性用「先更新 DB 再删缓存 + 延迟双删」容忍秒级窗口。 <strong>反例：</strong>把「最终一致」当成「不管」——没有收敛机制与不一致窗口的量化，数据将永久分叉且无人察觉。</p>
               </div>
             </div>
           </div>
@@ -4252,6 +4291,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"为什么不用 MySQL 做分析"时，回答"行存在聚合时要扫全行（100 列读 5 列浪费 95 列 IO），列存只读所需列+高压缩率，10-100 倍差距。MySQL 适合 OLTP 点查事务，ClickHouse 适合 OLAP 聚合分析"。</p>
+                <p><strong>可量化判据：</strong>选型按负载定：事务 + 点查 → B+Tree，分析聚合 → 列存，海量写入 → LSM-Tree；本质是选择优化哪种局部性。 <strong>反例：</strong>用 MySQL 做分析（100 列读 5 列浪费 95 列 IO），或拿列存做点查事务——没有万能引擎，错配代价 10–100 倍。</p>
               </div>
             </div>
           </div>
@@ -4278,6 +4318,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"为什么用 Redis"时，回答"空间换时间——用内存空间换磁盘 IO 时间，代价是内存成本和一致性。但如果场景是全表扫描的 OLAP，缓存命中率低，不如用列存+并行扫描"。</p>
+                <p><strong>可量化判据：</strong>取舍要分场景：OLTP 热点少、缓存有效，用空间换时间；OLAP 宽表扫描多、行级缓存命中低，用高压缩 + 只读所需列 + 并行扫盘。 <strong>反例：</strong>把所有场景都套「空间换时间」——在 OLAP 全表扫描上堆行级缓存，命中率低且付出一致性代价，不如列存并行扫描。</p>
               </div>
             </div>
           </div>
@@ -4308,6 +4349,7 @@ flowchart TB
               <div class="content-layer-body">
                 <p>被问到"系统 RT 突然升高怎么排查"时，按五步推进——"第一步 Arthas 看火焰图定位热点方法，不要猜。假设是 DB 慢查询，实验加索引/缓存，验证 RT 下降，回归确保不影响写入"。</p>
                 <p>总骨架见 <a href="#M05.01">M05.01 事前-事中-事后</a>。</p>
+                <p><strong>可量化判据：</strong>优化走五步闭环：profiling 定位 → 假设瓶颈层 → 单步实验 → 指标验证 → 回归无副作用；每步留前后对比数据。 <strong>反例：</strong>不测量就优化、优化后不回归——缓存减少 DB 压力却抬高 GC 压力，盲改只是把瓶颈搬到别处。</p>
               </div>
             </div>
           </div>
@@ -4499,6 +4541,7 @@ flowchart TB
               <div class="content-layer-body">
                 <p>被问"线上 OOM 或 GC 问题"，按"现象→堆转储/GC 日志→定位→调参或改码→验证"作答；追问时展示对类加载与元空间/堆的分层理解。强调 JVM 调优一定以数据（JFR/JMC）驱动，不靠猜。</p>
                 <p>成对卡见 <a href="#M12.04">M12.04 JVM 落区归因与容器预算</a>：先分诊 OOM vs OOMKilled，再把堆/元空间预算映射 cgroup；先证据链（JFR/heap dump）再改 <code>-Xmx</code>。</p>
+                <p><strong>可量化判据：</strong>JVM 调优以数据驱动：先看 GC 日志 / 堆转储 / JFR 定位，再调 -Xmx 与 GC 参数；代码层避免过度创建、超大对象、无界缓存。 <strong>反例：</strong>凭感觉调大 -Xmx、不区分 OOM 与 OOMKilled 就改堆预算——未先建立证据链，调参只会掩盖问题或推迟爆发。</p>
               </div>
             </div>
           </div>
@@ -4544,6 +4587,7 @@ flowchart TB
               <div class="content-layer-body">
                 <p>被问"为什么 Spring 事务失效"，从代理机制（自调用、非 public 方法、异常被吞）作答；被问"列表查询慢"，答 N+1→使用批量抓取或联查。体现你对框架机制与底层 SQL 语义都懂，而非只会用注解。</p>
                 <p>成对卡见 <a href="#M12.06">M12.06 Spring 代理边界与配置契约</a>：代理边界决定事务是否生效；配置即契约；启动失败即失败——条件装配必须可解释，半初始化不接流量。</p>
+                <p><strong>可量化判据：</strong>Spring 问题从机制答：事务失效查代理边界（自调用 / 非 public / 异常被吞），列表慢查 N+1 用批量抓取或联查，配置条件装配须可解释。 <strong>反例：</strong>只会用注解不懂代理与 SQL 语义——事务静默失效、启动半初始化接流量，问题定位停在框架表面。</p>
               </div>
             </div>
           </div>
@@ -4742,6 +4786,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>被问"线上 CPU 100% 怎么办"时，第一句"先止血——扩容/限流保业务，同时 jstack dump 线程保留现场。然后离线分析 dump 找死循环/GC 频繁的原因。不要在生产环境直接 debug"。</p>
+                <p><strong>可量化判据：</strong>止血按故障类型选路：变更引入→回滚，过载→降级 / 限流 / 扩容，机房 / 依赖域→切流量；先保留现场快照再离线分析。 <strong>反例：</strong>把「切流量」固定排末位当普适全序，或在故障现场 debug——每多一分钟排查，MTTR 与用户影响就多一分钟。</p>
               </div>
             </div>
           </div>
@@ -4876,6 +4921,7 @@ flowchart TB
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
                 <p>描述复盘流程时，给出 5Whys 示例——"为什么超时？→GC 停顿 3s →为什么 GC 停顿？→FullGC →为什么 FullGC？→老年代空间耗尽 →为什么耗尽？→未分页一次加载 10 万条导致大对象晋升高频填满老年代 →根因：代码缺陷 + Code Review 缺失。改进：加分页 + Review checklist + 大对象告警"。</p>
+                <p><strong>可量化判据：</strong>5Whys 追问到可改进的系统 / 流程 / 自动化缺陷，假设当时人在其信息下做了最佳决策，根因不停留在「人为失误」。 <strong>反例：</strong>追问停在表面或归因个人——复盘变追责，真正可修复的流程缺陷被掩盖，同类故障必然复发。</p>
               </div>
             </div>
           </div>
@@ -4902,6 +4948,7 @@ flowchart TB
               <div class="content-layer-body">
                 <p>被问到"讲一次你处理的线上故障"时，按完整时间线讲述——"告警触发（Prometheus P99 延迟告警）→ 3 分钟响应 → 5 分钟止血（回滚上一次发布）→ 保留 jstack → 离线分析定位死锁 → 24h 内复盘文档 → 改进项（加锁顺序规范+静态检查+混沌演练验证）。MTTR 15 分钟"。</p>
                 <p>总骨架见 <a href="#M05.01">M05.01 事前-事中-事后</a>。</p>
+                <p><strong>可量化判据：</strong>故障处理按时间线留痕：MTTD / MTTR 量化，24h 内出复盘文档，改进项带负责人 + 截止日，最后用混沌演练验证。 <strong>反例：</strong>环节无时间要求与产出物、改进项无 owner——不同的人处理同一故障得出不同质量，经验无法沉淀为可重复流程。</p>
               </div>
             </div>
           </div>
@@ -4929,23 +4976,24 @@ flowchart TB
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">
-                <p>在线社区约 90% 潜水、9% 偶尔贡献、1% 持续创造；长尾沉默是常态而非异常。</p>
-                <p>该律与梅特卡夫/里德（M15.04/M15.07）同源：价值在头部少数节点，但成本与风险散在长尾；长尾沉默是系统常态，不是缺陷信号。</p>
-              </div>
+              <div class="content-layer-body"><p>在线社区约 90% 潜水、9% 偶尔贡献、1% 持续创造，这是参与度的幂律分布，而非异常。该律与梅特卡夫（M15.04）、里德定律（M15.07）同源：价值集中在头部少数节点，成本与风险却散在长尾。<strong>关键边界是工具摩擦</strong>——贡献路径每多一步，1% 的池子就缩小一圈。把"长尾沉默"误判为"无需求"是常见错误：沉默用户仍是价值网络的消费者与潜在转化者，只是不主动发声。</p></div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
               <div class="content-layer-body">
-                <p>价值由少数高频贡献者驱动；多数用户是被动消费者，其“不反馈”不等于“无需求”。</p>
-                <p>对应 M01.02 稳态——「无反馈」不等于「无状态」；用抽样与埋点推断长尾，而非等长尾主动发声。</p>
+                <p>贡献意愿 ≈ 可见回报 ×（1 / 贡献摩擦）。头部贡献者获得声望、影响力与工具红利，形成正反馈；长尾因看不到回报停留在消费态。可观察信号是<strong>贡献集中度与新人留存率</strong>：若头部占比持续超过 80%、新贡献者 30 天留存低于 10%，说明参与通道已关闭，而非社区不活跃。<a href="#M01.02">稳态反馈</a>要求区分「无反馈」与「无状态」——用抽样与埋点推断长尾，不等待主动发声。</p>
               </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>监控/告警/内部工具要让那 1% 的建设者极低摩擦地贡献；关键决策不能等长尾自发提需求，靠主动访谈与埋点推断；平台冷启动优先服务好前 1%。</p>
-                <p>内部平台把那 1% 建设者当核心用户做需求访谈与贡献激励；告警降噪让 1% 不被噪音淹没；社区/文档冷启动靠种子用户而非广撒网。对照 G02 可观测的「信号 vs 噪音」。</p>
+                <p>平台与内部工具按「降低 1% 建设者的贡献摩擦」设计：</p>
+                <ul>
+                  <li><strong>贡献路径</strong>：从产生想法到提交内容的步骤压到 3 步以内，提供模板与 CLI。</li>
+                  <li><strong>降噪</strong>：告警与通知按人分组，避免 1% 被噪音淹没（对照 G02 可观测的「信号 vs 噪音」）。</li>
+                  <li><strong>冷启动</strong>：靠种子用户而非广撒网，先服务好前 1% 再扩圈。</li>
+                </ul>
+                <p>判定句：能说出当前 1% 是谁、贡献摩擦卡在哪一步、本月新增贡献者留存多少，才叫参与度受控。反模式：用全员 KPI 摊派贡献，会直接摧毁头部动机。</p>
               </div>
             </div>
           </div>
@@ -4957,23 +5005,22 @@ flowchart TB
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">
-                <p>人能维持稳定社会关系的数量约 150，超出则靠制度而非信任维系。</p>
-                <p>150 是认知半径的近似上限；超出后信任让位于流程、文档与契约——这是康威定律（M01.09）的组织前提。</p>
-              </div>
+              <div class="content-layer-body"><p>人能维持稳定社会关系的数量约 150（邓巴数），超出后信任让位于流程、文档与契约。这是组织设计的认知半径上限，也是康威定律（M01.09）的组织前提。工程含义：当团队逼近或超过 150 人，信息辐射不再靠人与人之间的自然沟通，必须靠制度化接口；此时若仍用「大家多沟通」作协作机制，沟通成本会呈超线性上升。</p></div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>组织/团队的认知半径有限；系统边界应贴合团队边界（康威定律）。</p>
-                <p>系统边界应贴合团队边界：单团队规模参考邓巴数（约 150 人）；单服务认知负载另用接口面/变更频率约束；超大单体团队必然靠层层审批补信任缺口，反而拖慢。</p>
-              </div>
+              <div class="content-layer-body"><p>信任是低成本协作机制，但依赖熟人网络的带宽上限。超过认知半径后，协作必须外化为契约、文档与门禁——代价是每次交互都增加确认环节。系统边界应贴合团队边界：单服务认知负载另用接口面/变更频率约束，超大团队必然靠层层审批补信任缺口，反而拖慢交付。可观察信号：跨团队接口变更需要三轮以上确认、文档覆盖率下降。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>单服务/单团队耦合上限参考 ~150 人；微服务按认知半径切，避免超大单体团队；跨团队接口用契约与文档补足信任缺口。</p>
-                <p>微服务按认知半径切，避免「一个巨服务养一个巨团队」；跨团队接口用契约测试与 API 文档补足信任；新团队组建参考 ~150 上限做信息辐射结构。</p>
+                <p>按认知半径切分组织与服务：</p>
+                <ul>
+                  <li><strong>团队规模</strong>：单团队参考约 150 人为上限，超过即拆分并明确接口。</li>
+                  <li><strong>服务划分</strong>：避免「一个巨服务养一个巨团队」，按变更频率与接口面约束。</li>
+                  <li><strong>跨团队协作</strong>：用契约测试与 API 文档补足信任，不靠「多开会」。</li>
+                </ul>
+                <p>判定句：能说出每个服务对应的团队边界与契约测试覆盖率，才叫边界与认知半径匹配。反模式：用组织架构调整替代契约建设，只会把沟通债务转移到下一次重组。</p>
               </div>
             </div>
           </div>
@@ -4986,22 +5033,23 @@ flowchart TB
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
               <div class="content-layer-body">
-                <p>新技术必经萌芽→过热→谷底→复苏→平稳；“热门”常与“可用”错峰。</p>
-                <p>过热期常被「叙事」推高，平稳期才被「工程约束」验证；热门与可用常错峰 1–3 年。</p>
+                <p>新技术必经萌芽→过热→谷底→复苏→平稳五阶段，「热门」常与「可用」错峰 1–3 年。过热期由叙事推高预期，平稳期才由工程约束完成验证；在过热期把技术放进核心链路，等于把叙事风险转嫁给生产系统。<strong>与 M05.05 技术债一致</strong>：追新引入的隐性债，常在谷底期集中爆发——那时社区收缩、文档失效、维护者流失。</p>
               </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>选型避开过热期陷阱；关键系统用进入平稳期的成熟技术。</p>
-                <p>与 M05.05 技术债一致：追新引入的隐性债，常在谷底期集中爆发。</p>
-              </div>
+              <div class="content-layer-body"><p>技术采纳成本由「生态成熟度」决定，而非「功能先进度」：生态包括文档完整度、问题可检索性、人才供给与向后兼容承诺。谷底期淘汰的正是生态投入不足的项目。可观察信号：issue 响应时长、版本发布频率、生产案例数量、breaking change 频率——这些指标比星标数更能预测技术能否进入平稳期。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>对新技术设观察期与回退方案，不追新；核心链路用 plateau 技术，边缘才放新技术；架构留可替换接缝。</p>
-                <p>对新组件设观察期 + 回退开关；核心链路只用 plateau 技术，边缘才放实验；架构留可替换接缝（M04 整洁架构），避免被单一技术锁定。</p>
+                <p>把 hype cycle 转成选型纪律：</p>
+                <ul>
+                  <li><strong>观察期</strong>：新组件先入边缘场景，设 2–4 个季度观察窗与回退开关。</li>
+                  <li><strong>核心链路</strong>：只用进入 plateau 且有多生产案例的技术，留可替换接缝（M04 整洁架构）。</li>
+                  <li><strong>退出条件</strong>：预先写明何种信号出现即撤回，如社区活跃度跌破阈值。</li>
+                </ul>
+                <p>判定句：选型文档能标明该技术处于曲线哪一段、观察期多长、回退方案是什么，才叫避免过热期陷阱。</p>
               </div>
             </div>
           </div>
@@ -5014,22 +5062,23 @@ flowchart TB
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
               <div class="content-layer-body">
-                <p>网络价值随节点数平方增长；平台/双边系统赢在临界规模。</p>
-                <p>价值 ∝ n²，但爆炸半径与协调成本也 ∝ n²——规模红利与规模风险同源。</p>
+                <p>网络价值随节点数平方增长（V ∝ n²），平台与双边系统赢在临界规模。<strong>但爆炸半径与协调成本同样 ∝ n²</strong>：规模红利与规模风险同源，一处故障的传播面也随节点数平方放大。与 M01.15 复杂度守恒呼应——n² 增长不消灭复杂度，只把它转移到治理与隔离层；只算价值不算风险面，是平台设计的典型盲区。</p>
               </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>价值在规模，但故障爆炸半径与协调成本也随 n² 放大。</p>
-                <p>对应 M01.15 复杂度守恒：n² 增长不消灭复杂度，只是把它转移到治理与隔离层。</p>
-              </div>
+              <div class="content-layer-body"><p>梅特卡夫描述的是「潜在连接数」，实际价值取决于连接质量与可达性。临界规模前网络价值低于成本，跨过阈值后正反馈启动；协调成本则随节点对数量增长，需要分区与分层治理对冲。可观察信号：跨节点调用量增长率、故障域数量、审批与协调会议量——若后两者增速追上前者，治理债正在吞噬规模红利。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>平台优先达临界规模；规模化同时配套治理、隔离与熔断，避免一处故障全网雪崩；迁移/扩容按 n² 重估影响面。</p>
-                <p>平台优先冲临界规模；规模化同时配治理/隔离/熔断（M09 高可用）；迁移与扩容按 n² 重估影响面，避免一处故障全网雪崩。</p>
+                <p>规模化与治理同步推进：</p>
+                <ul>
+                  <li><strong>临界规模</strong>：集中资源先冲过网络价值拐点，而非均匀撒资源。</li>
+                  <li><strong>隔离</strong>：按 M09 高可用原则做故障域隔离与熔断，避免一处故障全网雪崩。</li>
+                  <li><strong>影响面重估</strong>：迁移与扩容按 n² 重算影响面，而非按节点数线性估算。</li>
+                </ul>
+                <p>判定句：能画出节点增长曲线对应的故障域与协调成本曲线，才叫规模风险受控。反模式：只晒节点数不晒爆炸半径。</p>
               </div>
             </div>
           </div>
@@ -5042,22 +5091,23 @@ flowchart TB
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
               <div class="content-layer-body">
-                <p>算力约每 18–24 月翻倍，是历史趋势而非物理定律。</p>
-                <p>是历史趋势曲线，非物理定律；近年增速已放缓，不能当无限免费红利。</p>
+                <p>算力约每 18–24 个月翻倍，这是历史趋势曲线而非物理定律；近年增速已放缓，不能当无限免费红利。与 M01.12 瓶颈上限呼应：延迟敏感路径不受算力线性惠及，阿姆达尔定律限定了加速上限——若串行段占 20%，即使硬件快 100 倍，整体加速也不超过 5 倍。<strong>把「等硬件」当架构策略，在延迟路径上必然失效。</strong></p>
               </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>硬件红利可缓解部分性能问题，但延迟敏感路径不受算力线性惠及。</p>
-                <p>对应 M01.12 瓶颈上限：延迟敏感路径不受算力线性惠及，阿姆达尔限定加速上限。</p>
-              </div>
+              <div class="content-layer-body"><p>硬件红利缓解的是「计算密集」部分，对 IO 等待、锁竞争、网络往返几乎无效。可观察信号：CPU 利用率与 P99 延迟的相关性——若 CPU 长期低位而 P99 居高，瓶颈在竞争面而非算力，加机器只会扩大故障域。容量规划应按代际预留 headroom，但 headroom 不能替代对瓶颈的定位。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>非关键路径可用“等硬件”换架构简化；容量规划按代际预留；延迟敏感/确定性要求处仍现在优化，不为未来算力过度设计。</p>
-                <p>非关键路径可用「等硬件」换架构简化；容量规划按代际预留 headroom；延迟敏感/确定性要求处仍现在优化（M10），不为未来算力过度设计。</p>
+                <p>按工作负载性质决定优化时机：</p>
+                <ul>
+                  <li><strong>非关键路径</strong>：批处理、离线分析可用「等硬件」换架构简化，避免过度设计。</li>
+                  <li><strong>延迟敏感路径</strong>：现在就优化竞争面（缓存、异步、分片），不为未来算力买单。</li>
+                  <li><strong>容量规划</strong>：按代际预留 headroom，同时标注哪部分靠硬件增长、哪部分靠架构优化。</li>
+                </ul>
+                <p>判定句：能说出当前瓶颈是计算还是等待、硬件升级能带来多少加速，才叫容量决策有据。</p>
               </div>
             </div>
           </div>
@@ -5070,19 +5120,23 @@ flowchart TB
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
               <div class="content-layer-body">
-                <p>扩大团队很少带来线性产能：沟通、协调与集成开销上升，交付速率常呈<strong>亚线性</strong>。人规模公理见 <a href="#M02.08">M02.08</a>（布鲁克斯）；Putnam/SLIM 用软件方程描述规模与工期/人力的非线性关系。本卡给<strong>势侧</strong>推论：关键路径上堆人往往减速。</p>
+                <p>扩大团队很少带来线性产能：沟通路径按 n(n−1)/2 增长，集成与协调开销上升，关键路径上的交付速率常呈亚线性甚至下降。人规模公理见 M02.08 布鲁克斯法则；Putnam/SLIM 用软件方程描述规模与工期/人力的非线性关系。<strong>势侧推论：在关键路径上堆人往往减速。</strong></p>
               </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>并行度受关键路径与沟通成本约束；加人可能减速（Brooks）。对应 <a href="#M01.08">M01.08</a>：把「人力」代价转成「沟通」代价，未必净赚。排期用历史 lead time 分位数，不按人头线性外推。</p>
-              </div>
+              <div class="content-layer-body"><p>并行度受关键路径长度约束，新增人力只能分配到可并行的子任务；若任务本身串行，加人只增加沟通成本。代价转移见 M01.08：把「人力」代价转成「沟通」代价，未必净赚。可观察信号：新增成员后 lead time 是否上升、评审往返轮数是否增加、新人 ramp-up 占用多少资深工时。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>关键路径靠少而精小队；拆服务须配接口契约，避免沟通爆炸；新人按 ramp-up 折算产能。闸门：无契约的扩编申请一律驳回。</p>
+                <p>扩编前先过闸门：</p>
+                <ul>
+                  <li><strong>关键路径</strong>：靠少而精小队推进，不靠堆人压缩工期。</li>
+                  <li><strong>契约先行</strong>：拆服务/拆任务必须配接口契约，否则沟通爆炸抵消并行收益。</li>
+                  <li><strong>产能折算</strong>：新人按 ramp-up 曲线折算有效产能，不按满员排期。</li>
+                </ul>
+                <p>判定句：无契约的扩编申请一律驳回；排期用历史 lead time 分位数，而非人头线性外推。</p>
               </div>
             </div>
           </div>
@@ -5094,23 +5148,22 @@ flowchart TB
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">
-                <p>群体形成网络（可任意分组）的价值随节点数指数增长，快于梅特卡夫。</p>
-                <p>可任意分组的群体价值 ∝ 2ⁿ，快于梅特卡夫；但群体治理成本也指数上升。</p>
-              </div>
+              <div class="content-layer-body"><p>群体形成网络（可任意分组）的价值随节点数指数增长（V ∝ 2ⁿ），快于梅特卡夫的 n²。原因是「可组合性」：节点能自发形成任意子群，价值来自组合数而非连接数。但群体治理成本同样指数上升——碎片化、重复建设、权限失控是指数红利的另一面。</p></div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>“可组合”的能力会触发生态级价值；但群体治理成本也指数上升。</p>
-                <p>对应 M01.13 必要多样性：系统要匹配环境多样性，可组合能力正是多样性的工程红利。</p>
-              </div>
+              <div class="content-layer-body"><p>可组合能力把多样性变成工程红利：系统要匹配环境的必要多样性（M01.13），扩展点与插件机制让使用者自行组合，无需中心化排期。但每个新增组合都带来治理面：谁维护、谁兜底、如何收回。可观察信号：插件数量增长率与故障归因困难度的相关性。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>设计插件/扩展点/平台让使用者自发成组；中台/平台价值在“让业务自己拼”，但须配套治理防止碎片化。</p>
-                <p>设计插件/扩展点/平台让使用者自发成组（中台/平台价值在「让业务自己拼」）；同时配治理防碎片化（M11 变更纪律、M04 边界）。</p>
+                <p>把指数红利落在可控边界内：</p>
+                <ul>
+                  <li><strong>扩展点</strong>：设计插件机制让业务自行拼装，中台价值在「让业务自己拼」。</li>
+                  <li><strong>治理配套</strong>：按 M11 变更纪律与 M04 边界约束，防止碎片化与权限扩散。</li>
+                  <li><strong>组合审计</strong>：定期清点活跃组合，下线无主扩展。</li>
+                </ul>
+                <p>判定句：能说出当前有多少有效组合、每个组合的责任人，才叫生态价值受控。</p>
               </div>
             </div>
           </div>
@@ -5122,23 +5175,22 @@ flowchart TB
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">
-                <p>能力强者易流失、弱者沉淀，组织能力随时间下沉（Bruce Webster）。</p>
-                <p>能力强者因环境僵化而流失，弱者沉淀，组织能力随时间下沉——这是熵增（M01.16）的组织版。</p>
-              </div>
+              <div class="content-layer-body"><p>能力强者因环境僵化而流失、弱者沉淀，组织能力随时间下沉（死海效应 / Bruce Webster）——这是熵增（M01.16）的组织版。技术债与流程僵化是骨干流失的诱因：优秀工程师对「用更多流程掩盖技术债」的容忍度最低，离开后留下的决策真空由更保守的人填补，形成逆选择的正反馈。</p></div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>技术债/流程僵化会驱逐骨干；健康度靠流动而非滞留。</p>
-                <p>对应 M01.05 演进：健康度靠流动而非滞留；技术债/流程僵化是骨干流失的诱因。</p>
-              </div>
+              <div class="content-layer-body"><p>组织健康度靠流动而非滞留：无流动的系统必然积累惰性。与 M01.05 演进思维一致——不能靠「留住所有人」维持能力，要靠持续引入挑战与淘汰僵化。可观察信号：骨干离职率与关键技术决策的保守度变化、核心模块的提交者集中度。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>保持技术清晰度与成长路径；定期架构/组织健康复盘；用轮岗与难题保留骨干，避免“逆选择”固化。</p>
-                <p>保持技术清晰度与成长路径；定期架构/组织健康复盘；用轮岗与难题保留骨干，避免逆选择固化；对照 K 事故反例中「流程失灵」。</p>
+                <p>用机制对冲逆选择：</p>
+                <ul>
+                  <li><strong>技术清晰度</strong>：持续偿还技术债，让工程判断有发挥空间。</li>
+                  <li><strong>成长路径</strong>：双通道晋升 + 难题轮岗，避免骨干因看不到挑战离开。</li>
+                  <li><strong>健康复盘</strong>：定期做架构与组织健康复盘，对照 K 事故反例中的「流程失灵」。</li>
+                </ul>
+                <p>判定句：能说出近一年骨干流动率与关键决策质量变化，才叫组织能力未下沉。</p>
               </div>
             </div>
           </div>
@@ -5150,23 +5202,22 @@ flowchart TB
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">
-                <p>企业常把最不胜任的人提拔到管理岗，以最小化其对产出的破坏。</p>
-                <p>脱离技术判断的管理层易做反架构决策；行政层级不等于技术权威。</p>
-              </div>
+              <div class="content-layer-body"><p>企业常把最不胜任的人提拔到管理岗，以最小化其对产出的破坏（呆伯特法则）。危险在于：脱离技术判断的管理层易做反架构决策，行政层级不等于技术权威。当晋升成为「安置不胜任者」的手段，组织就把最需要判断力的位置交给了判断力最弱的人，决策质量随层级上升而下降。</p></div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>脱离技术判断的管理层易做出反架构决策。</p>
-                <p>对应 M01.09 组织沟通：决策权位置决定系统形状（康威）。</p>
-              </div>
+              <div class="content-layer-body"><p>决策权位置决定系统形状（康威定律，M01.09）：若技术拍板权垄断在纯行政层级，系统会被按汇报关系而非技术约束切分。可观察信号：架构决策中「因为上级要求」的占比、技术委员会否决后被绕过的次数。与管理岗的技术判断力门槛直接相关。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>设技术决策 IC 通道（架构师/技术委员会），不让纯行政层级垄断技术拍板；管理岗要有技术判断力门槛。</p>
-                <p>设技术决策 IC 通道（架构师/技术委员会），不让纯行政层级垄断技术拍板；管理岗设技术判断力门槛；关键架构评审多角色参与。</p>
+                <p>把技术决策权与行政层级解耦：</p>
+                <ul>
+                  <li><strong>IC 通道</strong>：设架构师 / 技术委员会通道，不让纯行政层级垄断技术拍板。</li>
+                  <li><strong>门槛</strong>：管理岗设技术判断力门槛，架构评审多角色参与。</li>
+                  <li><strong>否决留痕</strong>：技术否决必须书面说明理由并可申诉，避免层级遮蔽。</li>
+                </ul>
+                <p>判定句：能说出最近一次架构决策的技术依据与参与角色，才叫未被层级遮蔽。</p>
               </div>
             </div>
           </div>
@@ -5178,23 +5229,22 @@ flowchart TB
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">
-                <p>人会被提拔到其不胜任的层级后停滞。</p>
-                <p>人停在「不胜任层级」后，能力信号被层级遮蔽，决策质量下降。</p>
-              </div>
+              <div class="content-layer-body"><p>人在组织中会被提拔到其不胜任的层级并停滞（彼得原理）。与呆伯特法则（M15.09）互补：前者描述「提拔到不胜任」，后者描述「为降低破坏而提拔」。共同后果是能力信号被层级遮蔽——职位越高，越难用产出判断真实能力，决策质量下降而纠错成本上升。</p></div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>关键架构角色应按能力而非资历；双通道防“为晋升而转管理”。</p>
-                <p>对应 M01.07 认知谦逊：层级不增判断力，反而可能放大错误自信。</p>
-              </div>
+              <div class="content-layer-body"><p>层级不增判断力，反而可能放大错误自信（M01.07 认知谦逊）。关键架构角色应按能力而非资历分配；双通道防「为晋升而转管理」。可观察信号：核心技术决策的错误率是否与决策者层级正相关、专家转管理后技术判断的衰减速度。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>建立技术线/管理线双通道；专家不必转管理也能晋升；技术评审防“层级遮蔽”导致的劣化决策。</p>
-                <p>建技术线/管理线双通道；专家不必转管理也能晋升；技术评审防「层级遮蔽」导致的劣化决策（连 M09/M13 门禁）。</p>
+                <p>用双通道打破「晋升 = 管理」的单一路径：</p>
+                <ul>
+                  <li><strong>技术线</strong>：专家不必转管理也能获得同等晋升与回报。</li>
+                  <li><strong>评审机制</strong>：技术评审按证据而非层级裁决，防「层级遮蔽」导致劣化决策。</li>
+                  <li><strong>门禁</strong>：连 M09 / M13 的稳定性与正确性门禁，让决策可被数据证伪。</li>
+                </ul>
+                <p>判定句：能说出技术线与管理线的对等晋升标准，才叫双通道真正落地。</p>
               </div>
             </div>
           </div>
@@ -5206,23 +5256,22 @@ flowchart TB
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">
-                <p>机构会努力维持它本应解决的问题，以证明自身存在（Clay Shirky）。</p>
-                <p>机构会维持它本应解决的问题以自证存在；工具/流程可能异化为目的本身。</p>
-              </div>
+              <div class="content-layer-body"><p>机构会努力维持它本应解决的问题，以证明自身存在（Clay Shirky）。工具与流程可能异化为目的本身：中台建起来后，业务问题没减少，反而多了「走中台流程」这一道。判断组织是否健康，看它的问题清单是在缩短，还是在换名字延续。</p></div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">
-                <p>工具/流程若自身成为瓶颈，就背离了初衷。</p>
-                <p>对应 M01.10 度量异化（Goodhart）：被考核的指标取代真实目标。</p>
-              </div>
+              <div class="content-layer-body"><p>工具/流程若自身成为瓶颈，就背离了初衷。与 M01.10 度量异化（Goodhart）同源：被考核的指标取代真实目标。可观察信号：流程环节耗时占比、绕过流程的「影子流程」数量、平台价值审计中无法归因到用户问题的环节数。</p></div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
               <div class="content-layer-body">
-                <p>中台/平台/审批流定期做价值审计，砍掉“为流程而流程”的环节；判断标准是“是否解决了用户问题”，而非“是否证明了部门存在”。</p>
-                <p>中台/平台/审批流定期做价值审计，砍掉「为流程而流程」环节；判断标准是「是否解决用户问题」而非「是否证明部门存在」；对照 G 门禁的「门禁为质量非为存在」。</p>
+                <p>定期做价值审计，砍掉「为流程而流程」：</p>
+                <ul>
+                  <li><strong>审计清单</strong>：中台 / 平台 / 审批流逐环节回答「解决了哪个用户问题」。</li>
+                  <li><strong>退出机制</strong>：无法归因的环节设下线时间表，而非无限续期。</li>
+                  <li><strong>门禁校准</strong>：对照 G 门禁——门禁为质量，非为存在。</li>
+                </ul>
+                <p>判定句：能说出每个流程环节对应的用户问题与最近一次价值复审时间，才叫流程未异化。</p>
               </div>
             </div>
           </div>
@@ -5254,6 +5303,7 @@ flowchart TB
                 <p>开场先问三件事：谁用、什么场景、失败时业务怎样受损；把答案写回需求单第一行。</p>
                 <p>每条需求配一条可观测的验收判据，禁止用「体验更顺」「性能更好」这类无阈值表述。</p>
                 <p>把明确不做的事写进「非目标」清单，并在评审时逐条确认，避免事后追加。</p>
+                <p><strong>验收判据：</strong>需求单同时写出目标、约束、非目标三层，且每条目标附带一条可观测的验收判据；评审时逐条确认非目标清单。 <strong>反模式：</strong>用「体验更顺」「性能更好」这类无阈值表述充当判据，交付时只能靠感觉裁决。</p>
               </div>
             </div>
           </div>
@@ -5277,6 +5327,7 @@ flowchart TB
                 <p>接到诉求先复述为「当前某环节发生了什么、损失如何」，让提出者确认或纠正。</p>
                 <p>列出至少两条不建系统的候选解法（流程调整、配置变更、人工兜底）并同台比较。</p>
                 <p>把「为什么现在做」写清楚：没有时间窗口约束的需求，优先级通常没有想象中高。</p>
+                <p><strong>验收判据：</strong>至少列出两条不建系统的候选解法（流程调整、配置变更、人工兜底）并与建系统方案同台比较，写明「为什么现在做」。 <strong>反模式：</strong>把业务描述的方案当成问题锁死，所有讨论只能在既定框架内优化，无法退回更省的解法。</p>
               </div>
             </div>
           </div>
@@ -5300,6 +5351,7 @@ flowchart TB
                 <p>用「一个用户从进入拿到结果」画出主链路，链路外的功能全部进不做清单。</p>
                 <p>为每个候选功能标注「阻断主链路 / 提升体验 / 仅覆盖边缘场景」，只保留第一类。</p>
                 <p>不做清单要写进方案文档并同步给相关方，避免被当成遗漏在开发中途补回。</p>
+                <p><strong>验收判据：</strong>画出的主链路能从「一个用户进入」走到「拿到结果」，链路外功能全部进入不做清单并同步相关方。 <strong>反模式：</strong>砍掉支线却让闭环断裂——只做主链路前半段，用户仍得不到结果。</p>
               </div>
             </div>
           </div>
@@ -5323,6 +5375,7 @@ flowchart TB
                 <p>每项任务给「乐观 / 最可能 / 悲观」三值，悲观值与最可能值差距大的即风险项。</p>
                 <p>把假设显式写出（依赖方接口就绪、环境可申请、数据可迁移），假设不成立时估值自动失效。</p>
                 <p>对高风险项先安排探针任务，用一小段真实工作把区间收窄，再排正式开发。</p>
+                <p><strong>验收判据：</strong>每项任务给出乐观/最可能/悲观三值，悲观值与最可能值差距大的标为风险项并先安排探针任务收窄区间。 <strong>反模式：</strong>用单点数字掩盖未知，把估点偏差归因于编码速度，忽略未识别的依赖与未验证的假设。</p>
               </div>
             </div>
           </div>
@@ -5346,6 +5399,7 @@ flowchart TB
                 <p>每份方案固定四段：背景与约束、候选方案对比、结论与理由、失效条件与重评触发点。</p>
                 <p>候选方案至少写两个被否决的，并注明否决原因，避免事后只看到唯一路径。</p>
                 <p>文档随代码同仓存放，变更时追加新记录而非覆盖旧记录，保留决策时间线。</p>
+                <p><strong>验收判据：</strong>方案文档固定四段（背景与约束、候选方案对比、结论与理由、失效条件与重评触发点），且至少写两个被否决方案及否决原因。 <strong>反模式：</strong>把方案文档写成实现说明书，半年后无法回答「为什么选它、什么条件下要重开讨论」。</p>
               </div>
             </div>
           </div>
@@ -5369,6 +5423,7 @@ flowchart TB
                 <p>会前材料里写明「本次需裁决的三件事」，其余内容列为背景阅读，会上不展开。</p>
                 <p>按故障域分工指定裁决人：数据一致性、容量、安全各由对应责任人拍板。</p>
                 <p>结论落盘为「通过 / 有条件通过 / 退回」，有条件通过须附责任人与完成时间。</p>
+                <p><strong>验收判据：</strong>会前材料写明「本次需裁决的三件事」，结论落盘为通过/有条件通过/退回，有条件通过须附责任人与完成时间。 <strong>反模式：</strong>把「征求建议」和「做决策」混在一场会里，讨论发散且结论无人负责。</p>
               </div>
             </div>
           </div>
@@ -5392,6 +5447,7 @@ flowchart TB
                 <p>每项风险写清：触发信号、影响面、预案、责任人、最晚决策时间。</p>
                 <p>按「影响 × 可观测性」排序，优先处理影响大但信号弱的项目。</p>
                 <p>每次里程碑复核一次登记本，关闭已失效项，禁止让它变成只增不减的台账。</p>
+                <p><strong>验收判据：</strong>每项风险写清触发信号、影响面、预案、责任人、最晚决策时间，按「影响 × 可观测性」排序并于每个里程碑复核。 <strong>反模式：</strong>登记本只增不减，风险项没有触发信号，直到事故复盘才被重新发现。</p>
               </div>
             </div>
           </div>
@@ -5415,6 +5471,7 @@ flowchart TB
                 <p>把外部依赖逐条列出：交付物、提供方、承诺时间、验证方式，缺一不算识别完成。</p>
                 <p>对关键路径上的依赖先要一份可联调的桩或样例，用假数据提前跑通己方链路。</p>
                 <p>给每个依赖设置提前量告警，到点未就绪即升级，不等到截止日才发现。</p>
+                <p><strong>验收判据：</strong>每条外部依赖写全交付物、提供方、承诺时间、验证方式四要素，关键路径依赖先拿到可联调的桩或样例。 <strong>反模式：</strong>等到截止日才发现依赖未就绪，把交接延迟误当成己方工作量估算失误。</p>
               </div>
             </div>
           </div>
@@ -5438,6 +5495,7 @@ flowchart TB
                 <p>里程碑写成「某个可演示、可调用、可回放的产物」，不写「完成百分之多少」。</p>
                 <p>每个里程碑绑定一次真实环境的验证，禁止只在开发机自测通过即算达成。</p>
                 <p>里程碑之间留出缓冲，用缓冲消耗速度作为延期预警，而非看单个节点是否准时。</p>
+                <p><strong>验收判据：</strong>每个里程碑写成可演示、可调用、可回放的产物，并绑定一次真实环境验证；用缓冲消耗速度作延期预警。 <strong>反模式：</strong>用百分比定义进度，里程碑之间不留缓冲，偏差在最后一天才暴露。</p>
               </div>
             </div>
           </div>
@@ -5461,6 +5519,7 @@ flowchart TB
                 <p>提案固定写：影响面清单、灰度批次、判定放量的指标、回滚步骤与预计耗时。</p>
                 <p>回滚步骤要在预发环境实际演练，未演练过的回滚不算可用。</p>
                 <p>涉及数据格式的变更须先兼容旧格式一版，确保回滚后旧版本仍能读写。</p>
+                <p><strong>验收判据：</strong>提案写全影响面清单、灰度批次、放量判定指标、回滚步骤与预计耗时，且回滚步骤在预发环境实际演练过。 <strong>反模式：</strong>变更提案省略回滚，涉及数据格式时未先兼容旧格式一版，导致无法在窗口内退回。</p>
               </div>
             </div>
           </div>
@@ -5484,6 +5543,7 @@ flowchart TB
                 <p>意见标注等级：阻断 / 建议 / 疑问，阻断项必须给出具体失败场景。</p>
                 <p>对风格类问题交给格式化工具，评审里不再人工讨论缩进与命名偏好。</p>
                 <p>架构分歧若一轮说不清，移到决策记录里另开评审，不在代码评论区反复往返。</p>
+                <p><strong>验收判据：</strong>每条评审意见标注阻断/建议/疑问，阻断项必须给出具体失败场景；风格类问题交由格式化工具处理。 <strong>反模式：</strong>把风格偏好、架构分歧和缺陷修正混在一起提，作者无法判断哪条必须改。</p>
               </div>
             </div>
           </div>
@@ -5507,6 +5567,7 @@ flowchart TB
                 <p>每个关键模块至少两人具备独立变更能力，用一次真实发布来验证而非靠口头确认。</p>
                 <p>轮岗时安排一次完整闭环：从需求到发布到值班，缺口在复盘里补齐。</p>
                 <p>把排障过程中靠经验推断的部分写进 runbook，那是知识扩散最划算的切入点。</p>
+                <p><strong>验收判据：</strong>每个关键模块至少两人能在无人协助下完成一次完整变更，并用一次真实发布验证；排障经验写进 runbook。 <strong>反模式：</strong>用统计结对时长衡量知识扩散，关键模块仍只有一人能改，形成组织隐性单点。</p>
               </div>
             </div>
           </div>
@@ -5530,6 +5591,7 @@ flowchart TB
                 <p>标题用读者会搜的词，不用内部项目代号；同一概念全篇只用一个名称。</p>
                 <p>操作类文档每条步骤写清前置条件、执行命令、期望结果与失败时的动作。</p>
                 <p>把文档的适用版本与失效条件写在开头，避免旧文档被当成现行规范。</p>
+                <p><strong>验收判据：</strong>文档标题用读者会搜的词，操作类步骤写清前置条件、执行命令、期望结果与失败动作，开头标注适用版本与失效条件。 <strong>反模式：</strong>用内部项目代号做标题、同一概念多名混用，读者找不到或不敢照着做。</p>
               </div>
             </div>
           </div>
@@ -5553,6 +5615,7 @@ flowchart TB
                 <p>会前材料至少提前半天发出，含背景、待裁决项、各方案取舍，未读不进会。</p>
                 <p>会上只记录裁决、理由、责任人与时间，讨论过程不写进结论文档。</p>
                 <p>结论发出后设一个短反馈窗口，过期未异议即视为确认，避免无限回摆。</p>
+                <p><strong>验收判据：</strong>会前材料至少提前半天发出，结论只记录裁决、理由、责任人与时间，发出后设短反馈窗口，过期未异议即确认。 <strong>反模式：</strong>没有材料的会把时间花在同步信息，没有结论落盘的会下周重开一次。</p>
               </div>
             </div>
           </div>
@@ -5576,6 +5639,7 @@ flowchart TB
                 <p>接口契约除字段外，明确：可用性目标、变更通知期、故障首响方与升级路径。</p>
                 <p>对不兼容变更约定双写或兼容窗口，并把窗口长度写进双方都能查的地方。</p>
                 <p>联调阶段就约定争议裁决人，避免线上出事时再临时找人拍板。</p>
+                <p><strong>验收判据：</strong>接口契约除字段外写明可用性目标、变更通知期、故障首响方与升级路径，不兼容变更约定双写或兼容窗口。 <strong>反模式：</strong>接口文档只写字段格式，不写运维责任，出问题时临时找人拍板。</p>
               </div>
             </div>
           </div>
@@ -5599,6 +5663,7 @@ flowchart TB
                 <p>开场先对齐判据：本次更看重交付时间、演进空间还是故障风险，写成一行。</p>
                 <p>能把分歧转成可验证实验的，就用小规模实测收敛，不再靠推演互相说服。</p>
                 <p>约定收敛时限与裁决人，到点未达成即按裁决执行并保留复议触发条件。</p>
+                <p><strong>验收判据：</strong>开场先对齐判据并写成一行（本次更看重交付时间、演进空间还是故障风险），约定收敛时限与裁决人。 <strong>反模式：</strong>双方用不同判据争论——一个谈长期演进、一个谈本季度交付，讨论无限延长。</p>
               </div>
             </div>
           </div>
@@ -5622,6 +5687,7 @@ flowchart TB
                 <p>发现可能影响里程碑的信号即上报，不等到确认延期才说。</p>
                 <p>上报固定四段：已确认事实、尚未确认部分、当前动作、需要的支持或裁决。</p>
                 <p>风险关闭后补一条结论，长期只报坏消息会让预警失去可信度。</p>
+                <p><strong>验收判据：</strong>上报固定四段：已确认事实、尚未确认部分、当前动作、需要的支持或裁决；风险关闭后补一条结论。 <strong>反模式：</strong>等到确认延期才上报，或只报问题不给影响面与下一步，让预警失去可信度。</p>
               </div>
             </div>
           </div>
@@ -5645,6 +5711,7 @@ flowchart TB
                 <p>先还原时间线，再讨论原因，顺序颠倒容易直接跳到归因。</p>
                 <p>每条改进项写成「检测信号 + 阻断动作 + 验收方式」，不含主观表态。</p>
                 <p>复盘结论指定责任人与复查时间，下次同类演练时验证机制是否真的生效。</p>
+                <p><strong>验收判据：</strong>每条改进项写成「检测信号 + 阻断动作 + 验收方式」三元组，指定责任人与复查时间，下次同类演练时验证。 <strong>反模式：</strong>复盘结论只写「加强关注」「提高意识」，没有可验收机制，等于没做。</p>
               </div>
             </div>
           </div>
@@ -5668,6 +5735,7 @@ flowchart TB
                 <p>首个任务选一条端到端小链路，含需求理解、实现、验证与发布。</p>
                 <p>每个阶段约定一次结构化反馈：哪里判断对了、哪里判据偏了、下次怎么改。</p>
                 <p>把新人踩过的坑补进 runbook，既固化成果也检验讲解是否真的清楚。</p>
+                <p><strong>验收判据：</strong>首个任务选一条端到端小链路，含需求理解、实现、验证与发布，每个阶段安排一次结构化反馈。 <strong>反模式：</strong>只给新人碎片任务，学到的会是实现细节而非判断力，成长无法衡量也难以积累。</p>
               </div>
             </div>
           </div>
@@ -5691,6 +5759,7 @@ flowchart TB
                 <p>每条经验写成「适用场景 + 判据 + 动作」，不写长篇背景叙述。</p>
                 <p>把高频结论嵌进检查清单或自动化门禁，让沉淀直接约束下一次变更。</p>
                 <p>定期按检索与命中情况清理，长期无人使用的条目要么改写要么删除。</p>
+                <p><strong>验收判据：</strong>每条经验写成「适用场景 + 判据 + 动作」，挂到 runbook、检查清单或自动化门禁等真实入口，按检索命中情况定期清理。 <strong>反模式：</strong>把经验堆进单独的知识库目录，下次遇到同类问题时几分钟内找不到，沉淀变成归档。</p>
               </div>
             </div>
           </div>

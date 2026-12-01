@@ -356,15 +356,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">AI 系统的输出是非确定的；把它当确定性系统验收，会在生产以静默方式失败。设计的第一动作是把「概率」当成一等公民，而不是事后补丁——先定义哪些输出错了却不抛异常，再写功能。</div>
+              <div class="content-layer-body">
+                AI 系统的输出是非确定的；把它当确定性系统验收，会在生产以静默方式失败。设计的第一动作是把「概率」当成一等公民，而不是事后补丁——先定义哪些输出错了却不抛异常，再写功能。
+                <p>典型静默失效有三类：客服机器人把过期政策讲得流畅自信、检索返回无关片段却被当作依据引用、工具调用返回成功却写错了库；三者都返回成功状态，没有任何异常可捕获。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">三条第一性事实（推理概率性、检索噪声、工具副作用）共同决定 AI 制品不能套用「异常即失败」的传统心智；A01.01 的 Model+Harness 二分、A02 上下文工程、MD 笔记 1.2「不确定性是设计对象」指向同一结论。回指 L03.02 确定性边界、L03.05 静默失效立法。</div>
+              <div class="content-layer-body">
+                三条第一性事实（推理概率性、检索噪声、工具副作用）共同决定 AI 制品不能套用「异常即失败」的传统心智；A01.01 的 Model+Harness 二分、A02 上下文工程、MD 笔记 1.2「不确定性是设计对象」指向同一结论。回指 L03.02 确定性边界、L03.05 静默失效立法。
+                <p>Model+Harness 二分的工程含义是：模型负责概率推理，Harness（上下文、工具、护栏）负责把概率输出约束到可验收边界。不确定性不是模型的缺陷要修掉，而是要被 Harness 包住；A02 上下文工程与 L03.02 确定性边界都是这个约束的具体形态。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">立项书先列「哪些错不抛异常」再列功能清单；判定句：凡把概率组件当确定性组件验收的方案，默认不可上线，须先有语义层监控与回归基线。</div>
+              <div class="content-layer-body">
+                立项书先列「哪些错不抛异常」再列功能清单；判定句：凡把概率组件当确定性组件验收的方案，默认不可上线，须先有语义层监控与回归基线。
+                <p>落地三问：①列出本场景的三类静默失效（答非所问 / 依据错误 / 工具错写）；②为每类定义语义判据与抽检频率；③立项书以「哪些错不抛异常」开篇，功能清单排在后面。无语义层监控与回归基线的方案，默认不可上线。</p>
+              </div>
             </div>
           </div>
 
@@ -375,15 +384,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">没有评测的资产（Prompt / 索引 / 模型 / 工具）等于没有回归基线；评测先于功能，而不是功能做完再补测试。评测集是 AI 制品的「编译单元」。</div>
+              <div class="content-layer-body">
+                没有评测的资产（Prompt / 索引 / 模型 / 工具）等于没有回归基线；评测先于功能，而不是功能做完再补测试。评测集是 AI 制品的「编译单元」。
+                <p>评测集与生产流量混用的后果是：线上出现的坏例子被回灌成基线，模型学会了在测试集上「背答案」，CI 全绿而真实效果持续下滑——门禁仍在运行，但门禁本身已被污染。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A06 评测 vs 监控四类的设计、A06.02 Golden Set + CI 门禁、A17.01 把 Golden Set 定为效果回归真值锚点，与 L03.01 变更必回归同源。评测集污染（A06.04 Goodhart、judge 同源偏见）是 eval-first 的反面教材；C12.36 指出类型系统通过不等于业务语义正确。</div>
+              <div class="content-layer-body">
+                A06 评测 vs 监控四类的设计、A06.02 Golden Set + CI 门禁、A17.01 把 Golden Set 定为效果回归真值锚点，与 L03.01 变更必回归同源。评测集污染（A06.04 Goodhart、judge 同源偏见）是 eval-first 的反面教材；C12.36 指出类型系统通过不等于业务语义正确。
+                <p>评测集是 AI 制品的编译单元，意味着它和代码一样需要版本、评审与变更纪律：题目改动须评审、基线冻结须留痕、judge 与被测模型不能同源（同源偏见会让评分自我验证）。类型系统通过只证明结构合法，C12.36 指出业务语义正确须由语义评测另行证明。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">任何新能力先建最小 Golden Set（≥50 题）再开发；判定句：无独立评测环不上线，评测集与生产流量严格隔离，禁止把生产样本回灌为基线。</div>
+              <div class="content-layer-body">
+                任何新能力先建最小 Golden Set（≥50 题）再开发；判定句：无独立评测环不上线，评测集与生产流量严格隔离，禁止把生产样本回灌为基线。
+                <p>最小评测环四步：①建 ≥50 题黄金集并按场景分层；②固定 judge 且与被测模型隔离；③把指标断言接进 CI 作为阻断门禁；④评测集与生产流量物理隔离，禁止回灌。检查项：题目版本可追溯、基线变更有评审记录。</p>
+              </div>
             </div>
           </div>
 
@@ -394,15 +412,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">HTTP 200、低延迟、零错误率不构成 AI 系统安全的证明；语义正确率与行为基线偏离才是判据。语法层全绿恰恰是风险信号而非安全证明。</div>
+              <div class="content-layer-body">
+                HTTP 200、低延迟、零错误率不构成 AI 系统安全的证明；语义正确率与行为基线偏离才是判据。语法层全绿恰恰是风险信号而非安全证明。
+                <p>典型误判：接口成功率 99.9%、P99 延迟 200ms、错误率为零，但答案里的政策条款已经过期三个月——语法层三项全绿，语义层已经失效，监控体系对此完全无感。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A19.03 把监控对象从「调用成功」转为「行为偏离基线」；L03.05 立法、L03.09 准入前置；C12.40 把语义指标做成一等埋点。传统可观测（M06.07 信号立法）是语法层，AI 要求再叠一层语义层。</div>
+              <div class="content-layer-body">
+                A19.03 把监控对象从「调用成功」转为「行为偏离基线」；L03.05 立法、L03.09 准入前置；C12.40 把语义指标做成一等埋点。传统可观测（M06.07 信号立法）是语法层，AI 要求再叠一层语义层。
+                <p>传统可观测（M06.07 信号立法）度量的是「系统是否按调用预期运行」，AI 在此基础上要再叠一层「输出是否仍符合业务语义」。行为基线偏离与语义正确率是这一层的两个一等指标；C12.40 把它们做成一等埋点，A19.03 把监控对象从调用成功转为行为偏离。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">看板必须含语义正确率与行为基线两项；判定句：全绿但无转化、无人工确认时，应能触发盲集抽样复核与 kill switch，而不是宣布健康。</div>
+              <div class="content-layer-body">
+                看板必须含语义正确率与行为基线两项；判定句：全绿但无转化、无人工确认时，应能触发盲集抽样复核与 kill switch，而不是宣布健康。
+                <p>看板改造三步：①并列展示语法层（成功率 / 延迟 / 错误率）与语义层（语义正确率 / 基线偏离度）；②定义偏离阈值与盲集抽样频率；③阈值触发时走 kill switch 或人工复核，而非继续宣布健康。判定句：语法全绿但业务转化无变化，应触发复核而不是视为安全。</p>
+              </div>
             </div>
           </div>
 
@@ -413,15 +440,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">对资金、权限、不可逆动作的 AI 决策，人必须是最终仲裁；自动化率不是越高越好，而是在可解释边界内最大化，而非为减员而减员。</div>
+              <div class="content-layer-body">
+                对资金、权限、不可逆动作的 AI 决策，人必须是最终仲裁；自动化率不是越高越好，而是在可解释边界内最大化，而非为减员而减员。
+                <p>反面场景：Agent 自动提交退款且无需确认，一次提示注入即可让资金动作成批执行；事后日志里每步调用都合法，但没有人曾在动作前看到「将退款给谁、多少、依据哪条规则」。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A07 四大风险面与分层防护、MD 笔记十 人机协同；L03.01 工具契约把 HITL 列为可写工具必填项。人环直接压低 fail-plausible 与组合越权两类静默风险。</div>
+              <div class="content-layer-body">
+                A07 四大风险面与分层防护、MD 笔记十 人机协同；L03.01 工具契约把 HITL 列为可写工具必填项。人环直接压低 fail-plausible 与组合越权两类静默风险。
+                <p>人环压低的是两类静默风险：fail-plausible（错误被包装成流畅结论）与组合越权（每步合法、端到端违规）。自动化率不是目标函数，可解释边界才是——超出边界的动作，即便人工确认会拖慢流程，也必须保留确认点。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">可写 / 高后果工具默认挂 HITL；判定句：能说出哪些动作必须人工确认、确认界面给什么上下文（检索依据、影响范围、回滚方式），才叫人环到位。</div>
+              <div class="content-layer-body">
+                可写 / 高后果工具默认挂 HITL；判定句：能说出哪些动作必须人工确认、确认界面给什么上下文（检索依据、影响范围、回滚方式），才叫人环到位。
+                <p>确认界面三要素：①检索依据（引用的文档 ID 与片段）；②影响范围（改谁的什么数据、金额或权限）；③回滚方式（如何撤销、窗口多长）。可写工具与高后果动作默认挂 HITL；检查项：能逐条说出哪些动作必须人工确认及确认界面给什么上下文。</p>
+              </div>
             </div>
           </div>
 
@@ -432,15 +468,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">多 Agent / 多工具 / 多模型若各自定义接口，协作税随参与方平方上升；收敛到少量协议（MCP / A2A）与统一平台，把 N×M 降到 N+M，是规模化落地的结构性前提。</div>
+              <div class="content-layer-body">
+                多 Agent / 多工具 / 多模型若各自定义接口，协作税随参与方平方上升；收敛到少量协议（MCP / A2A）与统一平台，把 N×M 降到 N+M，是规模化落地的结构性前提。
+                <p>协作税的具象形态：新接一个工具要写一套 SDK 适配，N 个工具配 M 个 Agent 就产生 N×M 套适配代码；协议收敛后每个工具只接一次协议，成本降为 N+M，差距随参与方数量快速放大。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A04.02 MCP 本质 N×M→N+M、A10.02/A10.03 协议三角色与 A2A Task 状态机；MD 笔记 6.2「中间形态陷阱」、6.3「79% 的规格层」、6.4 协议税。回指 M07 分布式心智（接口收敛）与 M05 演进。</div>
+              <div class="content-layer-body">
+                A04.02 MCP 本质 N×M→N+M、A10.02/A10.03 协议三角色与 A2A Task 状态机；MD 笔记 6.2「中间形态陷阱」、6.3「79% 的规格层」、6.4 协议税。回指 M07 分布式心智（接口收敛）与 M05 演进。
+                <p>MCP / A2A 的价值不在协议本身，而在把「接口不一致」这笔税从每个集成方身上收走。中间形态陷阱（MD 6.2）指只统一了传输格式却没统一语义与状态机，适配代码只是换了位置；79% 的规格层（MD 6.3）说明协作成本主要落在语义协商而非传输。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">新工具优先接入既有协议而非自造 SDK；判定句：能说出协作税来自哪层接口不一致、收敛后省下多少适配，才叫平台化到位。</div>
+              <div class="content-layer-body">
+                新工具优先接入既有协议而非自造 SDK；判定句：能说出协作税来自哪层接口不一致、收敛后省下多少适配，才叫平台化到位。
+                <p>接入决策三步：①新工具优先查是否已有协议适配，禁止默认自造 SDK；②核算收敛前后的适配数量（N×M 与 N+M）写进方案；③注明协作税来自哪一层（传输 / 语义 / 状态）。判定句：说不出省下多少适配的平台化，只是换了名字的重复建设。</p>
+              </div>
             </div>
           </div>
 
@@ -451,15 +496,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">检索 / 记忆 / 索引背后的知识会随业务演进过期，且过期不报错；语义时态（这段知识现在还成立吗）必须作为一等概念管理，而非用最后修改时间糊弄。</div>
+              <div class="content-layer-body">
+                检索 / 记忆 / 索引背后的知识会随业务演进过期，且过期不报错；语义时态（这段知识现在还成立吗）必须作为一等概念管理，而非用最后修改时间糊弄。
+                <p>知识静默失效的典型：知识库仍返回去年的退款政策，答案流畅、引用存在、格式正确，但业务规则已经变更；系统没有任何信号表明这条知识已经不成立。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A02.04 记忆写入准入闸门与谱系、MD 笔记 4.3 知识失效（语义静默失效）、4.4 记忆腐化与遗忘权；L03.03 验证不可自证在知识维度的延伸。回指 M11 变更闸门与 M05.05 技术债。</div>
+              <div class="content-layer-body">
+                A02.04 记忆写入准入闸门与谱系、MD 笔记 4.3 知识失效（语义静默失效）、4.4 记忆腐化与遗忘权；L03.03 验证不可自证在知识维度的延伸。回指 M11 变更闸门与 M05.05 技术债。
+                <p>语义时态与最后修改时间是两回事：修改时间说明「内容何时被写入」，语义时态说明「内容现在是否仍成立」。写入准入闸门（A02.04）管制的是前者，生效窗口与失效信号管制的是后者；把它当成一等概念，才能在过期被引用前拦截。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">知识入库带生效窗口与失效信号、来源可追溯；判定句：能指出哪些知识有时态、过期如何被发现与回滚，才叫语义时态受控。</div>
+              <div class="content-layer-body">
+                知识入库带生效窗口与失效信号、来源可追溯；判定句：能指出哪些知识有时态、过期如何被发现与回滚，才叫语义时态受控。
+                <p>知识入库三件套：①标注生效窗口与来源版本；②绑定失效信号（业务规则变更事件 / 定期复核到期）；③过期命中时降级为「需人工确认」而非直接作答。检查项：能指出哪些知识有时态、过期如何被发现、发现后如何回滚到上一有效版本。</p>
+              </div>
             </div>
           </div>
         </section>
@@ -535,15 +589,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">AI 应用应沿「立项·选型 → 数据·上下文 → 编排·工具 → 评测·发布 → 运维·治理·退役」五段组织；每段失败模式与门禁不同，不能用一套验收覆盖全周期。把生命周期显式切开，才能定位每类问题该在哪道闸门前被拦下。</div>
+              <div class="content-layer-body">
+                AI 应用应沿「立项·选型 → 数据·上下文 → 编排·工具 → 评测·发布 → 运维·治理·退役」五段组织；每段失败模式与门禁不同，不能用一套验收覆盖全周期。把生命周期显式切开，才能定位每类问题该在哪道闸门前被拦下。
+                <p>分段缺失的代价具象化：立项时没有写「退役段」，模型下线时才发现知识库、记忆、工具权限和审计视图都还挂着它，只能临时手工清理，既无销毁清单也无遗忘权接口。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD deep-dive 的 18 工程维度与 §1.5 交叉索引即按此分段组织；A01.01 的 Model+Harness 二分指出建模与装配是两个阶段。回指 M05 工程决策与 M11 变更纪律（退役属变更纪律末端），并与 L03.01 变更必回归衔接于「发布段门禁」。</div>
+              <div class="content-layer-body">
+                MD deep-dive 的 18 工程维度与 §1.5 交叉索引即按此分段组织；A01.01 的 Model+Harness 二分指出建模与装配是两个阶段。回指 M05 工程决策与 M11 变更纪律（退役属变更纪律末端），并与 L03.01 变更必回归衔接于「发布段门禁」。
+                <p>五段分期的意义在于每段都有不同的失败模式与门禁：选型段失败在能力错配，数据段失败在知识过期，编排段失败在组合越权，发布段失败在语义漂移，运维段失败在静默失效。一套验收覆盖全周期，等于没有针对任何一段设闸。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：每段必须写明「本段退出标准与下一阶段入口门禁」，缺一段即视为架构缺环。检查项：五段是否各配评测集、回滚点与退役清单；立项书是否先列不确定性与静默失效清单再列功能。</div>
+              <div class="content-layer-body">
+                判定句：每段必须写明「本段退出标准与下一阶段入口门禁」，缺一段即视为架构缺环。检查项：五段是否各配评测集、回滚点与退役清单；立项书是否先列不确定性与静默失效清单再列功能。
+                <p>立项书按五段各填一行「退出标准 + 下一段入口门禁」：立项·选型 / 数据·上下文 / 编排·工具 / 评测·发布 / 运维·治理·退役。每段配齐评测集、回滚点、退役清单三件；缺任一段即视为架构缺环，不予过评审。</p>
+              </div>
             </div>
           </div>
 
@@ -554,15 +617,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">任何新能力（工具 / 模型 / 检索源）先登记元数据与风险等级，过准入闸门才放行到编排层，禁止边写边直接暴露给 Agent。准入闸门是控制面的一道前置硬约束，把「能不能用」和「怎么用」分开裁决。</div>
+              <div class="content-layer-body">
+                任何新能力（工具 / 模型 / 检索源）先登记元数据与风险等级，过准入闸门才放行到编排层，禁止边写边直接暴露给 Agent。准入闸门是控制面的一道前置硬约束，把「能不能用」和「怎么用」分开裁决。
+                <p>边写边暴露的后果：开发调试时给 Agent 挂了一个临时数据库写权限，上线后提示注入通过该工具改写生产记录；能力从未登记，运行时注册表里查不到它，事故复盘时才发现这个「影子能力」。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A13.03 能力准入闸门给出登记→放行流程；A13.04 的组合版本与退役窗口规定能力生命周期。回指 L03.06 状态写入准入与 L03.02 确定性边界（能力须落在控制面而非 LLM 侧），对应 M11 变更纪律的登记口径。</div>
+              <div class="content-layer-body">
+                A13.03 能力准入闸门给出登记→放行流程；A13.04 的组合版本与退役窗口规定能力生命周期。回指 L03.06 状态写入准入与 L03.02 确定性边界（能力须落在控制面而非 LLM 侧），对应 M11 变更纪律的登记口径。
+                <p>准入闸门把「能不能用」和「怎么用」拆成两个裁决：前者在控制面按风险等级一次性批准，后者在数据面按调用上下文执行。能力必须落在控制面而非 LLM 侧（L03.02），因为模型无法自主判断风险等级，只能执行已登记的契约。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：未登记能力不得接入运行时；准入闸门必含鉴权、幂等、HITL、回滚四项必填。检查项：能力注册表是否含风险等级、owner、版本哈希与退出策略。</div>
+              <div class="content-layer-body">
+                判定句：未登记能力不得接入运行时；准入闸门必含鉴权、幂等、HITL、回滚四项必填。检查项：能力注册表是否含风险等级、owner、版本哈希与退出策略。
+                <p>能力注册表必填五项：风险等级、owner、版本哈希、鉴权与幂等声明、退出策略。准入闸门四项必填：鉴权、幂等、HITL、回滚；未登记能力不得接入运行时。检查项：注册表与运行时实际可调用能力集合是否一致，差异项即为影子能力。</p>
+              </div>
             </div>
           </div>
 
@@ -573,15 +645,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">AI 制品需要三层门禁：确定性单测（工具 / 网关 / 解析）、语义评测（黄金集指标断言）、混沌注入（故障与对抗）。放行以「非劣效界值」而非「不低于旧分数」为判据——分数持平但行为漂移同样不可发布。</div>
+              <div class="content-layer-body">
+                AI 制品需要三层门禁：确定性单测（工具 / 网关 / 解析）、语义评测（黄金集指标断言）、混沌注入（故障与对抗）。放行以「非劣效界值」而非「不低于旧分数」为判据——分数持平但行为漂移同样不可发布。
+                <p>分数持平但行为漂移的实例：新旧版本准确率同为 92%，但错的对象变了——旧版错在简单问法，新版错在多轮追问，线上投诉反而上升。只比较总分会放行这次退化。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A06.03 三层测试与发布门禁；A06.02 Golden Set + CI 门禁定义评测环；混沌由 A17.03 故障注入承担。回指 L03.01 黄金集回归与 L03.07 评测独立性（评测集与生产流量隔离）。</div>
+              <div class="content-layer-body">
+                A06.03 三层测试与发布门禁；A06.02 Golden Set + CI 门禁定义评测环；混沌由 A17.03 故障注入承担。回指 L03.01 黄金集回归与 L03.07 评测独立性（评测集与生产流量隔离）。
+                <p>非劣效界值的含义是预先约定「允许退化多少仍算等价」，而不是「不低于旧分数」：分数相同但分布改变，同样构成回归。三层门禁各管一类风险——确定性单测管工具与解析，语义评测管效果，混沌注入管故障与对抗，缺一层就有一类风险裸奔。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：任一维度退化超非劣效界值即阻断，灰度按 1% → 10% → 50% → 100%。检查项：三层是否各有独立阈值与盲集；fail-plausible 是否归入回归失败而非待观察。</div>
+              <div class="content-layer-body">
+                判定句：任一维度退化超非劣效界值即阻断，灰度按 1% → 10% → 50% → 100%。检查项：三层是否各有独立阈值与盲集；fail-plausible 是否归入回归失败而非待观察。
+                <p>三层门禁落地：①确定性单测覆盖工具契约、网关、解析，稳定即阻断；②语义评测按非劣效界值断言，退化超界即阻断；③混沌注入覆盖故障与对抗输入。灰度按 1% → 10% → 50% → 100%，每档观察 ≥30 分钟；fail-plausible 归入回归失败而非待观察。</p>
+              </div>
             </div>
           </div>
 
@@ -592,15 +673,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">AI 工程有稳定的反模式集合：缓存 key 只按 query、隔离写在 LLM 侧、摘要压缩丢否定约束、快照不可复现、组合越权每步合法端到端违规。它们应作为上线前 checklist 而非事后复盘素材。</div>
+              <div class="content-layer-body">
+                AI 工程有稳定的反模式集合：缓存 key 只按 query、隔离写在 LLM 侧、摘要压缩丢否定约束、快照不可复现、组合越权每步合法端到端违规。它们应作为上线前 checklist 而非事后复盘素材。
+                <p>四类反模式各有一个可复现现场：缓存 key 只按 query 导致不同租户命中同一答案；隔离写在 LLM 侧导致提示注入跨租户取数；摘要压缩丢掉「不」字导致否定约束反转；快照不可复现导致事故无法回放。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD deep-dive 反模式附录与 notes 十六「反模式与优先级」逐条列出；A20.01 注入防护四道闸、A27.05 路径级权限对应组合越权类反模式。回指 L03.02 确定性边界与 L03.05 静默失效立法。</div>
+              <div class="content-layer-body">
+                MD deep-dive 反模式附录与 notes 十六「反模式与优先级」逐条列出；A20.01 注入防护四道闸、A27.05 路径级权限对应组合越权类反模式。回指 L03.02 确定性边界与 L03.05 静默失效立法。
+                <p>反模式清单的价值在于把它们从「事后复盘素材」前移为「上线前 checklist」。组合越权（每步合法、端到端违规）尤其难以靠单步测试发现，需要路径级权限（A27.05）与注入防护四道闸（A20.01）在控制面拦截。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：反模式清单逐项打勾通过才进入发布评审。检查项：是否覆盖隔离失效、缓存错配、快照不可复现、权限 laundering 四类；每条反模式是否配残余声明。</div>
+              <div class="content-layer-body">
+                判定句：反模式清单逐项打勾通过才进入发布评审。检查项：是否覆盖隔离失效、缓存错配、快照不可复现、权限 laundering 四类；每条反模式是否配残余声明。
+                <p>发布前逐项打勾四类：隔离失效、缓存错配、快照不可复现、权限 laundering。每条反模式配一条残余声明（为何仍可发布、谁承担剩余风险），无残余声明的勾选项不生效。检查项：清单是否覆盖上述四类、每条是否配了检测信号。</p>
+              </div>
             </div>
           </div>
 
@@ -611,15 +701,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">一个 AI 应用应能在「前置护栏 → 检索 → 记忆 → Prompt 组装 → 网关 → 决策 → 工具 → 后置护栏 → 记忆写入」剖面上，定位每一能力的控制面 / 数据面归属。剖面不清，责任与重试就无处安放。</div>
+              <div class="content-layer-body">
+                一个 AI 应用应能在「前置护栏 → 检索 → 记忆 → Prompt 组装 → 网关 → 决策 → 工具 → 后置护栏 → 记忆写入」剖面上，定位每一能力的控制面 / 数据面归属。剖面不清，责任与重试就无处安放。
+                <p>剖面不清的现场：Prompt 组装层超时后重试整条链路，导致记忆被写了两次、工具扣款执行了两遍；根因是没有人规定「哪一层的失败由谁重试、重试是否幂等」。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD notes 十七「全景架构剖面」给出完整链路；A27.01 控制面推导、A04.02 工具网关定义控制面唯一可信边界。回指 L03.02 控制面纪律与 M07 分布式心智（接口收敛）。</div>
+              <div class="content-layer-body">
+                MD notes 十七「全景架构剖面」给出完整链路；A27.01 控制面推导、A04.02 工具网关定义控制面唯一可信边界。回指 L03.02 控制面纪律与 M07 分布式心智（接口收敛）。
+                <p>控制面与数据面的划分不是部署拓扑问题，而是责任归属问题：控制面决定「允许做什么」（网关、护栏、准入），数据面执行「具体怎么做」（检索、记忆、工具调用）。LLM 只是网关的调用客户端，不应直连下游，否则绕过所有控制面约束。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：任一能力必须能指出它落在控制面还是数据面、由谁负责重试。检查项：剖面图是否标注网关、护栏与记忆边界；LLM 是否仅作网关调用客户端而非直连下游。</div>
+              <div class="content-layer-body">
+                判定句：任一能力必须能指出它落在控制面还是数据面、由谁负责重试。检查项：剖面图是否标注网关、护栏与记忆边界；LLM 是否仅作网关调用客户端而非直连下游。
+                <p>画剖面时逐能力标注三件事：①落在控制面还是数据面；②失败时由谁重试、是否幂等；③边界在哪里（网关 / 护栏 / 记忆写入）。检查项：剖面图是否标注这三层边界、LLM 是否仅经网关调用下游、重试是否会造成重复副作用。</p>
+              </div>
             </div>
           </div>
 
@@ -630,15 +729,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">模型与依赖是供应链资产，供应方静默升级等价于一次未走门禁的生产变更；须锁定组合版本、约定退役窗口，并对每个上线模型产出 ModelSBOM。模型不是函数，是带契约的外部依赖。</div>
+              <div class="content-layer-body">
+                模型与依赖是供应链资产，供应方静默升级等价于一次未走门禁的生产变更；须锁定组合版本、约定退役窗口，并对每个上线模型产出 ModelSBOM。模型不是函数，是带契约的外部依赖。
+                <p>静默升级的现场：供应方把基座模型小版本替换掉，没有变更通知；评测分数持平，但拒答边界悄悄改变，两周后才发现合规拒答率从 100% 掉到 92%。没有 ModelSBOM 就无法定位是哪一层变了。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A13.04 组合版本与退役窗口；C12.41 ModelSBOM 与谱系；A23.04 配置谱系与灾备把 ModelSBOM 列为灾备对象。回指 L03.08 变更单元与回滚点、M11 变更纪律的退出机制。</div>
+              <div class="content-layer-body">
+                A13.04 组合版本与退役窗口；C12.41 ModelSBOM 与谱系；A23.04 配置谱系与灾备把 ModelSBOM 列为灾备对象。回指 L03.08 变更单元与回滚点、M11 变更纪律的退出机制。
+                <p>模型不是函数而是带契约的外部依赖，契约包含版本哈希、行为基线与退役窗口。组合版本（基座 / 微调 / 偏好集 / 对齐）必须一并钉死，否则只锁基座仍会漂移；ModelSBOM 让「这次变更到底改了什么」可回答，是回滚与灾备的前提。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：供应方静默升级须触发回滚预案；每次模型变更产出 ModelSBOM。检查项：是否记录基座 / 微调 / 偏好集 / 对齐版本哈希与退出策略；组合版本是否一并钉死。</div>
+              <div class="content-layer-body">
+                判定句：供应方静默升级须触发回滚预案；每次模型变更产出 ModelSBOM。检查项：是否记录基座 / 微调 / 偏好集 / 对齐版本哈希与退出策略；组合版本是否一并钉死。
+                <p>变更处理三步：①订阅供应方发布公告，把静默升级视为未走门禁的生产变更；②每次变更产出 ModelSBOM 并记录四层版本哈希与退出策略；③先在黄金集上回归、再走 L03.01 的灰度放量，任一指标超界即回滚到上一组合版本。</p>
+              </div>
             </div>
           </div>
 
@@ -649,15 +757,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">多租户 AI 必须把向量分片、记忆、会话数据、审计视图按租户隔离，且权限隔离落在控制面而非 LLM 侧；资产退役须有销毁清单（权重擦除、备份同步删除、第三方侧确认）。粗放到只做入口鉴权就会跨租户串扰。</div>
+              <div class="content-layer-body">
+                多租户 AI 必须把向量分片、记忆、会话数据、审计视图按租户隔离，且权限隔离落在控制面而非 LLM 侧；资产退役须有销毁清单（权重擦除、备份同步删除、第三方侧确认）。粗放到只做入口鉴权就会跨租户串扰。
+                <p>跨租户串扰的现场：租户 A 的检索命中了租户 B 的文档片段，答案里带着对方的内部术语；入口鉴权完全通过，因为鉴权只证明「你是谁」，不证明「你能看到哪一片向量」。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A09.06 隔离（模态 / 租户隔离）；MD notes 十五「多租户与资产退役」给出侧信道与销毁规范。回指 L03.02 确定性边界（隔离绝不能写在 LLM 侧）与 M09 高可用隔离原则。</div>
+              <div class="content-layer-body">
+                A09.06 隔离（模态 / 租户隔离）；MD notes 十五「多租户与资产退役」给出侧信道与销毁规范。回指 L03.02 确定性边界（隔离绝不能写在 LLM 侧）与 M09 高可用隔离原则。
+                <p>隔离写在 LLM 侧等于没有隔离——模型无法可靠遵守租户边界，提示注入即可绕过。向量分片、记忆、会话与审计视图必须在控制面按租户切开，并在检索层强制注入租户过滤条件；退役销毁要覆盖权重擦除、备份同步删除与第三方侧确认，缺一项都算残留。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：跨租户检索 / 记忆串扰零容忍；退役须含权重擦除与备份同步删除清单。检查项：租户侧审计视图与遗忘权接口是否独立；多租户 Agent 是否共用同一工具池。</div>
+              <div class="content-layer-body">
+                判定句：跨租户检索 / 记忆串扰零容忍；退役须含权重擦除与备份同步删除清单。检查项：租户侧审计视图与遗忘权接口是否独立；多租户 Agent 是否共用同一工具池。
+                <p>隔离与退役检查：①四层数据（向量 / 记忆 / 会话 / 审计）各有租户维度且过滤在控制面执行；②跨租户检索与记忆串扰设零容忍断言并纳入盲集抽检；③退役清单含权重擦除、备份同步删除、第三方确认与遗忘权接口验证；④多租户 Agent 不共用无隔离的工具池。</p>
+              </div>
             </div>
           </div>
 
@@ -668,15 +785,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">AI 失败常源于组织与责任边界不清，而非模型本身；变更须走分级评审，监督容量应作为设计约束而非事后补丁。职责边界不清的能力不予立项，比换模型更有效。</div>
+              <div class="content-layer-body">
+                AI 失败常源于组织与责任边界不清，而非模型本身；变更须走分级评审，监督容量应作为设计约束而非事后补丁。职责边界不清的能力不予立项，比换模型更有效。
+                <p>影子 AI 的现场：某业务团队自己接了个外部模型处理客户资料，不在能力注册表、不走变更评审、没有 owner；直到数据合规检查才发现这条绕过所有治理的链路。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD notes 十六「组织、人机协同与高阶治理」与来源 A 的模块责任边界；A26.03 组织层失效与影子 AI 指出技能梯子断裂与监督空心化。回指 M05 工程决策、M11 变更分级矩阵、L03.04 长链路步数预算。</div>
+              <div class="content-layer-body">
+                MD notes 十六「组织、人机协同与高阶治理」与来源 A 的模块责任边界；A26.03 组织层失效与影子 AI 指出技能梯子断裂与监督空心化。回指 M05 工程决策、M11 变更分级矩阵、L03.04 长链路步数预算。
+                <p>AI 失败常源于组织边界而非模型能力：变更分级矩阵决定谁能批准什么，监督容量决定一个人能安全看多少 Agent。把这些当设计约束，意味着立项时就问「出了问题谁响应、监督得过来吗」，而不是上线后再补一个审批流。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：职责边界不清的能力不予立项；L3 变更（护栏 / Agent 闭环）须变更委员会 + 窗口期 + 冻结。检查项：是否定义监督容量上限与升级路径；影子 AI 是否在治理视野内。</div>
+              <div class="content-layer-body">
+                判定句：职责边界不清的能力不予立项；L3 变更（护栏 / Agent 闭环）须变更委员会 + 窗口期 + 冻结。检查项：是否定义监督容量上限与升级路径；影子 AI 是否在治理视野内。
+                <p>立项与变更两步：①职责边界不清的能力直接不予立项，写明 owner、监督容量上限与升级路径；②L3 变更（护栏 / Agent 闭环）必须走变更委员会 + 窗口期 + 冻结；③定期盘点影子 AI，把绕过治理的链路纳入注册表或关停。</p>
+              </div>
             </div>
           </div>
 
@@ -687,15 +813,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">以「每完成任务成本（CPS = 单次尝试成本 ÷ 成功率）」为第一指标，而非 Token 单价；成本分推理 / 基础设施 / 运营三层，第三层（人工监督税、协议税、精炼循环）是最大隐藏项。Token 便宜 20% 但失败率更高，CPS 反而更贵。</div>
+              <div class="content-layer-body">
+                以「每完成任务成本（CPS = 单次尝试成本 ÷ 成功率）」为第一指标，而非 Token 单价；成本分推理 / 基础设施 / 运营三层，第三层（人工监督税、协议税、精炼循环）是最大隐藏项。Token 便宜 20% 但失败率更高，CPS 反而更贵。
+                <p>成本幻觉的现场：换了更便宜的模型，Token 单价降 20%，但失败率从 5% 升到 12%，重试与人工兜底把每完成任务成本推高了 35%——账单上的单价下降，实际单位经济反而恶化。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A22.03 CPS 单位经济学与二阶成本（监督税 / 协议税 / 精炼循环 / 能耗碳排）；MD notes 六「成本与单位经济学」给出三层成本结构。回指 L03.01 成本阈值与 M06 运行时容量。</div>
+              <div class="content-layer-body">
+                A22.03 CPS 单位经济学与二阶成本（监督税 / 协议税 / 精炼循环 / 能耗碳排）；MD notes 六「成本与单位经济学」给出三层成本结构。回指 L03.01 成本阈值与 M06 运行时容量。
+                <p>CPS = 单次尝试成本 ÷ 成功率，把失败成本显性化；三层成本中「运营层」最容易被漏算——人工监督税、协议税、精炼循环都随失败率非线性增长。只优化 Token 单价是在优化公式的分子而忽略分母，方向常常相反。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：只报 Token 单价不算成本，须给 CPS 与三层分摊。检查项：是否计入监督税、协议税、精炼循环与审查-精炼占比；预算硬顶是否触发降级。</div>
+              <div class="content-layer-body">
+                判定句：只报 Token 单价不算成本，须给 CPS 与三层分摊。检查项：是否计入监督税、协议税、精炼循环与审查-精炼占比；预算硬顶是否触发降级。
+                <p>成本看板三件事：①第一指标用 CPS，同时展示单次尝试成本与成功率；②三层分摊（推理 / 基础设施 / 运营）单列，运营层含监督税、协议税、精炼循环；③设预算硬顶与降级策略，超顶自动切低成本路径或缩容。检查项：审查-精炼占比是否纳入统计。</p>
+              </div>
             </div>
           </div>
 
@@ -706,15 +841,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">合规不是单点开关，而是按功能（检索 / 生成 / 工具调用 / 跨域传输）叠加的独立护栏；输出合规由独立服务裁决，不信任模型自述。每一功能层声明自己的合规边界，才能避免「整体合规、局部越权」。</div>
+              <div class="content-layer-body">
+                合规不是单点开关，而是按功能（检索 / 生成 / 工具调用 / 跨域传输）叠加的独立护栏；输出合规由独立服务裁决，不信任模型自述。每一功能层声明自己的合规边界，才能避免「整体合规、局部越权」。
+                <p>整体合规、局部越权的现场：系统通过了整体合规评审，但生成模块自述「已脱敏」就放行，实际输出里仍带客户身份证号——合规审核信任了模型自述，而不是独立服务裁决。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD notes 3.3 编排分级与硬上限、来源 A 六·合规将合规审核列为独立后置服务；A20.01 注入防护四道闸按成本递增排列。回指 M13 安全纵深防御与 L03.02 控制面纪律。</div>
+              <div class="content-layer-body">
+                MD notes 3.3 编排分级与硬上限、来源 A 六·合规将合规审核列为独立后置服务；A20.01 注入防护四道闸按成本递增排列。回指 M13 安全纵深防御与 L03.02 控制面纪律。
+                <p>合规性不能由被检查方自证：每项功能（检索 / 生成 / 工具调用 / 跨域传输）声明自己的边界，由独立后置服务裁决。注入防护四道闸按成本递增排列，把最便宜的拦截放前面；审计链路要能回答「谁、何时、输入什么、输出什么」。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：每项功能须声明其合规护栏与责任边界；合规审核独立于 LLM。检查项：是否覆盖数据跨境、遗忘权、生成合规三类；审计链路是否可证明「谁、何时、输入、输出」。</div>
+              <div class="content-layer-body">
+                判定句：每项功能须声明其合规护栏与责任边界；合规审核独立于 LLM。检查项：是否覆盖数据跨境、遗忘权、生成合规三类；审计链路是否可证明「谁、何时、输入、输出」。
+                <p>合规落地清单：①按功能逐项声明合规护栏与责任边界；②审核服务独立于 LLM，不采信模型自述；③覆盖数据跨境、遗忘权、生成合规三类；④审计链路可回放，含主体、时间、输入、输出四要素；⑤每项功能配一条失败时的阻断动作。</p>
+              </div>
             </div>
           </div>
 
@@ -725,15 +869,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">多 Agent 把失败推到协调层：MAST 对 7 框架 1600+ 轨迹标注显示 79% 失败在规格与协调层（步骤重复 15.7%、推理-行动错配 13.2%、未感知终止 12.4%）；103 天遥测中共识提案从 121→13→6、138 次审批仅 18 次明确决定，协调被旁路而非坏掉。</div>
+              <div class="content-layer-body">
+                多 Agent 把失败推到协调层：MAST 对 7 框架 1600+ 轨迹标注显示 79% 失败在规格与协调层（步骤重复 15.7%、推理-行动错配 13.2%、未感知终止 12.4%）；103 天遥测中共识提案从 121→13→6、138 次审批仅 18 次明确决定，协调被旁路而非坏掉。
+                <p>协调被旁路的现场：138 次审批里只有 18 次得到明确决定，共识提案从 121 降到 6——Agent 们仍在调用协议，但已经不再真正协商，而是各自按默认假设继续跑，失败被推到协调层且无人察觉。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD notes 6.1 / 6.5 协作税与协调衰减；A04.02 协议收敛（N×M→N+M）、A10.02 / A10.03 协议角色与状态机降低协作税。回指 L01.05 协议收敛与 M07 分布式心智（接口边界）。</div>
+              <div class="content-layer-body">
+                MD notes 6.1 / 6.5 协作税与协调衰减；A04.02 协议收敛（N×M→N+M）、A10.02 / A10.03 协议角色与状态机降低协作税。回指 L01.05 协议收敛与 M07 分布式心智（接口边界）。
+                <p>MAST 的 79% 失败落在规格与协调层说明：多 Agent 的主要风险不是单点智能不足，而是角色边界、终止条件与状态同步没有在写第一行 prompt 前建模。协议收敛（N×M→N+M）降低的是协作税，但降低不了规格缺失——那需要显式的信任边界与升级路径。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：可协调性须在写第一行 prompt 前建模，不能委托给协调发生时。检查项：是否定义终止条件、角色边界、状态同步与升级路径；是否设置信任边界防 social proof 污染。</div>
+              <div class="content-layer-body">
+                判定句：可协调性须在写第一行 prompt 前建模，不能委托给协调发生时。检查项：是否定义终止条件、角色边界、状态同步与升级路径；是否设置信任边界防 social proof 污染。
+                <p>多 Agent 立项四件套：①角色边界（谁能做什么、不能做什么）；②终止条件（什么情况下停止并交回人）；③状态同步协议与冲突裁决人；④信任边界防 social proof 污染（不被多数意见带偏）。四件缺一，协调层必然成为失败放大器。</p>
+              </div>
             </div>
           </div>
 
@@ -744,15 +897,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">记忆会静默腐化：健康度报告显示 &gt;180 天 58% 记忆过时、34% 错误记忆置信度更高、93% 缺生命周期管理；遗忘权须可验证删除（向量库探测语义近邻），继任继承的是经审计的能力而非 episode trace。</div>
+              <div class="content-layer-body">
+                记忆会静默腐化：健康度报告显示 &gt;180 天 58% 记忆过时、34% 错误记忆置信度更高、93% 缺生命周期管理；遗忘权须可验证删除（向量库探测语义近邻），继任继承的是经审计的能力而非 episode trace。
+                <p>记忆腐化的现场：一条半年前的故障结论被标为「高置信」，新证据与它冲突时系统仍优先引用旧记忆；因为它写入得早、被引用次数多，却没有生命周期字段——93% 的记忆缺生命周期管理正是这个缺陷的规模化表现。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD notes 4.2–4.6 知识失效 / 记忆腐化 / 继任与可移植；A02.04 记忆写入准入闸门与谱系给出写入治理。回指 L01.06 语义时态、L03.06 状态写入准入与 M11 数据治理（保留期）。</div>
+              <div class="content-layer-body">
+                MD notes 4.2–4.6 知识失效 / 记忆腐化 / 继任与可移植；A02.04 记忆写入准入闸门与谱系给出写入治理。回指 L01.06 语义时态、L03.06 状态写入准入与 M11 数据治理（保留期）。
+                <p>遗忘权不是删一条记录，而是可验证删除：向量库里做语义近邻探测，确认相似片段不再被召回。继任继承的是经审计的能力（当前有效的知识、契约、权限），而不是 episode trace——后者既可能携带过期判断，也可能泄露历史敏感数据。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：记忆写入走生产变更准入，删除须可验证且继承最严格保留期。检查项：是否记录来源谱系、遗忘权接口与继任移交清单；episode-specific trace 是否排除在活跃记忆外。</div>
+              <div class="content-layer-body">
+                判定句：记忆写入走生产变更准入，删除须可验证且继承最严格保留期。检查项：是否记录来源谱系、遗忘权接口与继任移交清单；episode-specific trace 是否排除在活跃记忆外。
+                <p>记忆治理清单：①每条记忆记录来源谱系、生效窗口、置信度与保留期；②写入走生产变更准入闸门；③遗忘权接口支持语义近邻探测式验证删除；④继任移交只含审计后的能力清单，排除 episode-level trace；⑤超过保留期或失效信号触发即降权或清理。</p>
+              </div>
             </div>
           </div>
 
@@ -763,15 +925,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">AI 系统的数据有三类生命周期——训练/知识数据、评测数据、生产行为数据；评测集会随模型与业务静默漂移，必须像代码一样版本化与回归；合成数据/数据飞轮是规模化持续学习闭环的燃料，但飞轮本身要防污染与偏见放大。</div>
+              <div class="content-layer-body">
+                AI 系统的数据有三类生命周期——训练/知识数据、评测数据、生产行为数据；评测集会随模型与业务静默漂移，必须像代码一样版本化与回归；合成数据/数据飞轮是规模化持续学习闭环的燃料，但飞轮本身要防污染与偏见放大。
+                <p>飞轮污染现场：把生产日志里的坏例子直接回灌成评测集，模型针对性学会了这些问法的「正确答案」，下一轮评测分数上升 8 个百分点，但真实用户满意度反而下降——飞轮在放大噪声而不是学习。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">回指 L01.06 知识静默失效、L02.03 三层门禁、L03.07 评测独立性；A17 非确定性断言与 Golden Set；C12.29/33 评测集最小闭环；A21 知识库 ETL。数据飞轮与 L01.01 不确定性心智一致——用生产信号反哺评测与知识，但须隔离噪声。</div>
+              <div class="content-layer-body">
+                回指 L01.06 知识静默失效、L02.03 三层门禁、L03.07 评测独立性；A17 非确定性断言与 Golden Set；C12.29/33 评测集最小闭环；A21 知识库 ETL。数据飞轮与 L01.01 不确定性心智一致——用生产信号反哺评测与知识，但须隔离噪声。
+                <p>三类数据生命周期不同：训练/知识数据管语义时效，评测数据管版本与污染，生产行为数据管采样偏差。数据飞轮要成立，必须有隔离带——生产信号经过清洗、去偏、标注后才进评测集，且评测集一旦冻结就不再接收在线写入。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：评测集无版本与漂移告警即视为不可信基线；合成数据须标注来源与去偏。检查项：评测集是否随每次模型/检索变更跑回归；漂移超阈值是否阻断发布；数据飞轮写入是否经清洗与偏见抽检。</div>
+              <div class="content-layer-body">
+                判定句：评测集无版本与漂移告警即视为不可信基线；合成数据须标注来源与去偏。检查项：评测集是否随每次模型/检索变更跑回归；漂移超阈值是否阻断发布；数据飞轮写入是否经清洗与偏见抽检。
+                <p>数据治理三步：①评测集按版本管理，每次模型或检索变更都跑回归并留痕；②漂移超阈值自动阻断发布；③飞轮写入经清洗与偏见抽检，合成数据标注来源与去偏方式。检查项：能否回答「当前基线来自哪一版评测集、包含哪些生产样本」。</p>
+              </div>
             </div>
           </div>
 
@@ -782,15 +953,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">合规不是上线后补，而是按功能叠加的设计约束；金融/医疗/政务等场景需可解释、可审计、可撤回、数据本地化；监管报送与模型备案要在设计期预留埋点。</div>
+              <div class="content-layer-body">
+                合规不是上线后补，而是按功能叠加的设计约束；金融/医疗/政务等场景需可解释、可审计、可撤回、数据本地化；监管报送与模型备案要在设计期预留埋点。
+                <p>监管缺位的现场：系统上线后才被要求提供「为什么拒绝这笔贷款」的解释，但设计期没有埋点记录按了哪条规则、引用了哪份政策，只能靠事后复现——复现不出来就等于无法合规。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">回指 L02.10 合规按功能叠加、M13 安全设计、L01.04 人仍在环（高风险决策留人工仲裁）、A07 合规落地、C12.15/19 安全纵深；遗忘权与 L02.12 记忆生命周期治理、L03.18 记忆写入闸门衔接。</div>
+              <div class="content-layer-body">
+                回指 L02.10 合规按功能叠加、M13 安全设计、L01.04 人仍在环（高风险决策留人工仲裁）、A07 合规落地、C12.15/19 安全纵深；遗忘权与 L02.12 记忆生命周期治理、L03.18 记忆写入闸门衔接。
+                <p>可解释、可审计、可撤回和数据本地化是设计期约束，不是上线后补丁：监管报送与模型备案需要的字段要在链路里预先埋点，否则事后无法补足。遗忘权与记忆生命周期（L02.12）联动，撤回动作要能穿透向量库与备份。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：受监管功能缺可解释/审计/撤回任一项即视为未合规。检查项：决策是否可解释并留痕；是否支持被遗忘权与数据导出；模型/数据来源是否可备案；敏感字段是否本地化与脱敏。</div>
+              <div class="content-layer-body">
+                判定句：受监管功能缺可解释/审计/撤回任一项即视为未合规。检查项：决策是否可解释并留痕；是否支持被遗忘权与数据导出；模型/数据来源是否可备案；敏感字段是否本地化与脱敏。
+                <p>受监管场景四查：①决策可解释并留痕（规则、依据、版本）；②支持被遗忘权与数据导出；③模型与数据来源可备案；④敏感字段本地化与脱敏。缺任一项即视为未合规，不予上线。</p>
+              </div>
             </div>
           </div>
 
@@ -801,15 +981,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">推理成本大头在算力而非仅 Token；GPU 利用率、碎片化、调度策略决定单位经济；FinOps 要算二阶成本（缓存命中降低重算、降级避免雪崩、批处理摊薄固定成本）。</div>
+              <div class="content-layer-body">
+                推理成本大头在算力而非仅 Token；GPU 利用率、碎片化、调度策略决定单位经济；FinOps 要算二阶成本（缓存命中降低重算、降级避免雪崩、批处理摊薄固定成本）。
+                <p>算力浪费的现场：GPU 利用率长期 35%，同时推理 P99 持续超标——不是算力不够，而是请求碎片化、批处理没开、小模型没走轻量通道；继续加卡只会把成本翻倍而延迟不变。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">回指 L02.09 成本/容量三维、L03.10 缓存体系、L03.11 LLM 网关路由、A22 CPS 单位经济学、C12.26 Token 成本治理；算力调度与 M09 容量评估、M06 隔离原则同构。</div>
+              <div class="content-layer-body">
+                回指 L02.09 成本/容量三维、L03.10 缓存体系、L03.11 LLM 网关路由、A22 CPS 单位经济学、C12.26 Token 成本治理；算力调度与 M09 容量评估、M06 隔离原则同构。
+                <p>FinOps 算的是二阶成本：缓存命中减少重算、降级避免雪崩、批处理摊薄固定成本，这三样的收益常常大于换更便宜的 GPU。算力调度与容量评估（M09）同构——先看到瓶颈，再决定扩缩。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：成本优化只看 Token 单价而忽略 GPU 利用率即视为片面。检查项：批处理与流式是否摊薄固定成本；闲置与碎片化是否监控；降级/缓存是否计入二阶成本收益。</div>
+              <div class="content-layer-body">
+                判定句：成本优化只看 Token 单价而忽略 GPU 利用率即视为片面。检查项：批处理与流式是否摊薄固定成本；闲置与碎片化是否监控；降级/缓存是否计入二阶成本收益。
+                <p>算力治理四项：①监控 GPU 利用率与碎片化，低利用率先查调度与批处理而非加卡；②批处理与流式按场景摊薄固定成本；③缓存命中率纳入二阶成本收益；④降级路径（限流 / 轻量模型）预置并演练。检查项：成本看板是否同时展示 Token 单价与每完成任务成本。</p>
+              </div>
             </div>
           </div>
         </section>
@@ -941,15 +1130,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">评测集与评估器必须独立于生成链路；生产样本回灌基线会让门禁与被测系统共同退化，形成自证循环。judge 与被测模型同源时，共同偏见被放大成「一致通过」。</div>
+              <div class="content-layer-body">
+                评测集与评估器必须独立于生成链路；生产样本回灌基线会让门禁与被测系统共同退化，形成自证循环。judge 与被测模型同源时，共同偏见被放大成「一致通过」。
+                <p>评测污染现场：把线上 bad case 直接补进黄金集，下一轮评测分数上升，但这个分数衡量的是「模型记住了这些坏例子」而非「模型在新问题上更可靠」——门禁与被测系统一起退化，形成自证循环。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">评估可信度优先于验证环、复合收缩与状态准入（A27.01 的依赖顺序推导）。A06.04 论证评测集污染与 judge 同源偏见；A17.01 把 Golden Set 定为效果回归的真值锚点；C12.29 / C12.33 给出冻结版本与隔离实现。与 L03.03 划界：L03.03 写「验证器不能自证」，本卡写「评测资产自身的独立性与污染」。</div>
+              <div class="content-layer-body">
+                评估可信度优先于验证环、复合收缩与状态准入（A27.01 的依赖顺序推导）。A06.04 论证评测集污染与 judge 同源偏见；A17.01 把 Golden Set 定为效果回归的真值锚点；C12.29 / C12.33 给出冻结版本与隔离实现。与 L03.03 划界：L03.03 写「验证器不能自证」，本卡写「评测资产自身的独立性与污染」。
+                <p>评估可信度是其他纪律的依赖前提：验证环、步数收缩、状态准入都假设「评测说的算数」。一旦评测集吸收生产输出、或 judge 与被测模型同源，共同的盲点会被放大成一致通过的假象。Golden Set 作为效果回归的真值锚点，必须冻结版本并与被测链路物理隔离。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">基线冻结、样本来源隔离、评估器版本登记三项准入。判定句：能说出评测集版本与 judge 版本，并证明二者与被测系统无同源污染，才叫可信评测。</div>
+              <div class="content-layer-body">
+                基线冻结、样本来源隔离、评估器版本登记三项准入。判定句：能说出评测集版本与 judge 版本，并证明二者与被测系统无同源污染，才叫可信评测。
+                <p>评测资产准入三项：①基线冻结并记录版本与来源；②样本来源与生产流量隔离，禁止回灌；③评估器版本登记且与被测模型不同源。检查项：能否说清当前基线的版本号、judge 版本，以及二者与生成链路无同源污染。</p>
+              </div>
             </div>
           </div>
 
@@ -960,15 +1158,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">模型、Prompt、索引、工具的任一组合变更必须登记为同一变更单元并自带回滚点；没有回滚点的变更不允许进入灰度。</div>
+              <div class="content-layer-body">
+                模型、Prompt、索引、工具的任一组合变更必须登记为同一变更单元并自带回滚点；没有回滚点的变更不允许进入灰度。
+                <p>变更边界模糊的现场：只把 Prompt 当成一次改动登记，却漏了同时换掉的检索索引和工具版本；回滚时只退回旧 Prompt，新索引仍在，问题复现——因为没有把相关制品登记为同一个变更单元。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A23.01 把 Prompt 治理定为版本—变更—回归三位一体，A23.04 把配置谱系与 ModelSBOM 列为灾备对象；C12.30 / C12.34 给出灰度与影子流量实现；C12.41 用快照支撑重放与回写。与 L03.01 划界：L03.01 管「改动要过黄金集」，本卡管「什么算一个变更、回滚点从哪来」。</div>
+              <div class="content-layer-body">
+                A23.01 把 Prompt 治理定为版本—变更—回归三位一体，A23.04 把配置谱系与 ModelSBOM 列为灾备对象；C12.30 / C12.34 给出灰度与影子流量实现；C12.41 用快照支撑重放与回写。与 L03.01 划界：L03.01 管「改动要过黄金集」，本卡管「什么算一个变更、回滚点从哪来」。
+                <p>「什么算一个变更」决定「能回滚到什么状态」。Prompt / 索引 / 模型 / 工具任一项变更都可能改变行为，必须作为同一单元登记并各自携带回滚点；谱系与快照支撑重放，没有快照就无法证明回滚真的有效。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">变更单必填「包含哪些制品、回滚目标版本（Prompt/索引/模型/工具各自上一版）、回滚验证项」。判定句：能列出本次变更的完整制品清单与对应回滚点，才放行灰度。</div>
+              <div class="content-layer-body">
+                变更单必填「包含哪些制品、回滚目标版本（Prompt/索引/模型/工具各自上一版）、回滚验证项」。判定句：能列出本次变更的完整制品清单与对应回滚点，才放行灰度。
+                <p>变更单三必填：①本次包含哪些制品（Prompt / 索引 / 模型 / 工具逐项列）；②每个制品的回滚目标版本（各自上一版）；③回滚验证项（退回后跑哪些断言确认恢复）。缺任一项不放行灰度。</p>
+              </div>
             </div>
           </div>
 
@@ -979,15 +1186,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">在把「语义错」列为一级故障之前，必须先定义并埋点能判出语义错的信号；否则立法不可执行，全绿不构成安全证明。</div>
+              <div class="content-layer-body">
+                在把「语义错」列为一级故障之前，必须先定义并埋点能判出语义错的信号；否则立法不可执行，全绿不构成安全证明。
+                <p>立法不可执行的现场：看板把「语义错」列为一级故障，但没有任何指标能判出语义错；告警规则里只有 HTTP 状态码，结果语义错误继续以 200 的形式静默通过——法立了，却没有执法信号。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A19.03 把监控对象从「调用成功」转为「行为偏离基线」；C12.40 用 MeterRegistry 把语义正确率做成一等指标；C12.41 用快照支撑故障回放；K07 给出静默塌方反例。与 L03.05 划界：L03.05 立法，本卡管立法的前置条件。</div>
+              <div class="content-layer-body">
+                A19.03 把监控对象从「调用成功」转为「行为偏离基线」；C12.40 用 MeterRegistry 把语义正确率做成一等指标；C12.41 用快照支撑故障回放；K07 给出静默塌方反例。与 L03.05 划界：L03.05 立法，本卡管立法的前置条件。
+                <p>立法的可执行性取决于前置埋点：语义正确率信号、行为基线、Bad Case 回写路径三者缺一，语义故障就无从被观测。快照支撑故障回放让「当时为什么判错」可复盘，MeterRegistry 把语义指标做成一等公民，才能进入告警规则。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">上线前检查表——语义正确率信号、行为基线、Bad Case 回写路径三项齐备才放行。判定句：能指出「全绿但语义错」如何被监控捕获并触发告警，才叫立法可执行。</div>
+              <div class="content-layer-body">
+                上线前检查表——语义正确率信号、行为基线、Bad Case 回写路径三项齐备才放行。判定句：能指出「全绿但语义错」如何被监控捕获并触发告警，才叫立法可执行。
+                <p>上线前检查表三项：①语义正确率信号已埋点并可查询；②行为基线已建立且有偏离阈值；③Bad Case 回写路径可用且经过隔离。检查项：能否指出「全绿但语义错」由哪个信号捕获、触发哪条告警、走哪条 kill switch。</p>
+              </div>
             </div>
           </div>
 
@@ -998,15 +1214,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">语义缓存能压低推理成本，但 key 必须包含 user_id、session_id、模型版本、采样参数与检索上下文，不能只按 query 哈希；否则上下文或权限不同却返回同一答案，造成信息错配与越权复用。</div>
+              <div class="content-layer-body">
+                语义缓存能压低推理成本，但 key 必须包含 user_id、session_id、模型版本、采样参数与检索上下文，不能只按 query 哈希；否则上下文或权限不同却返回同一答案，造成信息错配与越权复用。
+                <p>缓存越权的现场：两个租户问同一个问题，缓存 key 只按 query 哈希，第二个租户直接拿到第一个租户带内部数据的答案——入口鉴权完全通过，错在缓存复用了不该复用的上下文。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD 来源 A·模块6 缓存分层要求缓存 key 含租户与上下文；A08.04 上下文预算说明缓存须在预算内复用。回指 L03.01 成本阈值、M09 缓存策略与 L02.09 三层成本（缓存维护成本计入 CPS）。</div>
+              <div class="content-layer-body">
+                MD 来源 A·模块6 缓存分层要求缓存 key 含租户与上下文；A08.04 上下文预算说明缓存须在预算内复用。回指 L03.01 成本阈值、M09 缓存策略与 L02.09 三层成本（缓存维护成本计入 CPS）。
+                <p>缓存 key 是权限边界的延伸：key 不含租户与上下文，等于把「谁能看什么」从鉴权层挪到了哈希函数里。缓存维护成本要计入 CPS，命中率单独看会误导——高命中率如果来自错误复用，反而是风险信号。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：缓存 key 不含租户 / 上下文即视为越权复用，默认不命中。检查项：命中率与维护成本同看；过期与失效信号是否驱动重建；相似 query 不同权限是否隔离。</div>
+              <div class="content-layer-body">
+                判定句：缓存 key 不含租户 / 上下文即视为越权复用，默认不命中。检查项：命中率与维护成本同看；过期与失效信号是否驱动重建；相似 query 不同权限是否隔离。
+                <p>缓存 key 必含五项：user_id、session_id、模型版本、采样参数、检索上下文；缺一即按不命中处理。检查项：命中率与维护成本同看；过期与失效信号驱动重建；相似 query 不同权限必须隔离；跨租户命中设零容忍断言。</p>
+              </div>
             </div>
           </div>
 
@@ -1017,15 +1242,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">所有模型调用须走统一网关收口（路由 / 版本绑定 / 计量 / 缓存 / 重试 / 熔断 / 日志 / 水印），并按场景置信度分级路由——高可靠场景误用廉价模型会令成本与质量双崩。网关即准入面，LLM 只是其调用客户端。</div>
+              <div class="content-layer-body">
+                所有模型调用须走统一网关收口（路由 / 版本绑定 / 计量 / 缓存 / 重试 / 熔断 / 日志 / 水印），并按场景置信度分级路由——高可靠场景误用廉价模型会令成本与质量双崩。网关即准入面，LLM 只是其调用客户端。
+                <p>直连 SDK 的现场：某模块为了省事直接调模型 SDK，绕过了网关的版本绑定与计量；模型静默升级后该模块行为漂移，但网关日志里查不到它——故障归因时才发现这条影子链路。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD 来源 A·模块6「LLM 网关、模型路由、多模型、负载、降级、故障转移」给出网关职责；A13.03 能力准入把网关作为能力放行面；C12.41 记录版本绑定。回指 L03.02 控制面纪律与 L02.02 能力闸门。</div>
+              <div class="content-layer-body">
+                MD 来源 A·模块6「LLM 网关、模型路由、多模型、负载、降级、故障转移」给出网关职责；A13.03 能力准入把网关作为能力放行面；C12.41 记录版本绑定。回指 L03.02 控制面纪律与 L02.02 能力闸门。
+                <p>网关是唯一准入面：路由、版本绑定、计量、缓存、重试、熔断、日志、水印都在这里收口，LLM 只是网关的调用客户端。按场景置信度分级路由是网关的职责——高可靠场景误用廉价模型，成本与质量会双崩。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：硬编码直连模型 SDK 即违反网关收口。检查项：是否含版本绑定、故障转移、计量埋点与降级路径；不同计费口径是否被统一折算进 CPS。</div>
+              <div class="content-layer-body">
+                判定句：硬编码直连模型 SDK 即违反网关收口。检查项：是否含版本绑定、故障转移、计量埋点与降级路径；不同计费口径是否被统一折算进 CPS。
+                <p>网关收口检查：①所有模型调用经网关，硬编码直连 SDK 即违规；②版本绑定、故障转移、计量埋点、降级路径齐备；③不同计费口径折算进统一 CPS；④影子链路盘点并纳入网关或关停。</p>
+              </div>
             </div>
           </div>
 
@@ -1036,15 +1270,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">对资金、权限、不可逆动作，人必须在环作为仲裁；协同分三档——人在环（HITL 可执行前确认）、人在上看（on-look 异常时介入）、人在外（off-band 仅审计），按动作后果分级，而非为减员而减员。</div>
+              <div class="content-layer-body">
+                对资金、权限、不可逆动作，人必须在环作为仲裁；协同分三档——人在环（HITL 可执行前确认）、人在上看（on-look 异常时介入）、人在外（off-band 仅审计），按动作后果分级，而非为减员而减员。
+                <p>协同档位错配的现场：一个自动转账 Agent 被设为「人在上看」（异常时人工介入），但异常的定义依赖模型自述置信度——模型高置信地转错了账户，人工介入从未触发。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD notes 十「人机协同」与来源 A·十七；A07.01 / A07.02 四大风险面与分层防护把 HITL 列为可写工具必填项。回指 L01.04 人仍在环与 L02.08 组织治理（监督容量）。</div>
+              <div class="content-layer-body">
+                MD notes 十「人机协同」与来源 A·十七；A07.01 / A07.02 四大风险面与分层防护把 HITL 列为可写工具必填项。回指 L01.04 人仍在环与 L02.08 组织治理（监督容量）。
+                <p>协同档位要按动作后果选，而非按便利性选：资金、权限、不可逆动作默认 HITL（执行前确认），只在低后果且可回滚时才降为 on-look 或 off-band。人在上看要求异常信号可判定，不能依赖概率组件的自述。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：可写 / 高后果工具默认挂 HITL，确认界面须给检索依据、影响范围与回滚方式。检查项：是否定义三类协同边界与升级路径；确认上下文是否足以让人做裁决。</div>
+              <div class="content-layer-body">
+                判定句：可写 / 高后果工具默认挂 HITL，确认界面须给检索依据、影响范围与回滚方式。检查项：是否定义三类协同边界与升级路径；确认上下文是否足以让人做裁决。
+                <p>档位选择三步：①按动作后果分级（资金 / 权限 / 不可逆 → 默认 HITL）；②为每档定义触发条件与升级路径；③确认界面给足检索依据、影响范围、回滚方式三要素。检查项：监督容量是否够用，规模化多 Agent 下是否出现监督瓶颈。</p>
+              </div>
             </div>
           </div>
 
@@ -1055,15 +1298,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">多模态不是多路输入拼接，而是统一表征与模态对齐；文本/图像/音频各有失败模式，跨模态一致性要靠可验证的 grounding。</div>
+              <div class="content-layer-body">
+                多模态不是多路输入拼接，而是统一表征与模态对齐；文本/图像/音频各有失败模式，跨模态一致性要靠可验证的 grounding。
+                <p>多模态失败现场：图文回答里引用的图片与描述内容不符，文本流畅、图片真实、格式都正确，但两者说的不是一回事——单模态评测全绿，跨模态一致性无人检查。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">回指 L03.17 证据绑定与幻觉防线、C12.10 多模态趋势、A09 检索进阶；与 L01.03 语义可观测衔接——多模态质量需语义级指标。</div>
+              <div class="content-layer-body">
+                回指 L03.17 证据绑定与幻觉防线、C12.10 多模态趋势、A09 检索进阶；与 L01.03 语义可观测衔接——多模态质量需语义级指标。
+                <p>多模态不是多路输入拼接，而是统一表征与模态对齐：文本 / 图像 / 音频各有失败模式，跨模态一致性要靠可验证 grounding。图像与音频引用必须可溯源到具体片段，模态对齐经评测，质量指标要到语义级而非信号级。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：多模态输出无跨模态一致性校验即视为未 grounded。检查项：图像/音频引用是否可溯源；模态对齐是否经评测；失败降级是否回退单模态。</div>
+              <div class="content-layer-body">
+                判定句：多模态输出无跨模态一致性校验即视为未 grounded。检查项：图像/音频引用是否可溯源；模态对齐是否经评测；失败降级是否回退单模态。
+                <p>多模态准入三项：①跨模态一致性校验通过（图文 / 音文指向同一事实）；②图像、音频引用可溯源到源片段；③对齐质量纳入语义级评测。检查项：失败时是否降级回退单模态并标注，而不是继续输出不一致结果。</p>
+              </div>
             </div>
           </div>
 
@@ -1074,15 +1326,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">端侧/边缘把推理下沉到设备，换来隐私、时延与离线，但受算力/内存/功耗约束；端云协同是关键——重模型在云、轻模型在端、上下文与缓存在端。</div>
+              <div class="content-layer-body">
+                端侧/边缘把推理下沉到设备，换来隐私、时延与离线，但受算力/内存/功耗约束；端云协同是关键——重模型在云、轻模型在端、上下文与缓存在端。
+                <p>端侧部署翻车现场：为了隐私把模型全部下沉到设备，结果内存溢出、推理延迟不降反升、离线时连基础功能都跑不起来——端侧不是「把云模型搬上去」，而是要重新设计模型与协同。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">回指 L03.10 缓存体系、L03.16 上下文预算、M09 容量评估、A18 部署形态；端侧隐私与 M13.04 数据保护、L02.14 合规本地化同构。</div>
+              <div class="content-layer-body">
+                回指 L03.10 缓存体系、L03.16 上下文预算、M09 容量评估、A18 部署形态；端侧隐私与 M13.04 数据保护、L02.14 合规本地化同构。
+                <p>端云协同的价值在分工：重模型在云处理复杂推理，轻模型在端处理隐私敏感与低延迟路径，上下文与缓存在端减少往返。量化 / 蒸馏是端侧可行的前提，离线降级路径是可用性的底线，端侧数据处理要符合隐私与本地化边界。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：端侧部署无模型量化/蒸馏与端云协同方案即视为不可生产。检查项：模型是否量化/蒸馏适配端算力；离线降级路径是否可用；端侧数据处理是否符合隐私边界。</div>
+              <div class="content-layer-body">
+                判定句：端侧部署无模型量化/蒸馏与端云协同方案即视为不可生产。检查项：模型是否量化/蒸馏适配端算力；离线降级路径是否可用；端侧数据处理是否符合隐私边界。
+                <p>端侧准入三项：①模型经量化 / 蒸馏适配端算力与内存；②离线降级路径可用且演练过；③端侧数据处理符合隐私与数据本地化边界。检查项：端云分工是否明确、上下文与缓存是否在端、重模型调用是否经网关。</p>
+              </div>
             </div>
           </div>
 
@@ -1093,15 +1354,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">AI 系统须做语义故障注入（幻觉率飙升 / 注入攻击 / 工具超时 / 模型退役）演练降级与人工接管，并定义四维 RTO/RPO（算力、数据、模型、评估基线）——传统 HA 只看语法层存活，对语义失效盲区。</div>
+              <div class="content-layer-body">
+                AI 系统须做语义故障注入（幻觉率飙升 / 注入攻击 / 工具超时 / 模型退役）演练降级与人工接管，并定义四维 RTO/RPO（算力、数据、模型、评估基线）——传统 HA 只看语法层存活，对语义失效盲区。
+                <p>灾备盲区现场： traditional HA 演练里所有服务存活、接口 200，但模型退役后知识库仍指向旧版本、评测基线未同步，答案持续错误却没有任何告警——语法层高可用，语义层已经塌方。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">MD 来源 A·十三「混沌、灾备」；A17.03 故障注入、A23.04 配置谱系与灾备把 ModelSBOM 列为灾备对象。回指 M09 混沌工程与 L03.01 回滚点（四方版本可回滚）。</div>
+              <div class="content-layer-body">
+                MD 来源 A·十三「混沌、灾备」；A17.03 故障注入、A23.04 配置谱系与灾备把 ModelSBOM 列为灾备对象。回指 M09 混沌工程与 L03.01 回滚点（四方版本可回滚）。
+                <p>AI 灾备要把故障注入到语义层：幻觉率飙升、提示注入、工具超时、模型退役四类场景都要演练降级与人工接管。RTO/RPO 必须分算力、数据、模型、评估基线的四维定义——只算算力与数据的传统口径会漏掉模型与基线这两类最易静默失效的资产。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：未跑过语义混沌演练不宣布高可用。检查项：四维 RTO 是否各自定义；退役模型是否移出活跃清单并保留带衰减标记的退役清单；演练是否含人工接管路径。</div>
+              <div class="content-layer-body">
+                判定句：未跑过语义混沌演练不宣布高可用。检查项：四维 RTO 是否各自定义；退役模型是否移出活跃清单并保留带衰减标记的退役清单；演练是否含人工接管路径。
+                <p>语义混沌演练四项：①四类注入场景（幻觉 / 注入 / 工具超时 / 模型退役）各跑一次；②四维 RTO/RPO 分别定义并演练；③退役模型移出活跃清单、保留带衰减标记的退役清单；④演练含人工接管路径并记录接管耗时。</p>
+              </div>
             </div>
           </div>
 
@@ -1112,15 +1382,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">上下文是硬预算，须按「可用窗口 − 系统提示 − 检索 − 工具结果 − 历史」分配；接近上界时触发压缩 / 摘要而非无限堆积。裸喂长上下文会放大矛盾、污染与幻觉。</div>
+              <div class="content-layer-body">
+                上下文是硬预算，须按「可用窗口 − 系统提示 − 检索 − 工具结果 − 历史」分配；接近上界时触发压缩 / 摘要而非无限堆积。裸喂长上下文会放大矛盾、污染与幻觉。
+                <p>上下文失控现场：长会话里把全部历史原样喂给模型，接近窗口上界时仍继续堆积；结果早期的过期结论被当成当前事实引用，否定约束在拼接中被截断丢失，答案自相矛盾。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A08.04 上下文预算给出预算分配与压缩触发；A02.01 上下文工程定义分层状态。回指 L03.04 长链路步数预算与 L03.03 验证不可自证（摘要压缩会丢否定约束，须独立校验）。</div>
+              <div class="content-layer-body">
+                A08.04 上下文预算给出预算分配与压缩触发；A02.01 上下文工程定义分层状态。回指 L03.04 长链路步数预算与 L03.03 验证不可自证（摘要压缩会丢否定约束，须独立校验）。
+                <p>上下文是硬预算而非无限内存：可用窗口减去系统提示、检索、工具结果、历史，剩余才是可分配额度。接近上界要触发压缩 / 摘要而非裸喂——摘要压缩会丢否定约束（L03.03），所以压缩后必须独立校验关键约束与证据引用是否保留。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：上下文超预算未压缩即触发降级，禁止裸喂长上下文。检查项：压缩是否保留否定约束与证据引用；风险标记是否跨轮继承；历史是否分片校验。</div>
+              <div class="content-layer-body">
+                判定句：上下文超预算未压缩即触发降级，禁止裸喂长上下文。检查项：压缩是否保留否定约束与证据引用；风险标记是否跨轮继承；历史是否分片校验。
+                <p>上下文治理三步：①按「可用窗口 − 系统提示 − 检索 − 工具结果 − 历史」分配并记录各项占用；②接近上界触发压缩 / 摘要，禁止裸喂；③压缩后校验否定约束、证据引用、风险标记是否跨轮继承。检查项：历史是否分片校验。</p>
+              </div>
             </div>
           </div>
 
@@ -1131,15 +1410,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">生成须绑定可追溯证据（文档 ID / 版本），用 NLI 矛盾检测与分层记忆做幻觉防线，而不是靠模型自述「我不确定」。无证据绑定的生成不得作为业务结论。</div>
+              <div class="content-layer-body">
+                生成须绑定可追溯证据（文档 ID / 版本），用 NLI 矛盾检测与分层记忆做幻觉防线，而不是靠模型自述「我不确定」。无证据绑定的生成不得作为业务结论。
+                <p>幻觉现场：答案引用了一份「文档 ID」，但打开后根本不存在这段内容；模型自述「我很确定」，而业务把这段当结论写进了报告——无证据绑定的生成被当成了事实。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A09.05 证据绑定要求生成带依据；A09.06 隔离把证据与生成解耦以防自证。回指 L03.03 验证不可自证与 L03.09 语义可观测准入（依据命中是准入指标）。</div>
+              <div class="content-layer-body">
+                A09.05 证据绑定要求生成带依据；A09.06 隔离把证据与生成解耦以防自证。回指 L03.03 验证不可自证与 L03.09 语义可观测准入（依据命中是准入指标）。
+                <p>生成必须绑定可追溯证据（文档 ID / 版本），用 NLI 矛盾检测识别生成内容与证据的冲突，分层记忆提供隔离的证据来源。模型自述的置信度不是证据——它和生成本身同源，无法自证；证据与生成解耦才能避免自证循环。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：无证据绑定的生成不得作为业务结论；矛盾检测失败即拦截。检查项：是否记录证据 ID 与置信边界；盲集复核是否定期跑；引用是否与原文对齐。</div>
+              <div class="content-layer-body">
+                判定句：无证据绑定的生成不得作为业务结论；矛盾检测失败即拦截。检查项：是否记录证据 ID 与置信边界；盲集复核是否定期跑；引用是否与原文对齐。
+                <p>幻觉防线四项：①每条结论记录证据 ID 与版本、置信边界；②NLI 矛盾检测失败即拦截；③引用与原文逐句对齐，盲集定期复核；④无证据绑定的生成不得作为业务结论。检查项：证据与生成是否解耦存储、是否可独立验证。</p>
+              </div>
             </div>
           </div>
 
@@ -1150,15 +1438,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">记忆写入等同生产变更，须过准入闸门（标准是「没有在别处制造退化」）并维护来源谱系；写入前治理（抽事实 / 去重 / 消解冲突 / 记来源）是把记忆腐化挡在门前的唯一手段。</div>
+              <div class="content-layer-body">
+                记忆写入等同生产变更，须过准入闸门（标准是「没有在别处制造退化」）并维护来源谱系；写入前治理（抽事实 / 去重 / 消解冲突 / 记来源）是把记忆腐化挡在门前的唯一手段。
+                <p>记忆污染现场：一次故障排查的临时结论被写进共享记忆，没有来源谱系与失效信号；三个月后业务规则变了，这条结论仍被高置信引用，把后续每个 Agent 都带偏——没有闸门，局部正确的写入制造了别处退化。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">A02.04 记忆写入准入闸门与记忆谱系给出写入治理与拒绝策略；C12 记忆 / 向量章节提供落地。回指 L03.06 状态写入准入、L02.12 记忆生命周期、L01.06 语义时态。</div>
+              <div class="content-layer-body">
+                A02.04 记忆写入准入闸门与记忆谱系给出写入治理与拒绝策略；C12 记忆 / 向量章节提供落地。回指 L03.06 状态写入准入、L02.12 记忆生命周期、L01.06 语义时态。
+                <p>记忆写入等同生产变更，准入标准是「没有在别处制造退化」而非「本次局部有效」。写入前治理（抽事实 / 去重 / 消解冲突 / 记来源）是把腐化挡在门前的唯一手段；谱系让回滚可定位，失效信号让过期可发现。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：记忆写入未带来源谱系与失效信号即拒绝。划界：本卡只管「写入闸门 + 谱系」，L01.06 管「语义时态作为第一公民」，L02.12 管「腐化 / 遗忘权 / 继任的治理判定」。检查项：是否支持可验证删除与继任继承最严保留期。</div>
+              <div class="content-layer-body">
+                判定句：记忆写入未带来源谱系与失效信号即拒绝。划界：本卡只管「写入闸门 + 谱系」，L01.06 管「语义时态作为第一公民」，L02.12 管「腐化 / 遗忘权 / 继任的治理判定」。检查项：是否支持可验证删除与继任继承最严保留期。
+                <p>写入闸门四项：①带来源谱系与失效信号，缺一拒绝；②写入前做事实抽取、去重、冲突消解；③写入前盲集比对确认无退化；④保留一键回滚点。检查项：是否支持可验证删除与继任继承最严保留期。</p>
+              </div>
             </div>
           </div>
 
@@ -1169,15 +1466,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">退役是生命周期末端却最易被忽略；模型/知识库/记忆的下线必须无感（调用方零中断）、可回滚、可审计；用户遗忘权要求数据真正销毁而非逻辑隐藏。</div>
+              <div class="content-layer-body">
+                退役是生命周期末端却最易被忽略；模型/知识库/记忆的下线必须无感（调用方零中断）、可回滚、可审计；用户遗忘权要求数据真正销毁而非逻辑隐藏。
+                <p>退役事故现场：模型下线当天调用方零中断，但知识库索引仍指向旧模型产物、备份里还留着用户数据、遗忘权请求只做了逻辑隐藏——表面无感切换，实际留下三类残留。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">回指 L02.01 五段框架（退役段）、L02.06 供应链与模型侧工程（退役窗口/组合版本/ModelSBOM）、L02.07 多租户隔离与资产退役、M05.14 系统退役标准、L03.18 记忆写入闸门与谱系。</div>
+              <div class="content-layer-body">
+                回指 L02.01 五段框架（退役段）、L02.06 供应链与模型侧工程（退役窗口/组合版本/ModelSBOM）、L02.07 多租户隔离与资产退役、M05.14 系统退役标准、L03.18 记忆写入闸门与谱系。
+                <p>退役是生命周期末端却最易被忽略：无感切换靠影子 / 双跑再切流，可回滚靠保留上一版本与回滚点，可审计靠退役清单与 ModelSBOM 更新。遗忘权要求真正销毁而非逻辑隐藏——向量库语义近邻探测与备份同步删除都要有证明。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：资产下线缺无感切换/回滚/销毁证明即视为违规退役。检查项：下线是否走影子/双跑再切流；遗忘权是否真删除并有证明；退役窗口与 ModelSBOM 是否更新。</div>
+              <div class="content-layer-body">
+                判定句：资产下线缺无感切换/回滚/销毁证明即视为违规退役。检查项：下线是否走影子/双跑再切流；遗忘权是否真删除并有证明；退役窗口与 ModelSBOM 是否更新。
+                <p>退役三步：①影子 / 双跑验证后切流，确认调用方零中断；②按销毁清单执行（权重擦除、备份同步删除、第三方确认），遗忘权附可验证证明；③更新退役窗口、ModelSBOM 与活跃清单。缺任一项即视为违规退役。</p>
+              </div>
             </div>
           </div>
 
@@ -1188,15 +1494,24 @@
             </div>
             <div class="content-layer" data-layer="insight">
               <div class="content-layer-title">核心洞察</div>
-              <div class="content-layer-body">人在环不是“人盯着”，而是分层的仲裁与兜底模式：审批闸（高风险动作前人工确认）、升级人工（模型不确定时转交）、人在环监督（抽样复核）、离环（全自动仅监控）；模式选择取决于风险×延迟×成本。</div>
+              <div class="content-layer-body">
+                人在环不是“人盯着”，而是分层的仲裁与兜底模式：审批闸（高风险动作前人工确认）、升级人工（模型不确定时转交）、人在环监督（抽样复核）、离环（全自动仅监控）；模式选择取决于风险×延迟×成本。
+                <p>模式缺位现场：一个高并发客服 Agent 全量走审批闸，人工队列积压导致平均响应时间从秒级涨到小时级；反过来全量离环又让高风险动作无人兜底——模式选择必须按风险×延迟×成本三维权衡。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="principle">
               <div class="content-layer-title">原理映射</div>
-              <div class="content-layer-body">回指 L01.04 人仍在环、L01.01 不确定性心智、L03.03 验证不可自证（人做独立验证）、L02.08 组织与变更治理、A26 组织 adoption；与 M14 复盘、M05.09 无责复盘衔接。</div>
+              <div class="content-layer-body">
+                回指 L01.04 人仍在环、L01.01 不确定性心智、L03.03 验证不可自证（人做独立验证）、L02.08 组织与变更治理、A26 组织 adoption；与 M14 复盘、M05.09 无责复盘衔接。
+                <p>人在环不是「人盯着」，而是四类模式的组合：审批闸（高风险动作前确认）、升级人工（模型不确定时转交）、人在环监督（抽样复核）、离环（全自动仅监控）。模式取决于动作后果与可回滚性，且要识别规模化多 Agent 下的监督瓶颈——人成为瓶颈时，该改的是模式而非加人。</p>
+              </div>
             </div>
             <div class="content-layer" data-layer="application">
               <div class="content-layer-title">工程表达</div>
-              <div class="content-layer-body">判定句：高风险动作无对应人在环模式即视为缺兜底。检查项：每类风险动作是否选了正确的 HITL 模式；人工仲裁是否带上下文与可复核；规模化多 Agent 下监督瓶颈是否识别。</div>
+              <div class="content-layer-body">
+                判定句：高风险动作无对应人在环模式即视为缺兜底。检查项：每类风险动作是否选了正确的 HITL 模式；人工仲裁是否带上下文与可复核；规模化多 Agent 下监督瓶颈是否识别。
+                <p>模式选择三步：①按动作后果与可回滚性为每类动作选模式；②为每档定义触发条件、升级路径与确认上下文；③监控人工仲裁量与等待时长，识别监督瓶颈并调整模式。检查项：高风险动作是否都有对应兜底模式、人工仲裁是否可复核。</p>
+              </div>
             </div>
           </div>
         </section>
